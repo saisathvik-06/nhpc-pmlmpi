@@ -1,0 +1,7 @@
+compute06.local
+Fri Nov 27 00:50:52 IST 2026
+compute06.local
+done
+32685.master.lo student3 workq    student4_2 175912   1   1    --  00:03 E 00:00
+32686.master.lo student3 workq    student4_2    --    1   1    --  00:03 E   -- 
+ls: cannot access /home/student4/.pbs_route/output/student4_20261127_005501_694801969.*: No such file or directory

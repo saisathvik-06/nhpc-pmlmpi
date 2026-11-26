@@ -1,0 +1,34 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=1:host=compute01
+#PBS -l walltime=00:05:00
+# Phase 1 probe: what a compute node looks like from inside a PBS job.
+# Read-only commands only. All output goes to stdout, which the site's
+# qsub wrapper sends to ~/.pbs_route/output/<tag>.out.
+# Note: the wrapper strips -N/-o/-e and runs the job as student3.
+
+PATH=/usr/sbin:/sbin:/usr/bin:/bin:$PATH
+sec() { echo; echo "=== $1 ==="; }
+
+sec "identity";      hostname; whoami; id; date; echo "PBS_JOBID=$PBS_JOBID PBS_O_WORKDIR=$PBS_O_WORKDIR"
+sec "nodefile";      cat "$PBS_NODEFILE"
+sec "ip addr";       ip -br addr 2>/dev/null || ip -o -4 addr
+sec "ib0";           for f in mode mtu operstate; do echo "$f: $(cat /sys/class/net/ib0/$f 2>&1)"; done
+sec "ibstat";        ibstat 2>&1
+sec "ibv_devinfo";   ibv_devinfo -v 2>&1 | grep -E "hca_id|fw_ver|transport|vendor_part_id|phys_port_cnt|port:|state|max_mtu|active_mtu|active_width|active_speed|link_layer|max_qp:"
+sec "ulimit -l";     ulimit -l
+sec "lscpu";         lscpu
+sec "numactl -H";    numactl -H 2>&1
+sec "meminfo";       head -3 /proc/meminfo
+sec "pcie (sysfs)";  for d in /sys/bus/pci/devices/*; do
+                       v=$(cat $d/vendor); [ "$v" = "0x15b3" ] || continue
+                       echo "$(basename $d) vendor=$v device=$(cat $d/device) speed=$(cat $d/current_link_speed 2>&1) width=$(cat $d/current_link_width 2>&1) max_speed=$(cat $d/max_link_speed 2>&1) max_width=$(cat $d/max_link_width 2>&1)"
+                     done
+sec "lspci mellanox"; lspci 2>&1 | grep -i mellanox
+sec "mounts";        df -h /home /opt/apps /usr/mpi 2>&1
+sec "mpi paths";     ls -d /opt/apps/mpi/openmpi-2.1.1/bin/mpirun /usr/mpi/gcc/openmpi-4.0.0rc5/bin/mpirun /usr/mpi/gcc/openmpi-4.0.0rc5/tests/osu-micro-benchmarks-5.3.2/osu_allgather 2>&1
+sec "module cmd";    type module 2>&1; ls /etc/profile.d/modules.sh 2>&1
+sec "python";        for p in python python3; do command -v $p && $p --version 2>&1; done
+                     python3 -c "import numpy; print('numpy', numpy.__version__)" 2>&1
+sec "gcc";           gcc --version 2>&1 | head -1
+sec "ping ib (compute02-ib)"; ping -c 3 -W 2 compute02-ib 2>&1 | tail -3
+sec "done"; date

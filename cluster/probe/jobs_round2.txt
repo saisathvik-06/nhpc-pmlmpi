@@ -1,0 +1,9 @@
+mpi2node 32674.master.local output: /home/student4/.pbs_route/output/student4_20261127_005126_081526415.out errors: /home/student4/.pbs_route/output/student4_20261127_005126_081526415.err 
+hw_compute00 32675.master.local output: /home/student4/.pbs_route/output/student4_20261127_005126_442035547.out errors: /home/student4/.pbs_route/output/student4_20261127_005126_442035547.err 
+hw_compute01 32676.master.local output: /home/student4/.pbs_route/output/student4_20261127_005126_792386183.out errors: /home/student4/.pbs_route/output/student4_20261127_005126_792386183.err 
+hw_compute02 32677.master.local output: /home/student4/.pbs_route/output/student4_20261127_005127_144572489.out errors: /home/student4/.pbs_route/output/student4_20261127_005127_144572489.err 
+hw_compute03 32678.master.local output: /home/student4/.pbs_route/output/student4_20261127_005127_484965338.out errors: /home/student4/.pbs_route/output/student4_20261127_005127_484965338.err 
+hw_compute04 32679.master.local output: /home/student4/.pbs_route/output/student4_20261127_005127_848262823.out errors: /home/student4/.pbs_route/output/student4_20261127_005127_848262823.err 
+hw_compute05 32680.master.local output: /home/student4/.pbs_route/output/student4_20261127_005128_228818381.out errors: /home/student4/.pbs_route/output/student4_20261127_005128_228818381.err 
+hw_compute06 32681.master.local output: /home/student4/.pbs_route/output/student4_20261127_005128_599487518.out errors: /home/student4/.pbs_route/output/student4_20261127_005128_599487518.err 
+hw_compute07 32682.master.local output: /home/student4/.pbs_route/output/student4_20261127_005128_963991486.out errors: /home/student4/.pbs_route/output/student4_20261127_005128_963991486.err 

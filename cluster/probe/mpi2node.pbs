@@ -1,0 +1,34 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=2:mpiprocs=2:host=compute01+1:ncpus=2:mpiprocs=2:host=compute02
+#PBS -l walltime=00:10:00
+# Phase 1 probe: do multi-node MPI jobs work from this account, and do
+# both transports (native IB verbs and TCP over IPoIB) come up?
+# 2 nodes x 2 ranks. Each mpirun is wrapped in `timeout` so a hang
+# (for example an ssh prompt between nodes) cannot eat the walltime.
+
+PATH=/usr/sbin:/sbin:/usr/bin:/bin:$PATH
+P=/home/student4/BT2024209/pmlmpi/probe
+sec() { echo; echo "=== $1 ==="; date +%T; }
+
+sec "identity"; hostname; whoami; echo "PBS_JOBID=$PBS_JOBID"
+sec "nodefile"; cat "$PBS_NODEFILE"
+sec "ssh compute02 (BatchMode)"; timeout 20 ssh -o BatchMode=yes compute02 hostname 2>&1; echo "rc=$?"
+
+# ---- Open MPI 2.1.1 (the planned library) ----
+O=/opt/apps/mpi/openmpi-2.1.1
+export PATH=$O/bin:$PATH LD_LIBRARY_PATH=$O/lib:$LD_LIBRARY_PATH
+# --prefix is required: remote nodes are reached by ssh as student3, whose
+# non-interactive shell does not have Open MPI on PATH (first attempt,
+# job 32673, failed with "orted: command not found").
+RUN="timeout 120 $O/bin/mpirun --prefix $O -x LD_LIBRARY_PATH --hostfile $PBS_NODEFILE -np 4 --map-by ppr:2:node --bind-to core --mca plm_rsh_args -oBatchMode=yes"
+
+sec "ompi 2.1.1: hostname";            $RUN --report-bindings hostname 2>&1; echo "rc=$?"
+sec "ompi 2.1.1: openib,vader,self";   $RUN --mca pml ob1 --mca btl openib,vader,self $P/mpi_check 2>&1; echo "rc=$?"
+sec "ompi 2.1.1: tcp,vader,self ib0";  $RUN --mca pml ob1 --mca btl tcp,vader,self --mca btl_tcp_if_include ib0 $P/mpi_check 2>&1; echo "rc=$?"
+sec "ompi 2.1.1: tcp,vader,self eth0"; $RUN --mca pml ob1 --mca btl tcp,vader,self --mca btl_tcp_if_include eth0 $P/mpi_check 2>&1; echo "rc=$?"
+sec "ompi 2.1.1: library default (no flags)"; $RUN $P/mpi_check 2>&1; echo "rc=$?"
+sec "ompi 2.1.1: forced allgather alg 4 (ring), coll verbose"
+$RUN --mca pml ob1 --mca btl openib,vader,self --mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_allgather_algorithm 4 --mca coll_base_verbose 100 $P/mpi_check 2>&1 | grep -i -E "allgather|tuned|forced" | head -30
+
+# (Open MPI 4.0.0rc5 + OSU 5.3.2 under /usr/mpi exist on the master only, not on compute nodes.)
+sec "done"

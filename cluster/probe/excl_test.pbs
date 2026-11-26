@@ -1,0 +1,6 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=1:host=compute06
+#PBS -l place=excl
+#PBS -l walltime=00:03:00
+# Phase 1: does place=excl give a whole node even when only 1 core is requested?
+hostname; date; cat $PBS_NODEFILE; sleep 50; echo done

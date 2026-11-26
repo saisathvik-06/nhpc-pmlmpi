@@ -1,0 +1,18 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=1:host=HOSTX
+#PBS -l walltime=00:03:00
+# Phase 1: per-node hardware survey (1 core, a few seconds, read-only).
+# HOSTX is replaced with compute00..compute07 to make one job per node.
+PATH=/usr/sbin:/sbin:/usr/bin:/bin:$PATH
+echo "host=$(hostname -s) date=$(date '+%F %T')"
+lscpu | grep -E "^(Model name|CPU\(s\)|Thread|Core|Socket|NUMA node\(s\)|CPU max MHz|L3 cache)"
+grep MemTotal /proc/meminfo
+for d in /sys/class/infiniband/*; do
+  n=$(basename $d)
+  echo "hca=$n board=$(cat $d/board_id 2>/dev/null) fw=$(cat $d/fw_ver 2>/dev/null) rate=$(cat $d/ports/1/rate 2>/dev/null) state=$(cat $d/ports/1/state 2>/dev/null)"
+done
+lspci | grep -i mellanox
+echo "ib0: $(ip -o -4 addr show ib0 2>/dev/null | awk '{print $4}') mode=$(cat /sys/class/net/ib0/mode 2>/dev/null) mtu=$(cat /sys/class/net/ib0/mtu 2>/dev/null)"
+echo "--- lspci -vv link (may need root)"
+lspci -vv -d 15b3: 2>&1 | grep -E "LnkCap|LnkSta|access denied" | head -4
+uname -r

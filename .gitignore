@@ -1,0 +1,13 @@
+# Paper PDFs are copyrighted: keep them local, don't push them anywhere public.
+refs/*.pdf
+
+# Python / editor clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+*.swp
+
+# Compiled cluster binaries copied back by accident
+cluster/**/mpi_check
+*.o

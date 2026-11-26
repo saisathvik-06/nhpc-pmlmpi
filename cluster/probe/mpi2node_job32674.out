@@ -1,0 +1,276 @@
+
+=== identity ===
+00:39:11
+compute01.local
+student3
+PBS_JOBID=32674.master.local
+
+=== nodefile ===
+00:39:12
+compute01.local
+compute01.local
+compute02.local
+compute02.local
+
+=== ssh compute02 (BatchMode) ===
+00:39:12
+compute02.local
+rc=0
+
+=== ompi 2.1.1: hostname ===
+00:39:12
+--------------------------------------------------------------------------
+WARNING: a request was made to bind a process. While the system
+supports binding the process itself, at least one node does NOT
+support binding memory to the process location.
+
+  Node:  compute01
+
+Open MPI uses the "hwloc" library to perform process and memory
+binding. This error message means that hwloc has indicated that
+processor binding support is not available on this machine.
+
+On OS X, processor and memory binding is not available at all (i.e.,
+the OS does not expose this functionality).
+
+On Linux, lack of the functionality can mean that you are on a
+platform where processor and memory affinity is not supported in Linux
+itself, or that hwloc was built without NUMA and/or processor affinity
+support. When building hwloc (which, depending on your Open MPI
+installation, may be embedded in Open MPI itself), it is important to
+have the libnuma header and library files available. Different linux
+distributions package these files under different names; look for
+packages with the word "numa" in them. You may also need a developer
+version of the package (e.g., with "dev" or "devel" in the name) to
+obtain the relevant header files.
+
+If you are getting this message on a non-OS X, non-Linux platform,
+then hwloc does not support processor / memory affinity on this
+platform. If the OS/platform does actually support processor / memory
+affinity, then you should contact the hwloc maintainers:
+https://github.com/open-mpi/hwloc.
+
+This is a warning only; your job will continue, though performance may
+be degraded.
+--------------------------------------------------------------------------
+[compute01.local:112976] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute01.local:112976] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+compute01.local
+compute01.local
+compute02.local
+[compute02.local:192215] MCW rank 2 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute02.local:192215] MCW rank 3 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+compute02.local
+rc=0
+
+=== ompi 2.1.1: openib,vader,self ===
+00:39:12
+--------------------------------------------------------------------------
+WARNING: a request was made to bind a process. While the system
+supports binding the process itself, at least one node does NOT
+support binding memory to the process location.
+
+  Node:  compute01
+
+Open MPI uses the "hwloc" library to perform process and memory
+binding. This error message means that hwloc has indicated that
+processor binding support is not available on this machine.
+
+On OS X, processor and memory binding is not available at all (i.e.,
+the OS does not expose this functionality).
+
+On Linux, lack of the functionality can mean that you are on a
+platform where processor and memory affinity is not supported in Linux
+itself, or that hwloc was built without NUMA and/or processor affinity
+support. When building hwloc (which, depending on your Open MPI
+installation, may be embedded in Open MPI itself), it is important to
+have the libnuma header and library files available. Different linux
+distributions package these files under different names; look for
+packages with the word "numa" in them. You may also need a developer
+version of the package (e.g., with "dev" or "devel" in the name) to
+obtain the relevant header files.
+
+If you are getting this message on a non-OS X, non-Linux platform,
+then hwloc does not support processor / memory affinity on this
+platform. If the OS/platform does actually support processor / memory
+affinity, then you should contact the hwloc maintainers:
+https://github.com/open-mpi/hwloc.
+
+This is a warning only; your job will continue, though performance may
+be degraded.
+--------------------------------------------------------------------------
+rank 0 of 4 on compute01.local
+rank 1 of 4 on compute01.local
+rank 2 of 4 on compute02.local
+rank 3 of 4 on compute02.local
+pingpong 0<->2: 8B one-way 1.44 us, 1MiB one-way 3859.2 MB/s
+allgather+alltoall correctness: OK
+rc=0
+
+=== ompi 2.1.1: tcp,vader,self ib0 ===
+00:39:13
+--------------------------------------------------------------------------
+WARNING: a request was made to bind a process. While the system
+supports binding the process itself, at least one node does NOT
+support binding memory to the process location.
+
+  Node:  compute01
+
+Open MPI uses the "hwloc" library to perform process and memory
+binding. This error message means that hwloc has indicated that
+processor binding support is not available on this machine.
+
+On OS X, processor and memory binding is not available at all (i.e.,
+the OS does not expose this functionality).
+
+On Linux, lack of the functionality can mean that you are on a
+platform where processor and memory affinity is not supported in Linux
+itself, or that hwloc was built without NUMA and/or processor affinity
+support. When building hwloc (which, depending on your Open MPI
+installation, may be embedded in Open MPI itself), it is important to
+have the libnuma header and library files available. Different linux
+distributions package these files under different names; look for
+packages with the word "numa" in them. You may also need a developer
+version of the package (e.g., with "dev" or "devel" in the name) to
+obtain the relevant header files.
+
+If you are getting this message on a non-OS X, non-Linux platform,
+then hwloc does not support processor / memory affinity on this
+platform. If the OS/platform does actually support processor / memory
+affinity, then you should contact the hwloc maintainers:
+https://github.com/open-mpi/hwloc.
+
+This is a warning only; your job will continue, though performance may
+be degraded.
+--------------------------------------------------------------------------
+rank 0 of 4 on compute01.local
+rank 1 of 4 on compute01.local
+rank 2 of 4 on compute02.local
+rank 3 of 4 on compute02.local
+pingpong 0<->2: 8B one-way 14.19 us, 1MiB one-way 1047.8 MB/s
+allgather+alltoall correctness: OK
+rc=0
+
+=== ompi 2.1.1: tcp,vader,self eth0 ===
+00:39:14
+--------------------------------------------------------------------------
+WARNING: a request was made to bind a process. While the system
+supports binding the process itself, at least one node does NOT
+support binding memory to the process location.
+
+  Node:  compute01
+
+Open MPI uses the "hwloc" library to perform process and memory
+binding. This error message means that hwloc has indicated that
+processor binding support is not available on this machine.
+
+On OS X, processor and memory binding is not available at all (i.e.,
+the OS does not expose this functionality).
+
+On Linux, lack of the functionality can mean that you are on a
+platform where processor and memory affinity is not supported in Linux
+itself, or that hwloc was built without NUMA and/or processor affinity
+support. When building hwloc (which, depending on your Open MPI
+installation, may be embedded in Open MPI itself), it is important to
+have the libnuma header and library files available. Different linux
+distributions package these files under different names; look for
+packages with the word "numa" in them. You may also need a developer
+version of the package (e.g., with "dev" or "devel" in the name) to
+obtain the relevant header files.
+
+If you are getting this message on a non-OS X, non-Linux platform,
+then hwloc does not support processor / memory affinity on this
+platform. If the OS/platform does actually support processor / memory
+affinity, then you should contact the hwloc maintainers:
+https://github.com/open-mpi/hwloc.
+
+This is a warning only; your job will continue, though performance may
+be degraded.
+--------------------------------------------------------------------------
+rank 0 of 4 on compute01.local
+rank 1 of 4 on compute01.local
+rank 2 of 4 on compute02.local
+rank 3 of 4 on compute02.local
+pingpong 0<->2: 8B one-way 33.74 us, 1MiB one-way 112.9 MB/s
+allgather+alltoall correctness: OK
+rc=0
+
+=== ompi 2.1.1: library default (no flags) ===
+00:39:16
+--------------------------------------------------------------------------
+WARNING: a request was made to bind a process. While the system
+supports binding the process itself, at least one node does NOT
+support binding memory to the process location.
+
+  Node:  compute01
+
+Open MPI uses the "hwloc" library to perform process and memory
+binding. This error message means that hwloc has indicated that
+processor binding support is not available on this machine.
+
+On OS X, processor and memory binding is not available at all (i.e.,
+the OS does not expose this functionality).
+
+On Linux, lack of the functionality can mean that you are on a
+platform where processor and memory affinity is not supported in Linux
+itself, or that hwloc was built without NUMA and/or processor affinity
+support. When building hwloc (which, depending on your Open MPI
+installation, may be embedded in Open MPI itself), it is important to
+have the libnuma header and library files available. Different linux
+distributions package these files under different names; look for
+packages with the word "numa" in them. You may also need a developer
+version of the package (e.g., with "dev" or "devel" in the name) to
+obtain the relevant header files.
+
+If you are getting this message on a non-OS X, non-Linux platform,
+then hwloc does not support processor / memory affinity on this
+platform. If the OS/platform does actually support processor / memory
+affinity, then you should contact the hwloc maintainers:
+https://github.com/open-mpi/hwloc.
+
+This is a warning only; your job will continue, though performance may
+be degraded.
+--------------------------------------------------------------------------
+rank 0 of 4 on compute01.local
+rank 1 of 4 on compute01.local
+rank 2 of 4 on compute02.local
+rank 3 of 4 on compute02.local
+pingpong 0<->2: 8B one-way 1.47 us, 1MiB one-way 3859.0 MB/s
+allgather+alltoall correctness: OK
+rc=0
+
+=== ompi 2.1.1: forced allgather alg 4 (ring), coll verbose ===
+00:39:17
+[compute01.local:113141] mca: base: components_register: found loaded component tuned
+[compute01.local:113140] mca: base: components_register: found loaded component tuned
+[compute01.local:113141] mca: base: components_register: component tuned register function successful
+[compute01.local:113141] mca: base: components_open: found loaded component tuned
+[compute01.local:113141] mca: base: components_open: component tuned open function successful
+[compute01.local:113140] mca: base: components_register: component tuned register function successful
+[compute01.local:113140] mca: base: components_open: found loaded component tuned
+[compute01.local:113140] mca: base: components_open: component tuned open function successful
+[compute02.local:192548] mca: base: components_register: found loaded component tuned
+[compute02.local:192549] mca: base: components_register: found loaded component tuned
+[compute02.local:192548] mca: base: components_register: component tuned register function successful
+[compute02.local:192548] mca: base: components_open: found loaded component tuned
+[compute02.local:192548] mca: base: components_open: component tuned open function successful
+[compute02.local:192549] mca: base: components_register: component tuned register function successful
+[compute02.local:192549] mca: base: components_open: found loaded component tuned
+[compute02.local:192549] mca: base: components_open: component tuned open function successful
+[compute01.local:113141] coll:find_available: querying coll component tuned
+[compute01.local:113141] coll:find_available: coll component tuned is available
+[compute01.local:113140] coll:find_available: querying coll component tuned
+[compute01.local:113140] coll:find_available: coll component tuned is available
+[compute02.local:192548] coll:find_available: querying coll component tuned
+[compute02.local:192548] coll:find_available: coll component tuned is available
+[compute02.local:192549] coll:find_available: querying coll component tuned
+[compute02.local:192549] coll:find_available: coll component tuned is available
+[compute01.local:113141] coll:base:comm_select: component available: tuned, priority: 30
+[compute01.local:113141] coll:base:comm_select: selecting       tuned, priority  30, Enabled
+[compute01.local:113141] coll:base:comm_select: component not available: tuned
+[compute01.local:113140] coll:base:comm_select: component available: tuned, priority: 30
+[compute01.local:113141] coll:base:comm_select: component disqualified: tuned (priority -1 < 0)
+[compute01.local:113140] coll:base:comm_select: selecting       tuned, priority  30, Enabled
+
+=== done ===
+00:39:18

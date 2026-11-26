@@ -1,0 +1,135 @@
+
+=== identity ===
+compute01.local
+student3
+uid=1004(student3) gid=1004(student3) groups=1004(student3)
+Fri Nov 27 00:37:40 IST 2026
+PBS_JOBID=32672.master.local PBS_O_WORKDIR=/home/student4/.pbs_route/scripts
+
+=== nodefile ===
+compute01.local
+
+=== ip addr ===
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+2: eth0    inet 10.1.1.11/24 brd 10.1.1.255 scope global dynamic eth0\       valid_lft 415352sec preferred_lft 415352sec
+4: ib0    inet 10.1.2.11/24 brd 10.1.2.255 scope global ib0\       valid_lft forever preferred_lft forever
+
+=== ib0 ===
+mode: connected
+mtu: 65520
+operstate: up
+
+=== ibstat ===
+CA 'mlx5_0'
+	CA type: MT4113
+	Number of ports: 1
+	Firmware version: 10.10.5020
+	Hardware version: 0
+	Node GUID: 0xa4bf0103004afa5e
+	System image GUID: 0xa4bf0103004afa5e
+	Port 1:
+		State: Active
+		Physical state: LinkUp
+		Rate: 40
+		Base lid: 6
+		LMC: 0
+		SM lid: 1
+		Capability mask: 0x26516848
+		Port GUID: 0xa4bf0103004afa5e
+		Link layer: InfiniBand
+
+=== ibv_devinfo ===
+hca_id:	mlx5_0
+	transport:			InfiniBand (0)
+	fw_ver:				10.10.5020
+	vendor_part_id:			4113
+	phys_port_cnt:			1
+	max_qp:				262144
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		4096 (5)
+			link_layer:		InfiniBand
+			active_width:		4X (2)
+			active_speed:		10.0 Gbps (4)
+			phys_state:		LINK_UP (5)
+
+=== ulimit -l ===
+unlimited
+
+=== lscpu ===
+Architecture:          x86_64
+CPU op-mode(s):        32-bit, 64-bit
+Byte Order:            Little Endian
+CPU(s):                20
+On-line CPU(s) list:   0-19
+Thread(s) per core:    1
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Vendor ID:             GenuineIntel
+CPU family:            6
+Model:                 79
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+Stepping:              1
+CPU MHz:               2200.343
+CPU max MHz:           3100.0000
+CPU min MHz:           1200.0000
+BogoMIPS:              4390.00
+Virtualization:        VT-x
+L1d cache:             32K
+L1i cache:             32K
+L2 cache:              256K
+L3 cache:              25600K
+NUMA node0 CPU(s):     0-9
+NUMA node1 CPU(s):     10-19
+Flags:                 fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc aperfmperf eagerfpu pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch epb cat_l3 cdp_l3 intel_pt tpr_shadow vnmi flexpriority ept vpid fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm rdt_a rdseed adx smap xsaveopt cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm arat pln pts
+
+=== numactl -H ===
+/var/spool/pbs/mom_priv/jobs/32672.master.local.SC: line 24: numactl: command not found
+
+=== meminfo ===
+MemTotal:       131743776 kB
+MemFree:        64283128 kB
+MemAvailable:   129500656 kB
+
+=== pcie (sysfs) ===
+0000:01:00.0 vendor=0x15b3 device=0x1011 speed=cat: /sys/bus/pci/devices/0000:01:00.0/current_link_speed: No such file or directory width=cat: /sys/bus/pci/devices/0000:01:00.0/current_link_width: No such file or directory max_speed=cat: /sys/bus/pci/devices/0000:01:00.0/max_link_speed: No such file or directory max_width=cat: /sys/bus/pci/devices/0000:01:00.0/max_link_width: No such file or directory
+
+=== lspci mellanox ===
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+
+=== mounts ===
+Filesystem          Size  Used Avail Use% Mounted on
+10.1.1.1:/home       14T   14T  210G  99% /home
+10.1.1.1:/opt/apps  150G  148G  2.4G  99% /opt/apps
+/dev/sda3           100G  7.3G   93G   8% /
+
+=== mpi paths ===
+ls: cannot access /usr/mpi/gcc/openmpi-4.0.0rc5/bin/mpirun: No such file or directory
+ls: cannot access /usr/mpi/gcc/openmpi-4.0.0rc5/tests/osu-micro-benchmarks-5.3.2/osu_allgather: No such file or directory
+/opt/apps/mpi/openmpi-2.1.1/bin/mpirun
+
+=== module cmd ===
+module is a function
+module () 
+{ 
+    eval `/usr/bin/modulecmd bash $*`
+}
+/etc/profile.d/modules.sh
+
+=== python ===
+/usr/bin/python
+Python 2.7.5
+/var/spool/pbs/mom_priv/jobs/32672.master.local.SC: line 35: python3: command not found
+
+=== gcc ===
+gcc (GCC) 4.8.5 20150623 (Red Hat 4.8.5-16)
+
+=== ping ib (compute02-ib) ===
+--- compute02-ib ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 0.140/8.786/26.078/12.227 ms
+
+=== done ===
+Fri Nov 27 00:37:43 IST 2026

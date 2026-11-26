@@ -1,0 +1,125 @@
+########
+host=compute00 date=2026-11-27 00:13:23
+CPU(s):                40
+Thread(s) per core:    2
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131744472 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.10/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+host=compute01 date=2026-11-27 00:39:12
+CPU(s):                20
+Thread(s) per core:    1
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131743776 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.11/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+host=compute02 date=2026-11-27 00:58:41
+CPU(s):                20
+Thread(s) per core:    1
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131743772 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.12/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+host=compute03 date=2026-11-27 00:48:08
+CPU(s):                20
+Thread(s) per core:    1
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131744472 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.13/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+host=compute04 date=2026-11-27 00:37:53
+CPU(s):                20
+Thread(s) per core:    1
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131744468 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.14/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+host=compute05 date=2026-11-27 00:28:24
+CPU(s):                40
+Thread(s) per core:    2
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131744468 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.15/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+host=compute06 date=2026-11-27 00:47:19
+CPU(s):                20
+Thread(s) per core:    1
+Core(s) per socket:    10
+Socket(s):             2
+NUMA node(s):          2
+Model name:            Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+CPU max MHz:           3100.0000
+L3 cache:              25600K
+MemTotal:       131744472 kB
+hca=mlx5_0 board=INT0030100001 fw=10.10.5020 rate=40 Gb/sec (4X QDR) state=4: ACTIVE
+01:00.0 Infiniband controller: Mellanox Technologies MT27600 [Connect-IB]
+ib0: 10.1.2.16/24 mode=connected mtu=65520
+--- lspci -vv link (may need root)
+	Capabilities: <access denied>
+3.10.0-693.el7.x86_64
+########
+
+---TUNED_VERBOSE
+cat: /home/student4/.pbs_route/output/student4_20261127_005128_963991486.out: No such file or directory
+          MCA coll tuned: parameter "coll_tuned_priority" (current value: "30", data source: default, level: 6 tuner/all, type: int)
+          MCA hwloc base: parameter "hwloc_base_mem_bind_failure_action" (current value: "warn", data source: default, level: 9 dev/all, type: int)
