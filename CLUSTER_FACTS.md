@@ -102,7 +102,7 @@ Rough transport check: `cluster/probe/mpi_check.c` ping-pong, rank 0 (compute01)
 | `--mca pml ob1 --mca btl tcp,vader,self --mca btl_tcp_if_include eth0` | 33.74 µs | 112.9 MB/s |
 | no flags (library default) | 1.47 µs | 3859 MB/s |
 
-So the default already uses `openib`, and IPoIB is clearly different from native IB on the same card (about 10x latency, about 3.7x lower bandwidth). Proper `osu_latency`/`osu_bw` numbers come in Phase 2.
+So the default already uses `openib`, and IPoIB is clearly different from native IB on the same card: **about 10x the latency (14.19 vs 1.44 µs) and about 3.7x less bandwidth (1048 vs 3859 MB/s)**, while the hardware features PML-MPI would extract are identical. That's exactly the contrast Part B needs. eth0 (1 GbE-class, 112.9 MB/s) is slower again but isn't part of the plan. Proper `osu_latency`/`osu_bw` numbers come in Phase 2.
 
 ## 5. Requesting specific nodes in PBS (verified)
 ```
@@ -113,6 +113,36 @@ So the default already uses `openib`, and IPoIB is clearly different from native
 - `mpiprocs=k` writes each host k times into `$PBS_NODEFILE`.
 - `place=excl` gives the whole node: `pbsnodes compute06` showed `state = job-exclusive` while the 1-core test job 32685 ran. While compute04 had someone else's 16-core job on it, an `excl` job stayed queued instead of sharing.
 - Free/busy check before submitting: `/opt/pbs/bin/pbsnodes -a | grep -E "^compute|state =|resources_assigned.ncpus" | paste - - -`
+
+## 5a. Which nodes to use
+
+- **First choice: HT-off nodes compute01, 02, 03, 04, 06** (20 ncpus each). With these, every run sees identical hardware, including the "threads" feature.
+- **Fallback, only if 4 of those can't be had exclusively in reasonable time: HT-on nodes compute00 and compute05** (same CPU, 40 ncpus). Bind ranks to physical cores (`--bind-to core`; with PPN ≤ 16 there's no need to use the second hardware thread). Caveats:
+  - On these nodes `lscpu` reports 40 threads instead of 20, so the "threads" hardware feature isn't constant any more.
+  - Record hostnames in every CSV row so HT-node runs can be flagged or dropped in the analysis.
+- **Never compute07** (doesn't start jobs, see Section 2).
+- So the **maximum is 7 nodes**: 5 HT-off (01/02/03/04/06) + 2 HT-on (00/05). The planned 8-node node-split run is impossible. Use train 1–2 / test 4 instead, plus optionally train 1/2/4 / test 6, using one HT node, only if 6 nodes are free.
+- Always request nodes with `place=excl` (Section 5). At probe time, another user's 16-core, 3-hour jobs held compute03/04/05.
+
+## 5b. PML-MPI's 11 hardware features on this cluster
+
+What the Phase 2 feature script can and can't get, using only commands that work for a normal user inside a job:
+
+| Feature | Value seen (HT-off node) | Source that works | Status |
+|---|---|---|---|
+| CPU max clock | 3100 MHz | `lscpu` | measured |
+| L3 cache | 25600K | `lscpu` | measured |
+| Cores | 20 (2 x 10) | `lscpu` | measured |
+| Threads | 20 (40 on HT nodes 00/05/07) | `lscpu` | measured; differs on HT nodes |
+| Sockets | 2 | `lscpu` | measured |
+| NUMA nodes | 2 | `lscpu` (`numactl` isn't installed on compute nodes) | measured |
+| Memory bandwidth | — | needs a STREAM-style run | **not measured yet** (planned as a short job, otherwise reported as not measured) |
+| PCIe lanes | — | `lspci -vv` → `<access denied>`; no `current_link_width` in sysfs | **can't measure without root** |
+| PCIe version | — | same as above | **can't measure without root** |
+| HCA link speed | 10.0 Gbps per lane (QDR), port rate 40 Gb/s | `/sys/class/infiniband/mlx5_0/ports/1/rate`, `ibv_devinfo` | measured |
+| HCA link width | 4X | `ibv_devinfo` | measured |
+
+PCIe lanes and version stay "not measured", unless we find a citable Connect-IB datasheet. They're constant on this cluster anyway, so they can't affect our model.
 
 ## 6. OSU Micro-Benchmarks and Python
 
