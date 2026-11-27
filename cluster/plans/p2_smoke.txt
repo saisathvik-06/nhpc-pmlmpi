@@ -1,0 +1,40 @@
+# Phase 2, part 2: does each forced algorithm really run?
+# 2 nodes x 4 PPN (8 ranks), native IB, one launch each, 1 B .. 1 MiB.
+# Evidence that forcing works:
+#   (a) each forced algorithm gives its own latency curve, different from the default;
+#   (b) negative control: two_proc needs exactly 2 ranks, so forcing it with
+#       8 ranks should fail (or at least behave differently) if the flag is obeyed;
+#   (c) positive control: two_proc with exactly 2 ranks runs;
+#   (d) OMB data validation (-c) passes for every algorithm (they compute the right thing).
+# transport bench alg nodes ppn repeat [extra OMB args]
+ib allgather 0 2 4 1
+ib allgather 1 2 4 1
+ib allgather 2 2 4 1
+ib allgather 3 2 4 1
+ib allgather 4 2 4 1
+ib allgather 5 2 4 1
+ib allgather 6 2 4 1
+ib allgather 0 2 1 1
+ib allgather 6 2 1 1
+ib allgather 0 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib allgather 1 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib allgather 2 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib allgather 3 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib allgather 4 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib allgather 5 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib allgather 6 2 1 1 -c -m 1:65536 -i 20 -x 5
+# Same checks for alltoall (not asked for, but cheap, and the sweep needs it)
+ib alltoall 0 2 4 1
+ib alltoall 1 2 4 1
+ib alltoall 2 2 4 1
+ib alltoall 3 2 4 1
+ib alltoall 4 2 4 1
+ib alltoall 5 2 4 1
+ib alltoall 0 2 1 1
+ib alltoall 5 2 1 1
+ib alltoall 0 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib alltoall 1 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib alltoall 2 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib alltoall 3 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib alltoall 4 2 4 1 -c -m 1:65536 -i 20 -x 5
+ib alltoall 5 2 1 1 -c -m 1:65536 -i 20 -x 5

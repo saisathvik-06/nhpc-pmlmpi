@@ -148,8 +148,50 @@ PCIe lanes and version stay "not measured", unless we find a citable Connect-IB 
 
 | Tool | Finding |
 |---|---|
-| OSU for Open MPI 2.1.1 | **Not present.** The only OSU build (5.3.2) is linked to Open MPI 4.0.0rc5 and exists only on the master. **Build OMB from source** with `/opt/apps/mpi/openmpi-2.1.1/bin/mpicc` in Phase 2 (needs the tarball copied from the laptop). |
+| OSU for Open MPI 2.1.1 | No system build: the only OSU build (5.3.2) is linked to Open MPI 4.0.0rc5 and exists only on the master. **Phase 2 built OMB 7.5.3** from source into `~/BT2024209/pmlmpi/omb/install` with `CC=/opt/apps/mpi/openmpi-2.1.1/bin/mpicc CFLAGS="-O2 -std=gnu99"` (gcc 4.8.5 rejects C99 loops without `-std=gnu99`). |
+| Internet on master | **Yes, outbound HTTPS works** from the master (the OMB tarball was fetched there directly with `curl`). |
 | Python on master | Python 3.6.8 (`/usr/bin/python3`). |
 | Python on compute nodes | Only Python 2.7.5, no python3. Job scripts should use sh/awk, not Python. |
 | Python on laptop | Python 3.14.7 via the `py` launcher (`python` is just the Microsoft Store alias). **numpy, pandas, scikit-learn and matplotlib are not installed yet** (needed in Phase 4). |
 | Laptop tools | Git Bash has **no rsync**; use `scp`. |
+
+## 7. Phase 2 findings (jobs 32801 and 32804, compute01 + compute02)
+
+### 7a. Open MPI 2.1.1 openib start-up bug, and the workaround
+- **Symptom:** in some MPI processes the openib BTL fails to open the HCA:
+  ```
+  ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x14cfda0 valid_mask = 0x3)
+  [compute01][...][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+  ```
+  With `--mca btl openib,vader,self` that process can't reach the other node ("BTLs attempted: self vader"), so the launch aborts with rc 17. Within one node, vader covers everything and nothing breaks. With no BTL flags, the process would silently fall back to TCP, so never benchmark without BTL flags.
+- **Rate (measured):**
+  - 7 of 24 IB launches at 8 ranks failed, and 1 of 18 at 2 ranks.
+  - Without the fix, 9 of 15 launches at 32 ranks failed (job 32804).
+  - That fits roughly a 4% chance per process, which would make nearly every 64-rank launch fail.
+- **Cause (checked in `/usr/include/infiniband/verbs_exp.h`, MLNX_OFED 4.5-1.0.1.0):**
+  - Open MPI sets `attr.comp_mask` to every bit, which includes `IBV_EXP_DEVICE_ATTR_COMP_MASK_2`.
+  - It never sets `attr.comp_mask_2`, and the struct is `malloc`'d, so the field holds whatever was left on the heap.
+  - The inline check in the header rejects any `comp_mask_2` bit above 0x3 (`IBV_EXP_DEVICE_ATTR_RESERVED_2 - 1`).
+- **Workaround:** `cluster/initfix/libinitfix.so`, built with `mpicc -O2 -fPIC -shared`, passed as `mpirun -x LD_PRELOAD=...`.
+  - It wraps `MPI_Init`/`MPI_Init_thread` (PMPI) and sets `mallopt(M_PERTURB, 255)` only while init runs, so new heap blocks come back zeroed.
+  - With it, 0 of 15 launches at 32 ranks failed, and the 62 pilot and calibration launches needed 0 retries.
+  - Timings with and without it match: with/without ratio has a median of 0.998 to 1.001 over 21 sizes, for Bruck, modified Bruck and the default.
+  - `bench_lib.sh` also re-runs a launch that still fails with this exact message (up to 5 attempts, each one logged).
+
+### 7b. Transport check with OSU (job 32801, 1 rank per node, median of 3 runs)
+| | IB (`openib`) | IPoIB (`tcp`, `ib0`) | no BTL flags |
+|---|---|---|---|
+| osu_latency 1 B | 1.40 µs | 13.96 µs | 1.39 µs |
+| osu_latency 1 MiB | 271.42 µs | 884.85 µs | 271.50 µs |
+| osu_bw 4 MiB | 3967.82 MB/s | 1184.54 MB/s | 3967.81 MB/s |
+
+- IPoIB: about 10x the latency of IB for small messages and 0.30x its bandwidth at 4 MiB. It's also noisy: osu_bw at ≥ 64 KiB varies by 23% median and 63% worst over 3 runs. IB varies by less than 1%.
+- IPoIB bandwidth dips from 1165 MB/s at 32 KiB to 718 MB/s at 64 KiB, the size of `btl_tcp_eager_limit` (65536 B), so it's probably the eager-to-rendezvous switch.
+- The full curves are in `data/p2_pt2pt.csv`.
+
+### 7c. Other things learned
+- **Rank placement** with `--map-by ppr:16:node --bind-to core`: ranks 0–9 go on socket 0 cores 0–9 and ranks 10–15 on socket 1 cores 10–15, the same on every node. Smaller PPN stays on socket 0.
+- **Results folder:** `~/BT2024209/pmlmpi/results` is mode 1733. The job user (student3) can create its log there, and student4 can read and delete it, but others can't list it. Logs are owned by student3 with mode 644.
+- **mpirun start-up cost** is about 1.3 s per launch (median, job 32804). One full 21-size launch at 2 nodes x PPN 4 on IB takes about 2 s; IPoIB Alltoall linear at 2 x 16 takes about 139 s.
+- **Clocks:** compute01 ran about 12–13 min behind the master (job start 08:20 by the node, 08:33 by the master).
+- **ssh to the master:** a command that keeps the connection open for more than about 10 minutes got `Connection reset by peer`. Poll with short commands instead.

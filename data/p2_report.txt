@@ -1,0 +1,55 @@
+1. Transport check (compute01-compute02, 1 rank per node, median of 3 runs)
+                               IB      IPoIB    default     IPoIB/IB
+latency 1 B [us]             1.40      13.96       1.39        9.97x
+latency 8 B [us]             1.41      13.93       1.43        9.88x
+latency 1 KiB [us]           2.66      15.97       2.67        6.00x
+latency 64 KiB [us]         22.16     132.09      22.14        5.96x
+latency 1 MiB [us]         271.42     884.85     271.50        3.26x
+bw 64 KiB [MB/s]          3917.43     717.57    3917.49        0.18x
+bw 1 MiB [MB/s]           3965.50     919.38    3964.42        0.23x
+bw 4 MiB [MB/s]           3967.82    1184.54    3967.81        0.30x
+IPoIB bw, sizes >= 64 KiB: (max-min)/median over the 3 runs = 23% median, 63% worst
+
+2. openib start-up failure (32 ranks = 2 nodes x 16, small sizes, no retries)
+  fix_off  launches 15, failed  9 (openib start-up error: 9)
+  fix_on   launches 15, failed  0 (openib start-up error: 0)
+  pilot+calib launches that needed a retry (initfix on): 0
+
+3. Does the initfix preload change timings? (2x4, IB, 3 launches each, medians)
+  allgather bruck           on/off ratio over 21 sizes: median 0.998, min 0.875, max 1.024 (n=3/3)
+  allgather default         on/off ratio over 21 sizes: median 1.000, min 0.993, max 1.035 (n=3/3)
+  alltoall  modified_bruck  on/off ratio over 21 sizes: median 1.001, min 0.986, max 1.018 (n=3/3)
+
+4. Allgather, 2 nodes x PPN 4, IB: median avg latency [us] over 3 repeats (pilot)
+   bytes    default     linear      bruck recursive_       ring   neighbor   best
+       1       3.05       4.30       4.22       3.03       6.70       3.95   recursive_doubling
+       2       3.09       4.19       4.07       3.07       6.59       3.93   recursive_doubling
+       4       3.09       4.22       4.07       3.06       6.60       4.00   recursive_doubling
+       8       3.10       4.35       4.11       3.09       6.72       4.02   recursive_doubling
+      16       3.18       4.80       4.18       3.15       6.79       4.05   recursive_doubling
+      32       3.76       5.02       4.81       3.72       6.83       4.20   recursive_doubling
+      64       4.02       5.64       5.32       3.98       7.01       5.05   recursive_doubling
+     128       4.50       6.56       5.87       4.47       8.41       5.53   recursive_doubling
+     256       5.28       8.78       6.69       5.27       9.19       6.34   recursive_doubling
+     512       7.14      11.39       8.29       7.15      10.32       7.80   default
+    1024      10.27      17.72      11.36      10.29      12.91      10.05   neighbor
+    2048      16.90      28.10      17.58      16.84      16.32      17.75   ring
+    4096      30.61      54.05      36.42      30.53      27.36      26.87   neighbor
+    8192      40.99     117.16      62.76      49.61      37.42      40.86   ring
+   16384      65.84     259.43     149.92      91.84      98.96      65.53   neighbor
+   32768     119.40     430.26     286.05     172.35     147.38     118.84   neighbor
+   65536     219.97     538.78     502.26     332.53     266.62     220.54   default
+  131072     427.81    1028.77     996.13     667.94     479.67     426.94   neighbor
+  262144     832.19    1969.06    1932.26    1313.60     893.43     835.82   default
+  524288    1645.73    2799.40    4047.96    2677.47    1708.24    1652.40   default
+ 1048576    4232.69    8716.04    9695.99    5543.91    4564.45    4352.14   default
+  forced vs default, |t_alg/t_default - 1| over all sizes:
+    linear              median  66.3%, max  294.0%
+    bruck               median  32.3%, max  146.0%
+    recursive_doubling  median   1.0%, max   62.7%
+    ring                median  44.5%, max  119.7%
+    neighbor            median   9.2%, max   29.7%
+  run-to-run spread (max-min)/median over the 3 repeats, 126 (alg, size) cells: median 0.7%, 90th percentile 2.0%, max 12.1%
+
+5. pilot: 18 launches (18 ok), sum of mpirun wall times 41.2 s = 0.7 min
+5. calib: 44 launches (44 ok), sum of mpirun wall times 908.2 s = 15.1 min

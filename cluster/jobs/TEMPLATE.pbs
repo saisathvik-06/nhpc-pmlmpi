@@ -1,0 +1,22 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=01:00:00
+# Template for every benchmark job. Copy it, then edit:
+#   1. the select line: one "1:ncpus=20:mpiprocs=16:host=computeNN" chunk per
+#      node, joined by "+" (prefer HT-off nodes 01/02/03/04/06, never 07);
+#   2. the walltime (keep it under 3 h unless agreed);
+#   3. JOBNAME (names the log file results/<jobnum>_<JOBNAME>.log);
+#   4. the run_plan lines (tag + plan file in cluster/plans/).
+# Rules of the site wrapper: it strips -N/-o/-e, collects the resource
+# lines from anywhere in this file (so never write that marker in a
+# comment), runs the body under /bin/sh as student3, and puts stdout in
+# ~/.pbs_route/output/<tag>.out. Submit with:  qsub thisfile.pbs 2>&1
+JOBNAME=template
+# Optional overrides (defaults are in bench_lib.sh):
+# OMB_COLL_ARGS="-f -m 1:1048576"
+# LAUNCH_TIMEOUT=1800
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+run_plan example $B/cluster/plans/p2_pilot.txt
+job_end

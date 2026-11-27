@@ -1,0 +1,49 @@
+timestamp,job_id,tag,hosts,transport,bench,algorithm_id,algorithm_name,nodes,ppn,nprocs,repeat_id,attempt,initfix,args,rc,secs,rows,validation,status,note
+2026-11-27T08:20:48,32801,pt2pt,compute01+compute02,ib,latency,-,-,2,1,2,1,1,,-m 1:4194304,0,5.79,23,,ok,
+2026-11-27T08:20:54,32801,pt2pt,compute01+compute02,ipoib,latency,-,-,2,1,2,1,1,,-m 1:4194304,0,17.27,23,,ok,
+2026-11-27T08:21:11,32801,pt2pt,compute01+compute02,default,latency,-,-,2,1,2,1,1,,-m 1:4194304,0,5.71,23,,ok,
+2026-11-27T08:21:17,32801,pt2pt,compute01+compute02,ib,bw,-,-,2,1,2,1,1,,-m 1:4194304,0,3.62,23,,ok,
+2026-11-27T08:21:21,32801,pt2pt,compute01+compute02,ipoib,bw,-,-,2,1,2,1,1,,-m 1:4194304,0,10.18,23,,ok,
+2026-11-27T08:21:31,32801,pt2pt,compute01+compute02,default,bw,-,-,2,1,2,1,1,,-m 1:4194304,0,3.68,23,,ok,
+2026-11-27T08:21:35,32801,pt2pt,compute01+compute02,ipoib,latency,-,-,2,1,2,2,1,,-m 1:4194304,0,22.60,23,,ok,
+2026-11-27T08:21:57,32801,pt2pt,compute01+compute02,default,latency,-,-,2,1,2,2,1,,-m 1:4194304,0,5.68,23,,ok,
+2026-11-27T08:22:03,32801,pt2pt,compute01+compute02,ib,latency,-,-,2,1,2,2,1,,-m 1:4194304,0,5.68,23,,ok,
+2026-11-27T08:22:09,32801,pt2pt,compute01+compute02,ipoib,bw,-,-,2,1,2,2,1,,-m 1:4194304,0,13.13,23,,ok,
+2026-11-27T08:22:22,32801,pt2pt,compute01+compute02,default,bw,-,-,2,1,2,2,1,,-m 1:4194304,0,3.78,23,,ok,
+2026-11-27T08:22:26,32801,pt2pt,compute01+compute02,ib,bw,-,-,2,1,2,2,1,,-m 1:4194304,0,3.71,23,,ok,
+2026-11-27T08:22:29,32801,pt2pt,compute01+compute02,default,latency,-,-,2,1,2,3,1,,-m 1:4194304,0,5.99,23,,ok,
+2026-11-27T08:22:36,32801,pt2pt,compute01+compute02,ib,latency,-,-,2,1,2,3,1,,-m 1:4194304,0,5.81,23,,ok,
+2026-11-27T08:22:41,32801,pt2pt,compute01+compute02,ipoib,latency,-,-,2,1,2,3,1,,-m 1:4194304,0,23.10,23,,ok,
+2026-11-27T08:23:05,32801,pt2pt,compute01+compute02,default,bw,-,-,2,1,2,3,1,,-m 1:4194304,0,3.72,23,,ok,
+2026-11-27T08:23:08,32801,pt2pt,compute01+compute02,ib,bw,-,-,2,1,2,3,1,,-m 1:4194304,0,3.63,23,,ok,
+2026-11-27T08:23:12,32801,pt2pt,compute01+compute02,ipoib,bw,-,-,2,1,2,3,1,,-m 1:4194304,0,12.82,23,,ok,
+2026-11-27T08:23:25,32801,smoke,compute01+compute02,ib,allgather,0,default,2,4,8,1,1,,-f -m 1:1048576,17,0.64,0,,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x14cfda0 valid_mask = 0x3)
+2026-11-27T08:23:25,32801,smoke,compute01+compute02,ib,allgather,1,linear,2,4,8,1,1,,-f -m 1:1048576,0,2.93,21,,ok,
+2026-11-27T08:23:28,32801,smoke,compute01+compute02,ib,allgather,2,bruck,2,4,8,1,1,,-f -m 1:1048576,0,3.24,21,,ok,
+2026-11-27T08:23:32,32801,smoke,compute01+compute02,ib,allgather,3,recursive_doubling,2,4,8,1,1,,-f -m 1:1048576,17,1.60,0,,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x100000000 valid_mask = 0x3)
+2026-11-27T08:23:33,32801,smoke,compute01+compute02,ib,allgather,4,ring,2,4,8,1,1,,-f -m 1:1048576,0,1.85,21,,ok,
+2026-11-27T08:23:35,32801,smoke,compute01+compute02,ib,allgather,5,neighbor,2,4,8,1,1,,-f -m 1:1048576,17,1.60,0,,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x19ec8b0 valid_mask = 0x3)
+2026-11-27T08:23:37,32801,smoke,compute01+compute02,ib,allgather,6,two_proc,2,4,8,1,1,,-f -m 1:1048576,52,1.58,0,,failed,[compute01:114754] *** An error occurred in MPI_Allgather
+2026-11-27T08:23:38,32801,smoke,compute01+compute02,ib,allgather,0,default,2,1,2,1,1,,-f -m 1:1048576,0,0.74,21,,ok,
+2026-11-27T08:23:39,32801,smoke,compute01+compute02,ib,allgather,6,two_proc,2,1,2,1,1,,-f -m 1:1048576,0,0.75,21,,ok,
+2026-11-27T08:23:40,32801,smoke,compute01+compute02,ib,allgather,0,default,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,17,1.60,0,none_reported,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x1ee8de0 valid_mask = 0x3)
+2026-11-27T08:23:41,32801,smoke,compute01+compute02,ib,allgather,1,linear,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,1.25,17,pass,ok,
+2026-11-27T08:23:43,32801,smoke,compute01+compute02,ib,allgather,2,bruck,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,1.09,17,pass,ok,
+2026-11-27T08:23:44,32801,smoke,compute01+compute02,ib,allgather,3,recursive_doubling,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,0.94,17,pass,ok,
+2026-11-27T08:23:45,32801,smoke,compute01+compute02,ib,allgather,4,ring,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,0.99,17,pass,ok,
+2026-11-27T08:23:46,32801,smoke,compute01+compute02,ib,allgather,5,neighbor,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,0.94,17,pass,ok,
+2026-11-27T08:23:47,32801,smoke,compute01+compute02,ib,allgather,6,two_proc,2,1,2,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,0.66,17,pass,ok,
+2026-11-27T08:23:47,32801,smoke,compute01+compute02,ib,alltoall,0,default,2,4,8,1,1,,-f -m 1:1048576,0,2.10,21,,ok,
+2026-11-27T08:23:49,32801,smoke,compute01+compute02,ib,alltoall,1,linear,2,4,8,1,1,,-f -m 1:1048576,17,1.61,0,,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x2b4d83ff1044 valid_mask = 0x3)
+2026-11-27T08:23:51,32801,smoke,compute01+compute02,ib,alltoall,2,pairwise,2,4,8,1,1,,-f -m 1:1048576,0,2.20,21,,ok,
+2026-11-27T08:23:53,32801,smoke,compute01+compute02,ib,alltoall,3,modified_bruck,2,4,8,1,1,,-f -m 1:1048576,0,4.69,21,,ok,
+2026-11-27T08:23:58,32801,smoke,compute01+compute02,ib,alltoall,4,linear_sync,2,4,8,1,1,,-f -m 1:1048576,0,2.04,21,,ok,
+2026-11-27T08:24:00,32801,smoke,compute01+compute02,ib,alltoall,5,two_proc,2,4,8,1,1,,-f -m 1:1048576,52,0.59,0,,failed,[compute01:115363] *** An error occurred in MPI_Alltoall
+2026-11-27T08:24:01,32801,smoke,compute01+compute02,ib,alltoall,0,default,2,1,2,1,1,,-f -m 1:1048576,0,0.76,21,,ok,
+2026-11-27T08:24:01,32801,smoke,compute01+compute02,ib,alltoall,5,two_proc,2,1,2,1,1,,-f -m 1:1048576,17,3.53,0,,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x100000000 valid_mask = 0x3)
+2026-11-27T08:24:05,32801,smoke,compute01+compute02,ib,alltoall,0,default,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,1.19,17,pass,ok,
+2026-11-27T08:24:06,32801,smoke,compute01+compute02,ib,alltoall,1,linear,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,1.15,17,pass,ok,
+2026-11-27T08:24:07,32801,smoke,compute01+compute02,ib,alltoall,2,pairwise,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,17,1.59,0,none_reported,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x1b2c6b0 valid_mask = 0x3)
+2026-11-27T08:24:09,32801,smoke,compute01+compute02,ib,alltoall,3,modified_bruck,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,1.29,17,pass,ok,
+2026-11-27T08:24:10,32801,smoke,compute01+compute02,ib,alltoall,4,linear_sync,2,4,8,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,17,1.59,0,none_reported,failed,ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0xfaf7b0 valid_mask = 0x3)
+2026-11-27T08:24:12,32801,smoke,compute01+compute02,ib,alltoall,5,two_proc,2,1,2,1,1,,-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5,0,0.69,17,pass,ok,

@@ -1,0 +1,27 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=01:30:00
+# Phase 2 job 2.
+#  1. fixtest: openib start-up failures at 32 ranks without / with the
+#     cluster/initfix preload (no retries, so every failure is counted).
+#  2. ab: the preload must not change timings: same launches alternately
+#     without / with it (retries on, so the "without" runs complete).
+#  3. pilot of CLAUDE.md 7.4: 2 nodes x PPN 4, Allgather, IB, every
+#     algorithm + default, 3 shuffled repeats, timed on its own.
+#  4. calib: 2 nodes x PPN 4 and 16, both collectives, both transports,
+#     every algorithm, 1 repeat, so the full-sweep estimate can scale
+#     with PPN and transport instead of guessing.
+JOBNAME=p2_pilot
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+INITFIX=0 MAX_ATTEMPTS=1; run_plan fix_off $B/cluster/plans/p2_fixtest.txt
+INITFIX=1 MAX_ATTEMPTS=1; run_plan fix_on  $B/cluster/plans/p2_fixtest.txt
+for r in 1 2 3; do
+  INITFIX=0 MAX_ATTEMPTS=8; run_plan ab_off $B/cluster/plans/p2_ab.txt
+  INITFIX=1 MAX_ATTEMPTS=8; run_plan ab_on  $B/cluster/plans/p2_ab.txt
+done
+INITFIX=1 MAX_ATTEMPTS=5
+run_plan pilot $B/cluster/plans/p2_pilot.txt
+run_plan calib $B/cluster/plans/p2_calib.txt
+job_end

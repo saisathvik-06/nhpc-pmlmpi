@@ -1,0 +1,7 @@
+# Phase 2: does the init fix change timings? Two algorithms that allocate
+# temporary buffers inside every call (allgather Bruck, alltoall modified
+# Bruck), 2 nodes x 4 PPN, IB, all sizes. Run alternately with INITFIX=0/1.
+# transport bench alg nodes ppn repeat
+ib allgather 2 2 4 1
+ib alltoall 3 2 4 1
+ib allgather 0 2 4 1

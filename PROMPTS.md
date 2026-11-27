@@ -16,3 +16,9 @@ Produced: `STATUS.md`, `PROMPTS.md`, `CLUSTER_FACTS.md`, git repo, probe scripts
 > Before we move on: make sure STATUS.md and CLUSTER_FACTS.md contain everything Phase 1 found (the --prefix requirement, compute07 being broken, node choice and hyperthreading fallback, the features we can't measure, the latency difference). Also rename the PDFs in refs/ to pml-mpi.pdf and hipc-model-paper.pdf so they match CLAUDE.md. Commit.
 
 Produced: node-choice section (5a) and hardware-feature availability table (5b) in `CLUSTER_FACTS.md`, fuller Phase 1 findings in `STATUS.md`, renamed `refs/` PDFs.
+
+## P3. 2026-11-27, Phase 2 (OMB build, transport check, smoke test, pilot)
+
+> Phase 2. Following Section 7.1 to 7.3 of CLAUDE.md: get OSU Micro-Benchmarks built on the cluster with Open MPI 2.1.1 (download on my laptop and copy it over if the cluster has no internet). Then run through PBS: (1) osu_latency and osu_bw between two nodes on IB and on IPoIB, to prove the transports differ; (2) a smoke test of osu_allgather with default and with each forced algorithm, confirming each forced algorithm really runs; (3) the pilot from Section 7.4. Write the PBS job template and a parser that turns OMB output into the CSV schema in 7.5. From the pilot's wall time, estimate the full sweep for both transports and propose cuts if it's over about 8 hours total. Update STATUS.md and log this prompt.
+
+Produced: OMB 7.5.3 build on the cluster; `cluster/bench_lib.sh` (launch library), `cluster/make_plan.py` (shuffled plan generator), `cluster/jobs/TEMPLATE.pbs` + Phase 2 jobs, `cluster/plans/p2_*.txt`, `cluster/initfix/initfix.c` (workaround for an Open MPI 2.1.1 openib start-up bug found in this phase), `cluster/README.md`; `analysis/parse_omb.py` (OMB logs to CSV), `analysis/p2_report.py` (Phase 2 tables), `analysis/estimate_sweep.py` (sweep-time estimate); raw logs in `data/raw/`, CSVs in `data/`.

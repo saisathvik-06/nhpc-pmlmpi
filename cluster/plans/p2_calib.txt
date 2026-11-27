@@ -1,0 +1,47 @@
+# Plan written by: py cluster/make_plan.py --transports ib ipoib --colls allgather alltoall --nodes 2 --ppn 4 16 --repeats 1 --seed 2 --out cluster/plans/p2_calib.txt
+# 44 configurations x 1 repeats = 44 launches
+# transport bench alg nodes ppn repeat
+ipoib alltoall 4 2 4 1
+ib allgather 3 2 16 1
+ipoib allgather 0 2 4 1
+ipoib allgather 4 2 16 1
+ib allgather 0 2 16 1
+ib alltoall 3 2 4 1
+ib allgather 4 2 4 1
+ipoib allgather 3 2 16 1
+ipoib allgather 4 2 4 1
+ib alltoall 4 2 16 1
+ib alltoall 3 2 16 1
+ib alltoall 1 2 16 1
+ipoib alltoall 1 2 4 1
+ipoib allgather 2 2 4 1
+ipoib alltoall 4 2 16 1
+ib allgather 1 2 16 1
+ipoib allgather 2 2 16 1
+ipoib alltoall 2 2 16 1
+ipoib allgather 5 2 16 1
+ipoib alltoall 2 2 4 1
+ib alltoall 0 2 4 1
+ipoib alltoall 0 2 4 1
+ipoib allgather 0 2 16 1
+ib allgather 5 2 16 1
+ib allgather 0 2 4 1
+ib allgather 1 2 4 1
+ib allgather 2 2 16 1
+ipoib alltoall 3 2 4 1
+ib alltoall 2 2 4 1
+ipoib allgather 1 2 16 1
+ib alltoall 0 2 16 1
+ipoib alltoall 1 2 16 1
+ipoib allgather 3 2 4 1
+ipoib allgather 5 2 4 1
+ipoib alltoall 0 2 16 1
+ib allgather 2 2 4 1
+ib alltoall 1 2 4 1
+ib alltoall 4 2 4 1
+ib alltoall 2 2 16 1
+ib allgather 4 2 16 1
+ipoib allgather 1 2 4 1
+ipoib alltoall 3 2 16 1
+ib allgather 5 2 4 1
+ib allgather 3 2 4 1

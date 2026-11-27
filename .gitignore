@@ -11,3 +11,6 @@ __pycache__/
 # Compiled cluster binaries copied back by accident
 cluster/**/mpi_check
 *.o
+
+# Built shared libraries (rebuilt on the cluster)
+*.so

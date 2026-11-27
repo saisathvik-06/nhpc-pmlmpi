@@ -1,0 +1,21 @@
+# Plan written by: py cluster/make_plan.py --transports ib --colls allgather --nodes 2 --ppn 4 --repeats 3 --seed 1 --out cluster/plans/p2_pilot.txt
+# 6 configurations x 3 repeats = 18 launches
+# transport bench alg nodes ppn repeat
+ib allgather 2 2 4 1
+ib allgather 3 2 4 1
+ib allgather 5 2 4 1
+ib allgather 0 2 4 1
+ib allgather 4 2 4 1
+ib allgather 1 2 4 1
+ib allgather 0 2 4 2
+ib allgather 1 2 4 2
+ib allgather 2 2 4 2
+ib allgather 4 2 4 2
+ib allgather 5 2 4 2
+ib allgather 3 2 4 2
+ib allgather 2 2 4 3
+ib allgather 5 2 4 3
+ib allgather 4 2 4 3
+ib allgather 3 2 4 3
+ib allgather 0 2 4 3
+ib allgather 1 2 4 3

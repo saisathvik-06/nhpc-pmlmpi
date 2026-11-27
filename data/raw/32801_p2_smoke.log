@@ -1,0 +1,1446 @@
+### JOB job=32801 name=p2_smoke start=2026-11-27T08:20:47 hosts=compute01+compute02
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800
+### BINDINGS nodes=2 ppn=16
+[compute01.local:114018] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute01.local:114018] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+[compute01.local:114018] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/././././././.][./././././././././.]
+[compute01.local:114018] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B/./././././.][./././././././././.]
+[compute01.local:114018] MCW rank 4 bound to socket 0[core 4[hwt 0]]: [././././B/././././.][./././././././././.]
+[compute01.local:114018] MCW rank 5 bound to socket 0[core 5[hwt 0]]: [./././././B/./././.][./././././././././.]
+[compute01.local:114018] MCW rank 6 bound to socket 0[core 6[hwt 0]]: [././././././B/././.][./././././././././.]
+[compute01.local:114018] MCW rank 7 bound to socket 0[core 7[hwt 0]]: [./././././././B/./.][./././././././././.]
+[compute01.local:114018] MCW rank 8 bound to socket 0[core 8[hwt 0]]: [././././././././B/.][./././././././././.]
+[compute01.local:114018] MCW rank 9 bound to socket 0[core 9[hwt 0]]: [./././././././././B][./././././././././.]
+[compute01.local:114018] MCW rank 10 bound to socket 1[core 10[hwt 0]]: [./././././././././.][B/././././././././.]
+[compute01.local:114018] MCW rank 11 bound to socket 1[core 11[hwt 0]]: [./././././././././.][./B/./././././././.]
+[compute01.local:114018] MCW rank 12 bound to socket 1[core 12[hwt 0]]: [./././././././././.][././B/././././././.]
+[compute01.local:114018] MCW rank 13 bound to socket 1[core 13[hwt 0]]: [./././././././././.][./././B/./././././.]
+[compute01.local:114018] MCW rank 14 bound to socket 1[core 14[hwt 0]]: [./././././././././.][././././B/././././.]
+[compute01.local:114018] MCW rank 15 bound to socket 1[core 15[hwt 0]]: [./././././././././.][./././././B/./././.]
+[compute02.local:00309] MCW rank 16 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute02.local:00309] MCW rank 17 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+[compute02.local:00309] MCW rank 18 bound to socket 0[core 2[hwt 0]]: [././B/././././././.][./././././././././.]
+[compute02.local:00309] MCW rank 19 bound to socket 0[core 3[hwt 0]]: [./././B/./././././.][./././././././././.]
+[compute02.local:00309] MCW rank 20 bound to socket 0[core 4[hwt 0]]: [././././B/././././.][./././././././././.]
+[compute02.local:00309] MCW rank 21 bound to socket 0[core 5[hwt 0]]: [./././././B/./././.][./././././././././.]
+[compute02.local:00309] MCW rank 22 bound to socket 0[core 6[hwt 0]]: [././././././B/././.][./././././././././.]
+[compute02.local:00309] MCW rank 23 bound to socket 0[core 7[hwt 0]]: [./././././././B/./.][./././././././././.]
+[compute02.local:00309] MCW rank 24 bound to socket 0[core 8[hwt 0]]: [././././././././B/.][./././././././././.]
+[compute02.local:00309] MCW rank 25 bound to socket 0[core 9[hwt 0]]: [./././././././././B][./././././././././.]
+[compute02.local:00309] MCW rank 26 bound to socket 1[core 10[hwt 0]]: [./././././././././.][B/././././././././.]
+[compute02.local:00309] MCW rank 27 bound to socket 1[core 11[hwt 0]]: [./././././././././.][./B/./././././././.]
+[compute02.local:00309] MCW rank 28 bound to socket 1[core 12[hwt 0]]: [./././././././././.][././B/././././././.]
+[compute02.local:00309] MCW rank 29 bound to socket 1[core 13[hwt 0]]: [./././././././././.][./././B/./././././.]
+[compute02.local:00309] MCW rank 30 bound to socket 1[core 14[hwt 0]]: [./././././././././.][././././B/././././.]
+[compute02.local:00309] MCW rank 31 bound to socket 1[core 15[hwt 0]]: [./././././././././.][./././././B/./././.]
+### BINDINGS_END rc=0
+### SECTION tag=pt2pt plan=/home/student4/BT2024209/pmlmpi/cluster/plans/p2_pt2pt.txt start=2026-11-27T08:20:48
+### BEGIN ts=2026-11-27T08:20:48 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ib bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=1 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                       1.40
+2                       1.41
+4                       1.40
+8                       1.41
+16                      1.43
+32                      1.42
+64                      1.50
+128                     1.96
+256                     2.09
+512                     2.26
+1024                    2.66
+2048                    3.37
+4096                    4.85
+8192                    7.12
+16384                   9.47
+32768                  13.84
+65536                  22.10
+131072                 38.70
+262144                 72.37
+524288                138.20
+1048576               271.26
+2097152               536.22
+4194304              1064.62
+### END rc=0 secs=5.79
+### BEGIN ts=2026-11-27T08:20:54 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ipoib bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=1 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                      13.09
+2                      13.02
+4                      13.03
+8                      13.04
+16                     13.02
+32                     13.17
+64                     13.41
+128                    13.50
+256                    14.50
+512                    14.68
+1024                   15.24
+2048                   16.24
+4096                   19.75
+8192                   23.67
+16384                  32.19
+32768                  70.08
+65536                 134.83
+131072                142.71
+262144                272.82
+524288                454.97
+1048576               750.42
+2097152              1557.85
+4194304              2769.69
+### END rc=0 secs=17.27
+### BEGIN ts=2026-11-27T08:21:11 job=32801 tag=pt2pt hosts=compute01+compute02 transport=default bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=1 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                       1.37
+2                       1.37
+4                       1.38
+8                       1.46
+16                      1.46
+32                      1.47
+64                      1.49
+128                     2.00
+256                     2.08
+512                     2.32
+1024                    2.67
+2048                    3.37
+4096                    4.87
+8192                    7.13
+16384                   9.50
+32768                  13.86
+65536                  22.14
+131072                 38.76
+262144                 72.41
+524288                138.54
+1048576               271.69
+2097152               536.29
+4194304              1064.77
+### END rc=0 secs=5.71
+### BEGIN ts=2026-11-27T08:21:17 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ib bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=1 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       2.22
+2                       4.74
+4                       9.61
+8                      19.18
+16                     38.40
+32                     75.67
+64                    148.16
+128                   301.77
+256                   529.50
+512                   997.43
+1024                 1786.96
+2048                 2933.81
+4096                 3414.75
+8192                 3658.94
+16384                3762.96
+32768                3869.44
+65536                3917.43
+131072               3943.04
+262144               3955.82
+524288               3962.22
+1048576              3963.85
+2097152              3966.78
+4194304              3967.84
+### END rc=0 secs=3.62
+### BEGIN ts=2026-11-27T08:21:21 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ipoib bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=1 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       0.08
+2                       0.16
+4                       0.32
+8                       0.65
+16                      1.29
+32                      2.57
+64                      5.08
+128                    10.12
+256                    18.59
+512                    37.02
+1024                   72.65
+2048                  142.47
+4096                  255.89
+8192                  450.04
+16384                 780.17
+32768                1222.57
+65536                 752.24
+131072                901.93
+262144               1052.86
+524288               1014.67
+1048576              1444.45
+2097152              1601.40
+4194304              1463.27
+### END rc=0 secs=10.18
+### BEGIN ts=2026-11-27T08:21:31 job=32801 tag=pt2pt hosts=compute01+compute02 transport=default bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=1 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       2.43
+2                       4.84
+4                       9.73
+8                      19.62
+16                     39.17
+32                     76.84
+64                    150.19
+128                   304.10
+256                   574.51
+512                   989.52
+1024                 1657.91
+2048                 2940.42
+4096                 3413.22
+8192                 3659.91
+16384                3778.96
+32768                3871.60
+65536                3918.83
+131072               3943.52
+262144               3955.96
+524288               3962.32
+1048576              3964.42
+2097152              3966.80
+4194304              3967.81
+### END rc=0 secs=3.68
+### BEGIN ts=2026-11-27T08:21:35 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ipoib bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=2 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                      13.96
+2                      13.92
+4                      13.92
+8                      13.93
+16                     13.92
+32                     14.07
+64                     14.28
+128                    14.39
+256                    15.29
+512                    15.48
+1024                   15.97
+2048                   17.13
+4096                   20.60
+8192                   24.39
+16384                  32.85
+32768                  80.91
+65536                 132.09
+131072                187.15
+262144                309.32
+524288                457.52
+1048576               884.85
+2097152              2324.99
+4194304              4309.94
+### END rc=0 secs=22.60
+### BEGIN ts=2026-11-27T08:21:57 job=32801 tag=pt2pt hosts=compute01+compute02 transport=default bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=2 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                       1.42
+2                       1.42
+4                       1.42
+8                       1.43
+16                      1.43
+32                      1.43
+64                      1.47
+128                     1.97
+256                     2.13
+512                     2.31
+1024                    2.69
+2048                    3.33
+4096                    4.82
+8192                    7.11
+16384                   9.51
+32768                  13.85
+65536                  22.20
+131072                 38.73
+262144                 72.38
+524288                138.32
+1048576               271.47
+2097152               536.23
+4194304              1064.71
+### END rc=0 secs=5.68
+### BEGIN ts=2026-11-27T08:22:03 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ib bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=2 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                       1.40
+2                       1.40
+4                       1.40
+8                       1.41
+16                      1.41
+32                      1.41
+64                      1.48
+128                     1.96
+256                     2.09
+512                     2.29
+1024                    2.65
+2048                    3.34
+4096                    4.80
+8192                    7.12
+16384                   9.50
+32768                  13.86
+65536                  22.16
+131072                 38.69
+262144                 72.32
+524288                138.44
+1048576               271.66
+2097152               536.29
+4194304              1064.84
+### END rc=0 secs=5.68
+### BEGIN ts=2026-11-27T08:22:09 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ipoib bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=2 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       0.07
+2                       0.15
+4                       0.30
+8                       0.59
+16                      1.19
+32                      2.36
+64                      4.69
+128                     9.37
+256                    17.30
+512                    34.42
+1024                   68.34
+2048                  134.51
+4096                  239.17
+8192                  426.35
+16384                 752.37
+32768                 910.68
+65536                 717.57
+131072                717.34
+262144                910.94
+524288                824.99
+1048576               919.38
+2097152              1147.53
+4194304              1145.45
+### END rc=0 secs=13.13
+### BEGIN ts=2026-11-27T08:22:22 job=32801 tag=pt2pt hosts=compute01+compute02 transport=default bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=2 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       2.42
+2                       4.91
+4                       9.75
+8                      18.65
+16                     39.47
+32                     78.49
+64                    152.70
+128                   310.79
+256                   587.23
+512                   997.64
+1024                 1781.58
+2048                 2972.70
+4096                 3416.64
+8192                 3660.13
+16384                3770.86
+32768                3871.33
+65536                3917.49
+131072               3942.86
+262144               3955.87
+524288               3962.22
+1048576              3964.67
+2097152              3966.80
+4194304              3967.84
+### END rc=0 secs=3.78
+### BEGIN ts=2026-11-27T08:22:26 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ib bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=2 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       1.15
+2                       4.83
+4                       9.63
+8                      19.57
+16                     39.10
+32                     77.12
+64                    150.96
+128                   304.14
+256                   573.33
+512                  1012.24
+1024                 1806.70
+2048                 2965.85
+4096                 3312.16
+8192                 3659.06
+16384                3778.59
+32768                3871.20
+65536                3918.15
+131072               3943.35
+262144               3955.98
+524288               3962.21
+1048576              3965.52
+2097152              3966.81
+4194304              3967.81
+### END rc=0 secs=3.71
+### BEGIN ts=2026-11-27T08:22:29 job=32801 tag=pt2pt hosts=compute01+compute02 transport=default bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=3 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                       1.39
+2                       1.39
+4                       1.39
+8                       1.40
+16                      1.40
+32                      1.41
+64                      1.46
+128                     1.96
+256                     2.10
+512                     2.28
+1024                    2.65
+2048                    3.36
+4096                    4.79
+8192                    7.12
+16384                   9.48
+32768                  13.99
+65536                  22.12
+131072                 38.79
+262144                 72.28
+524288                138.19
+1048576               271.50
+2097152               536.11
+4194304              1064.66
+### END rc=0 secs=5.99
+### BEGIN ts=2026-11-27T08:22:36 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ib bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=3 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                       1.42
+2                       1.42
+4                       1.42
+8                       1.44
+16                      1.43
+32                      1.45
+64                      1.46
+128                     1.97
+256                     2.10
+512                     2.29
+1024                    2.68
+2048                    3.34
+4096                    4.78
+8192                    7.16
+16384                   9.48
+32768                  13.82
+65536                  22.16
+131072                 38.67
+262144                 72.32
+524288                138.32
+1048576               271.42
+2097152               536.28
+4194304              1064.66
+### END rc=0 secs=5.81
+### BEGIN ts=2026-11-27T08:22:41 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ipoib bench=latency alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=3 args=-m 1:4194304 
+
+# OSU MPI Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)
+1                      14.12
+2                      14.06
+4                      14.11
+8                      14.08
+16                     14.07
+32                     14.25
+64                     14.52
+128                    14.65
+256                    15.47
+512                    15.67
+1024                   16.18
+2048                   17.38
+4096                   20.86
+8192                   24.61
+16384                  32.92
+32768                  80.72
+65536                 127.75
+131072                147.86
+262144                293.53
+524288                617.90
+1048576              1045.57
+2097152              2047.69
+4194304              4557.52
+### END rc=0 secs=23.10
+### BEGIN ts=2026-11-27T08:23:05 job=32801 tag=pt2pt hosts=compute01+compute02 transport=default bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=3 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       2.40
+2                       4.79
+4                       9.60
+8                      19.40
+16                     38.73
+32                     76.60
+64                    149.62
+128                   305.64
+256                   579.24
+512                   919.01
+1024                 1781.70
+2048                 2959.50
+4096                 3414.09
+8192                 3656.74
+16384                3772.71
+32768                3869.21
+65536                3916.58
+131072               3943.01
+262144               3955.57
+524288               3962.16
+1048576              3963.90
+2097152              3966.80
+4194304              3967.81
+### END rc=0 secs=3.72
+### BEGIN ts=2026-11-27T08:23:08 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ib bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=3 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       2.12
+2                       4.88
+4                       9.82
+8                      19.87
+16                     39.60
+32                     78.07
+64                    152.57
+128                   306.87
+256                   580.68
+512                   930.31
+1024                 1750.15
+2048                 2868.31
+4096                 3416.15
+8192                 3568.88
+16384                3764.98
+32768                3872.10
+65536                3889.05
+131072               3943.58
+262144               3956.02
+524288               3962.43
+1048576              3965.50
+2097152              3966.80
+4194304              3967.82
+### END rc=0 secs=3.63
+### BEGIN ts=2026-11-27T08:23:12 job=32801 tag=pt2pt hosts=compute01+compute02 transport=ipoib bench=bw alg_id=- alg_name=- nodes=2 ppn=1 nprocs=2 repeat=3 args=-m 1:4194304 
+
+# OSU MPI Bandwidth Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size      Bandwidth (MB/s)
+1                       0.08
+2                       0.15
+4                       0.30
+8                       0.61
+16                      1.21
+32                      2.36
+64                      4.69
+128                     9.27
+256                    17.19
+512                    34.23
+1024                   67.77
+2048                  132.69
+4096                  239.59
+8192                  423.18
+16384                 733.86
+32768                1164.97
+65536                 708.31
+131072                798.95
+262144                931.73
+524288               1004.87
+1048576               864.81
+2097152              1209.05
+4194304              1184.54
+### END rc=0 secs=12.82
+### SECTION_END tag=pt2pt secs=157
+### SECTION tag=smoke plan=/home/student4/BT2024209/pmlmpi/cluster/plans/p2_smoke.txt start=2026-11-27T08:23:25
+### BEGIN ts=2026-11-27T08:23:25 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=0 alg_name=default nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x14cfda0 valid_mask = 0x3)
+[compute01][[44520,1],1][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute01][[44520,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+[compute01][[44520,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[44520,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[44520,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[44520,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[44520,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+[compute02][[44520,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+[compute02][[44520,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[44520,1],1]) is on host: compute01
+  Process 2 ([[44520,1],5]) is on host: compute02
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute01:114493] *** An error occurred in MPI_Barrier
+[compute01:114493] *** reported by process [2917662721,1]
+[compute01:114493] *** on communicator MPI_COMM_WORLD
+[compute01:114493] *** MPI_ERR_INTERN: internal error
+[compute01:114493] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:114493] ***    and potentially your MPI job)
+[compute01.local:114486] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:114486] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:114486] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=0.64
+### BEGIN ts=2026-11-27T08:23:25 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=1 alg_name=linear nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       4.30              2.35              6.06        1000
+2                       4.22              2.29              5.86        1000
+4                       4.24              2.27              5.92        1000
+8                       4.36              2.34              6.10        1000
+16                      4.79              2.37              6.84        1000
+32                      5.18              2.44              7.44        1000
+64                      5.65              2.99              7.83        1000
+128                     6.54              3.48              9.16        1000
+256                     8.79              4.88             10.98        1000
+512                    11.46              6.41             14.35        1000
+1024                   17.72              9.35             21.18        1000
+2048                   28.11             15.75             33.82        1000
+4096                   53.17             48.18             58.63        1000
+8192                  116.11            109.36            123.62        1000
+16384                 257.69            243.59            268.53         100
+32768                 427.75            400.41            446.04         100
+65536                 515.09            468.40            569.64         100
+131072               1021.73            921.90           1117.63         100
+262144               1970.61           1779.01           2143.72         100
+524288               2808.76           2655.25           2902.88         100
+1048576              8881.10           8669.27           9008.57         100
+### END rc=0 secs=2.93
+### BEGIN ts=2026-11-27T08:23:28 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=2 alg_name=bruck nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       4.14              3.18              4.67        1000
+2                       4.07              3.20              4.70        1000
+4                       4.11              3.21              4.77        1000
+8                       4.13              3.25              4.76        1000
+16                      4.19              3.28              4.84        1000
+32                      4.80              3.90              5.44        1000
+64                      5.35              4.18              6.30        1000
+128                     5.92              4.60              6.70        1000
+256                     6.71              5.31              7.65        1000
+512                     8.28              6.62              9.08        1000
+1024                   11.45              9.20             13.07        1000
+2048                   17.39             13.04             21.21        1000
+4096                   36.50             30.75             41.30        1000
+8192                   62.67             52.78             72.97        1000
+16384                 132.27            101.63            152.17         100
+32768                 249.85            209.59            282.46         100
+65536                 494.45            411.11            561.79         100
+131072                994.68            789.46           1123.80         100
+262144               1922.19           1499.82           2194.30         100
+524288               4024.87           3083.40           4768.86         100
+1048576              9812.38           6283.85          11799.18         100
+### END rc=0 secs=3.24
+### BEGIN ts=2026-11-27T08:23:32 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=3 alg_name=recursive_doubling nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x100000000 valid_mask = 0x3)
+[compute01][[44391,1],1][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute01][[44391,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[44391,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+[compute01][[44391,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[44391,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[44391,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[44391,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+[compute02][[44391,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+[compute02][[44391,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[44391,1],1]) is on host: compute01
+  Process 2 ([[44391,1],5]) is on host: compute02
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute01:114624] *** An error occurred in MPI_Barrier
+[compute01:114624] *** reported by process [2909208577,1]
+[compute01:114624] *** on communicator MPI_COMM_WORLD
+[compute01:114624] *** MPI_ERR_INTERN: internal error
+[compute01:114624] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:114624] ***    and potentially your MPI job)
+[compute01.local:114617] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:114617] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:114617] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=1.60
+### BEGIN ts=2026-11-27T08:23:33 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=4 alg_name=ring nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       6.82              6.17              7.49        1000
+2                       6.61              6.07              7.24        1000
+4                       6.67              6.10              7.29        1000
+8                       6.78              6.21              7.46        1000
+16                      6.83              6.25              7.52        1000
+32                      6.86              6.29              7.48        1000
+64                      7.05              6.51              7.67        1000
+128                     8.46              7.56              9.36        1000
+256                     9.24              8.42             10.09        1000
+512                    10.45              9.53             11.25        1000
+1024                   13.03             12.05             13.98        1000
+2048                   16.03             14.81             17.10        1000
+4096                   27.39             25.87             28.65        1000
+8192                   37.51             35.12             39.43        1000
+16384                  98.88             91.57            105.88         100
+32768                 146.45            136.71            155.50         100
+65536                 269.49            250.71            286.64         100
+131072                475.83            444.83            504.48         100
+262144                892.60            829.01            948.83         100
+524288               1708.65           1604.86           1800.32         100
+1048576              4801.86           4524.45           5053.88         100
+### END rc=0 secs=1.85
+### BEGIN ts=2026-11-27T08:23:35 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=5 alg_name=neighbor nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x19ec8b0 valid_mask = 0x3)
+[compute01][[53969,1],2][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute01][[53969,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+[compute01][[53969,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute01][[53969,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[53969,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[53969,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute01][[53969,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+[compute02][[53969,1],6][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 6: error exit from mca_btl_openib_proc_create
+[compute02][[53969,1],6][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 6: error exit from mca_btl_openib_proc_create
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[53969,1],2]) is on host: compute01
+  Process 2 ([[53969,1],6]) is on host: compute02
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute01:114711] *** An error occurred in MPI_Barrier
+[compute01:114711] *** reported by process [3536912385,2]
+[compute01:114711] *** on communicator MPI_COMM_WORLD
+[compute01:114711] *** MPI_ERR_INTERN: internal error
+[compute01:114711] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:114711] ***    and potentially your MPI job)
+[compute01.local:114703] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:114703] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:114703] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=1.60
+### BEGIN ts=2026-11-27T08:23:37 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=6 alg_name=two_proc nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+[compute01:114754] *** An error occurred in MPI_Allgather
+[compute01:114754] *** reported by process [3538354177,3]
+[compute01:114754] *** on communicator MPI_COMM_WORLD
+[compute01:114754] *** MPI_ERR_UNSUPPORTED_OPERATION: operation not supported
+[compute01:114754] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:114754] ***    and potentially your MPI job)
+[compute01.local:114745] 7 more processes have sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+[compute01.local:114745] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+### END rc=52 secs=1.58
+### BEGIN ts=2026-11-27T08:23:38 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=0 alg_name=default nodes=2 ppn=1 nprocs=2 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       1.56              1.32              1.80        1000
+2                       1.52              1.00              2.04        1000
+4                       1.50              1.41              1.59        1000
+8                       1.53              1.50              1.57        1000
+16                      1.54              1.09              2.00        1000
+32                      1.55              1.46              1.65        1000
+64                      1.59              1.11              2.07        1000
+128                     2.17              1.90              2.44        1000
+256                     2.30              1.96              2.63        1000
+512                     2.54              1.79              3.29        1000
+1024                    2.90              2.81              2.99        1000
+2048                    3.67              3.21              4.13        1000
+4096                    5.21              4.66              5.77        1000
+8192                    7.60              7.41              7.78        1000
+16384                  12.02             11.97             12.06         100
+32768                  16.92             16.92             16.93         100
+65536                  29.77             29.57             29.97         100
+131072                 53.42             53.29             53.55         100
+262144                103.79            103.52            104.07         100
+524288                211.03            211.01            211.06         100
+1048576               424.43            424.37            424.49         100
+### END rc=0 secs=0.74
+### BEGIN ts=2026-11-27T08:23:39 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=6 alg_name=two_proc nodes=2 ppn=1 nprocs=2 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       1.49              1.12              1.86        1000
+2                       1.49              1.19              1.79        1000
+4                       1.49              1.29              1.68        1000
+8                       1.53              1.32              1.74        1000
+16                      1.53              1.12              1.95        1000
+32                      1.53              1.48              1.58        1000
+64                      1.58              1.34              1.82        1000
+128                     2.18              1.93              2.43        1000
+256                     2.28              2.01              2.55        1000
+512                     2.51              2.30              2.72        1000
+1024                    2.92              2.58              3.25        1000
+2048                    3.65              3.22              4.08        1000
+4096                    5.26              4.79              5.72        1000
+8192                    7.62              7.62              7.63        1000
+16384                  11.89             11.87             11.91         100
+32768                  17.06             17.02             17.10         100
+65536                  28.58             28.52             28.64         100
+131072                 53.53             53.31             53.75         100
+262144                103.85            103.59            104.12         100
+524288                211.02            210.97            211.06         100
+1048576               425.25            424.99            425.51         100
+### END rc=0 secs=0.75
+### BEGIN ts=2026-11-27T08:23:40 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=0 alg_name=default nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x1ee8de0 valid_mask = 0x3)
+[compute02][[53833,1],6][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute02
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute02][[53833,1],4][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 4: error exit from mca_btl_openib_proc_create
+[compute02][[53833,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+[compute02][[53833,1],7][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 7: error exit from mca_btl_openib_proc_create
+[compute02][[53833,1],7][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 7: error exit from mca_btl_openib_proc_create
+[compute02][[53833,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+[compute02][[53833,1],4][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 4: error exit from mca_btl_openib_proc_create
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+[compute01][[53833,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[53833,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[53833,1],6]) is on host: compute02
+  Process 2 ([[53833,1],2]) is on host: compute01
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute02:2054] *** An error occurred in MPI_Barrier
+[compute02:2054] *** reported by process [3527999489,6]
+[compute02:2054] *** on communicator MPI_COMM_WORLD
+[compute02:2054] *** MPI_ERR_INTERN: internal error
+[compute02:2054] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute02:2054] ***    and potentially your MPI job)
+[compute01.local:114839] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:114839] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:114839] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=1.60
+### BEGIN ts=2026-11-27T08:23:41 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=1 alg_name=linear nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       4.21              2.14              5.90          20              Pass
+2                       4.38              2.15              6.10          20              Pass
+4                       4.42              2.56              6.10          20              Pass
+8                       4.36              2.32              6.00          20              Pass
+16                      4.96              2.28              7.14          20              Pass
+32                      5.19              2.50              7.51          20              Pass
+64                      5.69              2.91              7.89          20              Pass
+128                     6.61              3.11              9.24          20              Pass
+256                     9.01              5.21             11.81          20              Pass
+512                    11.48              6.32             14.47          20              Pass
+1024                   17.81              9.74             21.29          20              Pass
+2048                   28.61             15.62             34.35          20              Pass
+4096                   54.47             49.88             60.35          20              Pass
+8192                  118.23            112.04            124.98          20              Pass
+16384                 261.42            250.25            270.34          20              Pass
+32768                 429.85            402.83            447.98          20              Pass
+65536                 534.54            490.80            592.00          20              Pass
+### END rc=0 secs=1.25
+### BEGIN ts=2026-11-27T08:23:43 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=2 alg_name=bruck nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       4.08              2.99              4.92          20              Pass
+2                       4.30              3.11              5.05          20              Pass
+4                       4.22              3.11              4.73          20              Pass
+8                       4.35              2.97              5.11          20              Pass
+16                      4.24              2.94              4.87          20              Pass
+32                      4.83              3.45              5.56          20              Pass
+64                      5.30              3.47              6.27          20              Pass
+128                     5.83              3.98              6.69          20              Pass
+256                     6.67              4.69              7.58          20              Pass
+512                     8.27              6.35              9.20          20              Pass
+1024                   11.57              9.12             13.28          20              Pass
+2048                   17.71             13.40             21.54          20              Pass
+4096                   36.41             30.92             40.97          20              Pass
+8192                   62.59             51.85             72.96          20              Pass
+16384                 128.32             96.02            147.36          20              Pass
+32768                 286.11            247.06            309.03          20              Pass
+65536                 497.02            426.65            564.40          20              Pass
+### END rc=0 secs=1.09
+### BEGIN ts=2026-11-27T08:23:44 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=3 alg_name=recursive_doubling nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       3.05              2.47              3.56          20              Pass
+2                       3.17              2.59              3.74          20              Pass
+4                       3.11              2.49              3.71          20              Pass
+8                       3.17              2.57              3.75          20              Pass
+16                      3.21              2.52              3.90          20              Pass
+32                      3.71              3.12              4.30          20              Pass
+64                      4.03              3.45              4.67          20              Pass
+128                     4.53              3.74              5.30          20              Pass
+256                     5.35              4.51              6.12          20              Pass
+512                     7.25              6.40              8.02          20              Pass
+1024                   10.75              9.92             11.83          20              Pass
+2048                   17.19             15.40             18.18          20              Pass
+4096                   30.88             29.15             32.07          20              Pass
+8192                   49.47             47.90             50.59          20              Pass
+16384                  89.79             86.68             91.81          20              Pass
+32768                 173.60            171.07            175.18          20              Pass
+65536                 333.99            331.22            337.12          20              Pass
+### END rc=0 secs=0.94
+### BEGIN ts=2026-11-27T08:23:45 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=4 alg_name=ring nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       7.36              6.58              8.26          20              Pass
+2                       6.73              6.11              7.73          20              Pass
+4                       6.72              6.04              7.59          20              Pass
+8                       6.80              6.20              7.59          20              Pass
+16                      6.97              6.23              7.72          20              Pass
+32                      6.92              6.12              7.69          20              Pass
+64                      7.05              6.44              7.82          20              Pass
+128                     8.48              7.49              9.43          20              Pass
+256                     9.35              8.60             10.38          20              Pass
+512                    10.55              9.60             11.35          20              Pass
+1024                   13.15             12.31             14.21          20              Pass
+2048                   16.01             14.65             17.44          20              Pass
+4096                   27.27             25.77             28.57          20              Pass
+8192                   37.83             35.48             39.72          20              Pass
+16384                  99.38             92.38            106.18          20              Pass
+32768                 146.55            136.84            156.22          20              Pass
+65536                 270.84            250.71            288.50          20              Pass
+### END rc=0 secs=0.99
+### BEGIN ts=2026-11-27T08:23:46 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=5 alg_name=neighbor nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       4.22              4.07              4.36          20              Pass
+2                       3.96              3.75              4.15          20              Pass
+4                       4.10              3.71              4.50          20              Pass
+8                       4.13              3.81              4.38          20              Pass
+16                      4.13              3.82              4.63          20              Pass
+32                      4.31              3.98              4.59          20              Pass
+64                      5.03              4.62              5.33          20              Pass
+128                     5.54              5.22              5.84          20              Pass
+256                     6.62              6.22              7.05          20              Pass
+512                     7.83              7.45              8.20          20              Pass
+1024                   10.16              9.69             10.71          20              Pass
+2048                   17.55             17.10             18.41          20              Pass
+4096                   26.89             26.31             28.04          20              Pass
+8192                   41.26             38.69             44.36          20              Pass
+16384                  65.55             61.59             69.69          20              Pass
+32768                 120.56            113.21            129.14          20              Pass
+65536                 221.04            203.68            235.39          20              Pass
+### END rc=0 secs=0.94
+### BEGIN ts=2026-11-27T08:23:47 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=allgather alg_id=6 alg_name=two_proc nodes=2 ppn=1 nprocs=2 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       1.51              0.86              2.16          20              Pass
+2                       1.51              0.91              2.12          20              Pass
+4                       1.61              0.83              2.39          20              Pass
+8                       1.57              0.85              2.29          20              Pass
+16                      1.54              0.87              2.22          20              Pass
+32                      1.55              0.85              2.26          20              Pass
+64                      1.60              0.89              2.31          20              Pass
+128                     2.18              1.56              2.80          20              Pass
+256                     2.30              1.60              2.99          20              Pass
+512                     2.49              1.94              3.03          20              Pass
+1024                    2.86              2.29              3.44          20              Pass
+2048                    3.58              2.88              4.28          20              Pass
+4096                    5.26              4.50              6.02          20              Pass
+8192                    7.59              7.29              7.90          20              Pass
+16384                  11.79             11.77             11.80          20              Pass
+32768                  17.26             17.09             17.43          20              Pass
+65536                  29.05             29.02             29.08          20              Pass
+### END rc=0 secs=0.66
+### BEGIN ts=2026-11-27T08:23:47 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       4.05              3.99              4.11        1000
+2                       3.92              3.85              4.01        1000
+4                       3.93              3.85              4.01        1000
+8                       4.07              3.94              4.23        1000
+16                      4.10              3.99              4.20        1000
+32                      4.13              4.00              4.27        1000
+64                      4.37              4.25              4.47        1000
+128                     4.86              4.60              5.14        1000
+256                     5.37              5.20              5.61        1000
+512                     6.05              5.79              6.37        1000
+1024                    8.21              7.83              8.65        1000
+2048                   11.96             10.42             13.79        1000
+4096                   35.27             32.34             37.83        1000
+8192                   52.99             48.76             57.19        1000
+16384                 118.83            114.59            123.17         100
+32768                 186.34            181.22            191.26         100
+65536                 340.04            330.56            351.42         100
+131072                613.43            600.07            624.74         100
+262144               1155.01           1137.93           1168.33         100
+524288               2270.65           2242.47           2287.80         100
+1048576              5608.63           5489.08           5750.04         100
+### END rc=0 secs=2.10
+### BEGIN ts=2026-11-27T08:23:49 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=1 alg_name=linear nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x2b4d83ff1044 valid_mask = 0x3)
+[compute01][[54068,1],2][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute01][[54068,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+[compute01][[54068,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[54068,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute01][[54068,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[54068,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+[compute01][[54068,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[54068,1],2]) is on host: compute01
+  Process 2 ([[54068,1],6]) is on host: compute02
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute02][[54068,1],6][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 6: error exit from mca_btl_openib_proc_create
+[compute02][[54068,1],6][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 6: error exit from mca_btl_openib_proc_create
+[compute01:115186] *** An error occurred in MPI_Barrier
+[compute01:115186] *** reported by process [3543400449,2]
+[compute01:115186] *** on communicator MPI_COMM_WORLD
+[compute01:115186] *** MPI_ERR_INTERN: internal error
+[compute01:115186] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:115186] ***    and potentially your MPI job)
+[compute01.local:115178] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:115178] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:115178] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=1.61
+### BEGIN ts=2026-11-27T08:23:51 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=2 alg_name=pairwise nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       8.98              8.15              9.73        1000
+2                       8.90              8.07              9.63        1000
+4                       8.91              8.10              9.66        1000
+8                       9.22              8.33             10.09        1000
+16                      9.32              8.44             10.14        1000
+32                      9.31              8.45             10.14        1000
+64                      9.66              8.83             10.44        1000
+128                    12.15             11.13             13.08        1000
+256                    13.05             11.98             14.07        1000
+512                    14.46             13.39             15.47        1000
+1024                   17.45             16.25             18.66        1000
+2048                   21.93             20.47             23.52        1000
+4096                   34.98             32.00             37.69        1000
+8192                   52.78             48.77             57.17        1000
+16384                 119.21            114.75            123.98         100
+32768                 187.94            182.74            193.47         100
+65536                 339.78            330.66            351.88         100
+131072                612.26            598.53            622.69         100
+262144               1154.98           1137.28           1172.10         100
+524288               2302.99           2267.93           2339.21         100
+1048576              5415.56           5175.48           5541.29         100
+### END rc=0 secs=2.20
+### BEGIN ts=2026-11-27T08:23:53 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=3 alg_name=modified_bruck nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       6.78              6.10              7.28        1000
+2                       6.82              6.17              7.29        1000
+4                       6.79              6.19              7.26        1000
+8                       6.82              6.22              7.30        1000
+16                      6.90              6.31              7.32        1000
+32                      7.84              6.98              8.45        1000
+64                      8.36              7.22              9.13        1000
+128                     8.98              7.81              9.71        1000
+256                    10.30              8.90             11.28        1000
+512                    12.25             10.51             13.41        1000
+1024                   19.20             17.31             21.24        1000
+2048                   27.45             23.35             30.65        1000
+4096                   62.22             56.44             68.56        1000
+8192                  110.72             99.51            119.98        1000
+16384                 213.14            194.94            227.12         100
+32768                 395.61            372.07            413.98         100
+65536                 814.35            795.24            826.59         100
+131072               1599.13           1573.25           1619.27         100
+262144               3535.55           3501.80           3571.94         100
+524288               7906.58           7817.77           7973.95         100
+1048576             16974.28          16842.66          17082.06         100
+### END rc=0 secs=4.69
+### BEGIN ts=2026-11-27T08:23:58 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=4 alg_name=linear_sync nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       3.75              3.65              3.92        1000
+2                       3.59              3.51              3.72        1000
+4                       3.60              3.52              3.73        1000
+8                       3.74              3.65              3.89        1000
+16                      3.77              3.67              3.95        1000
+32                      3.79              3.69              3.96        1000
+64                      4.02              3.93              4.15        1000
+128                     4.49              4.25              4.91        1000
+256                     4.97              4.75              5.34        1000
+512                     7.10              6.61              7.72        1000
+1024                    9.20              8.64              9.79        1000
+2048                   12.67             11.17             14.71        1000
+4096                   22.59             17.95             25.46        1000
+8192                   42.20             34.65             45.63        1000
+16384                  94.80             94.20             95.46         100
+32768                 173.08            171.88            174.96         100
+65536                 327.19            326.10            328.37         100
+131072                636.73            634.56            637.56         100
+262144               1238.71           1235.60           1241.54         100
+524288               2486.53           2444.14           2498.82         100
+1048576              5445.53           5250.12           5497.11         100
+### END rc=0 secs=2.04
+### BEGIN ts=2026-11-27T08:24:00 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=5 alg_name=two_proc nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+[compute01:115363] *** An error occurred in MPI_Alltoall
+[compute01:115363] *** reported by process [3494117377,3]
+[compute01:115363] *** on communicator MPI_COMM_WORLD
+[compute01:115363] *** MPI_ERR_UNSUPPORTED_OPERATION: operation not supported
+[compute01:115363] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:115363] ***    and potentially your MPI job)
+[compute01.local:115354] 7 more processes have sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+[compute01.local:115354] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+### END rc=52 secs=0.59
+### BEGIN ts=2026-11-27T08:24:01 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=1 nprocs=2 repeat=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       1.55              1.33              1.76        1000
+2                       1.54              1.42              1.67        1000
+4                       1.53              0.82              2.24        1000
+8                       1.72              1.21              2.23        1000
+16                      1.58              1.28              1.88        1000
+32                      1.58              1.04              2.13        1000
+64                      1.62              1.41              1.83        1000
+128                     2.15              1.51              2.79        1000
+256                     2.28              2.20              2.35        1000
+512                     2.47              2.21              2.74        1000
+1024                    2.90              2.27              3.53        1000
+2048                    3.61              3.23              4.00        1000
+4096                    5.32              4.85              5.79        1000
+8192                    7.68              7.45              7.90        1000
+16384                  11.84             11.80             11.87         100
+32768                  16.91             16.91             16.92         100
+65536                  29.68             29.53             29.83         100
+131072                 53.31             53.08             53.54         100
+262144                103.49            103.42            103.56         100
+524288                210.88            210.81            210.95         100
+1048576               424.84            424.74            424.94         100
+### END rc=0 secs=0.76
+### BEGIN ts=2026-11-27T08:24:01 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=5 alg_name=two_proc nodes=2 ppn=1 nprocs=2 repeat=1 args=-f -m 1:1048576 
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x100000000 valid_mask = 0x3)
+[compute01][[53249,1],0][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[53249,1],0]) is on host: compute01
+  Process 2 ([[53249,1],1]) is on host: compute02
+  BTLs attempted: self
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute01:115429] *** An error occurred in MPI_Barrier
+[compute01:115429] *** reported by process [3489726465,0]
+[compute01:115429] *** on communicator MPI_COMM_WORLD
+[compute01:115429] *** MPI_ERR_INTERN: internal error
+[compute01:115429] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:115429] ***    and potentially your MPI job)
+[compute02][[53249,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute02][[53249,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute01.local:115423] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:115423] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:115423] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=3.53
+### BEGIN ts=2026-11-27T08:24:05 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       3.88              3.84              3.95          20              Pass
+2                       3.88              3.79              4.01          20              Pass
+4                       3.85              3.79              3.93          20              Pass
+8                       3.95              3.87              4.07          20              Pass
+16                      4.02              3.95              4.10          20              Pass
+32                      4.07              3.95              4.18          20              Pass
+64                      4.23              4.15              4.35          20              Pass
+128                     4.86              4.53              5.20          20              Pass
+256                     5.37              5.21              5.67          20              Pass
+512                     6.03              5.83              6.41          20              Pass
+1024                    8.30              8.02              8.67          20              Pass
+2048                   11.93             10.78             13.22          20              Pass
+4096                   35.76             32.82             38.48          20              Pass
+8192                   53.30             48.87             57.44          20              Pass
+16384                 119.06            114.85            122.99          20              Pass
+32768                 188.01            183.18            192.80          20              Pass
+65536                 337.01            327.08            348.25          20              Pass
+### END rc=0 secs=1.19
+### BEGIN ts=2026-11-27T08:24:06 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=1 alg_name=linear nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       4.02              3.83              4.48          20              Pass
+2                       3.88              3.76              4.14          20              Pass
+4                       3.88              3.78              4.04          20              Pass
+8                       3.94              3.83              4.15          20              Pass
+16                      4.21              4.06              4.34          20              Pass
+32                      4.00              3.92              4.14          20              Pass
+64                      4.23              4.16              4.34          20              Pass
+128                     4.87              4.51              5.28          20              Pass
+256                     5.27              5.05              5.53          20              Pass
+512                     5.99              5.62              6.42          20              Pass
+1024                    8.14              7.76              8.55          20              Pass
+2048                   12.00             10.74             13.49          20              Pass
+4096                   21.72             16.71             24.62          20              Pass
+8192                   40.87             28.69             45.78          20              Pass
+16384                  93.74             92.82             95.00          20              Pass
+32768                 169.25            168.63            170.06          20              Pass
+65536                 328.14            327.42            329.47          20              Pass
+### END rc=0 secs=1.15
+### BEGIN ts=2026-11-27T08:24:07 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=2 alg_name=pairwise nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0x1b2c6b0 valid_mask = 0x3)
+[compute01][[53651,1],1][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute01][[53651,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[53651,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[53651,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+[compute01][[53651,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[53651,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[53651,1],0][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 0: error exit from mca_btl_openib_proc_create
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[53651,1],1]) is on host: compute01
+  Process 2 ([[53651,1],5]) is on host: compute02
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute01:115540] *** An error occurred in MPI_Barrier
+[compute01:115540] *** reported by process [3516071937,1]
+[compute01:115540] *** on communicator MPI_COMM_WORLD
+[compute01:115540] *** MPI_ERR_INTERN: internal error
+[compute01:115540] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:115540] ***    and potentially your MPI job)
+[compute02][[53651,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+[compute02][[53651,1],5][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 5: error exit from mca_btl_openib_proc_create
+[compute01.local:115533] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:115533] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:115533] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=1.59
+### BEGIN ts=2026-11-27T08:24:09 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=3 alg_name=modified_bruck nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       7.02              6.22              7.43          20              Pass
+2                       6.94              6.25              7.32          20              Pass
+4                       6.89              6.29              7.31          20              Pass
+8                       7.05              6.45              7.36          20              Pass
+16                      7.08              6.43              7.50          20              Pass
+32                      8.08              6.95              8.86          20              Pass
+64                      8.38              7.25              9.01          20              Pass
+128                     9.44              7.77             10.36          20              Pass
+256                    10.56              9.16             11.55          20              Pass
+512                    12.67             10.65             13.93          20              Pass
+1024                   19.22             17.19             21.19          20              Pass
+2048                   27.73             23.98             31.47          20              Pass
+4096                   63.06             57.08             69.35          20              Pass
+8192                  111.62            101.87            121.48          20              Pass
+16384                 216.34            204.37            228.47          20              Pass
+32768                 396.42            373.33            415.49          20              Pass
+65536                 792.58            761.03            811.45          20              Pass
+### END rc=0 secs=1.29
+### BEGIN ts=2026-11-27T08:24:10 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=4 alg_name=linear_sync nodes=2 ppn=4 nprocs=8 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+ibv_exp_query_device: invalid comp_mask !!! (comp_mask = 0xfaf7b0 valid_mask = 0x3)
+[compute01][[53629,1],0][btl_openib_component.c:1647:init_one_device] error obtaining device attributes for mlx5_0 errno says Invalid argument
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   compute01
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[compute01][[53629,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute01][[53629,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+[compute01][[53629,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[53629,1],1][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 1: error exit from mca_btl_openib_proc_create
+[compute01][[53629,1],3][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 3: error exit from mca_btl_openib_proc_create
+[compute01][[53629,1],2][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 2: error exit from mca_btl_openib_proc_create
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[53629,1],0]) is on host: compute01
+  Process 2 ([[53629,1],4]) is on host: compute02
+  BTLs attempted: self vader
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[compute01:115625] *** An error occurred in MPI_Barrier
+[compute01:115625] *** reported by process [3514630145,0]
+[compute01:115625] *** on communicator MPI_COMM_WORLD
+[compute01:115625] *** MPI_ERR_INTERN: internal error
+[compute01:115625] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[compute01:115625] ***    and potentially your MPI job)
+[compute02][[53629,1],4][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 4: error exit from mca_btl_openib_proc_create
+[compute02][[53629,1],4][btl_openib_proc.c:330:mca_btl_openib_proc_get_locked] 4: error exit from mca_btl_openib_proc_create
+[compute01.local:115619] 1 more process has sent help message help-mca-bml-r2.txt / unreachable proc
+[compute01.local:115619] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+[compute01.local:115619] 1 more process has sent help message help-mpi-errors.txt / mpi_errors_are_fatal
+### END rc=17 secs=1.59
+### BEGIN ts=2026-11-27T08:24:12 job=32801 tag=smoke hosts=compute01+compute02 transport=ib bench=alltoall alg_id=5 alg_name=two_proc nodes=2 ppn=1 nprocs=2 repeat=1 args=-f -m 1:1048576 -c -m 1:65536 -i 20 -x 5
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations        Validation
+1                       1.61              1.34              1.87          20              Pass
+2                       1.49              0.92              2.07          20              Pass
+4                       1.50              0.91              2.09          20              Pass
+8                       1.55              0.94              2.16          20              Pass
+16                      1.53              0.87              2.19          20              Pass
+32                      1.54              0.95              2.14          20              Pass
+64                      1.59              0.90              2.27          20              Pass
+128                     2.18              1.58              2.78          20              Pass
+256                     2.28              1.63              2.93          20              Pass
+512                     2.49              2.18              2.79          20              Pass
+1024                    2.94              2.25              3.64          20              Pass
+2048                    3.67              3.16              4.18          20              Pass
+4096                    5.43              5.42              5.45          20              Pass
+8192                    8.09              7.74              8.44          20              Pass
+16384                  11.95             11.93             11.97          20              Pass
+32768                  17.87             17.80             17.94          20              Pass
+65536                  31.61             31.49             31.73          20              Pass
+### END rc=0 secs=0.69
+### SECTION_END tag=smoke secs=48
+### JOB_END end=2026-11-27T08:24:13

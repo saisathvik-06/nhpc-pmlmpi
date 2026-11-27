@@ -1,0 +1,17 @@
+# Phase 2: openib start-up failure rate with and without cluster/initfix (32 ranks, small sizes only)
+# transport bench alg nodes ppn repeat [extra]
+ib allgather 0 2 16 1 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 2 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 3 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 4 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 5 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 6 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 7 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 8 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 9 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 10 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 11 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 12 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 13 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 14 -m 1:1024 -i 100 -x 10
+ib allgather 0 2 16 15 -m 1:1024 -i 100 -x 10

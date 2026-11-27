@@ -1,0 +1,13 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=00:40:00
+# Phase 2 jobs 1+2: transport check (osu_latency/osu_bw on IB, IPoIB and
+# the library default) and the forced-algorithm smoke test.
+JOBNAME=p2_smoke
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+report_bindings 2 16
+run_plan pt2pt $B/cluster/plans/p2_pt2pt.txt
+run_plan smoke $B/cluster/plans/p2_smoke.txt
+job_end
