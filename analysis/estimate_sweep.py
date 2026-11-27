@@ -3,6 +3,7 @@
 Inputs (written by analysis/parse_omb.py from the pilot job's log):
   --launches  launch CSV (one row per OMB launch, with its wall time `secs`)
   --coll      coll CSV (one row per message size, with avg_us and iters)
+  --repeats-ib / --repeats-ipoib   repeats per transport (default --repeats, 3)
 
 What was measured: every algorithm of both collectives on both transports
 at 2 nodes x PPN 4 and 2 nodes x PPN 16 (tags `pilot` and `calib`).
@@ -62,9 +63,14 @@ def main():
     ap.add_argument("--launches", required=True)
     ap.add_argument("--coll", required=True)
     ap.add_argument("--repeats", type=int, default=3)
+    ap.add_argument("--repeats-ib", type=int, default=None,
+                    help="repeats for IB jobs (default: --repeats)")
+    ap.add_argument("--repeats-ipoib", type=int, default=None,
+                    help="repeats for IPoIB jobs (default: --repeats)")
     ap.add_argument("--large", type=int, default=262144,
                     help="the 'drop sizes above this' cut (bytes)")
     a = ap.parse_args()
+    reps = {"ib": a.repeats_ib or a.repeats, "ipoib": a.repeats_ipoib or a.repeats}
 
     launches = [r for r in load(a.launches) if r["status"] == "ok"
                 and r["bench"] in ALGS and r["tag"] in ("pilot", "calib")]
@@ -128,8 +134,10 @@ def main():
     print()
     totals = {}
     for case in ("low", "mid", "high"):
-        rows = defaultdict(lambda: [0, 0.0, 0.0, 0.0])  # launches, secs, secs>large, secs>8K
+        # key (transport, nodes, ppn, collective) -> launches, secs, secs>large, secs>8K
+        rows = defaultdict(lambda: [0, 0.0, 0.0, 0.0])
         for tr, n in grid:
+            R = reps[tr]
             for coll_ in ALGS:
                 for p in ppns:
                     for alg in valid_algs(coll_, n * p):
@@ -140,26 +148,21 @@ def main():
                             v *= NODE_F[case]
                         elif n == 1:
                             v *= ONE_NODE_G[case]
-                        t = (T0 + v) * a.repeats
-                        r = rows[(tr, n, p)]
-                        r[0] += a.repeats
+                        t = (T0 + v) * R
+                        r = rows[(tr, n, p, coll_)]
+                        r[0] += R
                         r[1] += t
-                        r[2] += v * sh(share_big, tr_m, coll_, alg_m, p) * a.repeats
-                        r[3] += v * sh(share_8k, tr_m, coll_, alg_m, p) * a.repeats
+                        r[2] += v * sh(share_big, tr_m, coll_, alg_m, p) * R
+                        r[3] += v * sh(share_8k, tr_m, coll_, alg_m, p) * R
         totals[case] = rows
 
     print("Full grid (CLAUDE.md 7.4): IB nodes 1/2/4, IPoIB nodes 2/4, PPN 2/4/8/16,")
-    print("both collectives, every valid algorithm + default, %d repeats, 1 B..1 MiB." % a.repeats)
+    print("both collectives, every valid algorithm + default, 1 B..1 MiB;")
+    print("repeats: IB %d, IPoIB %d." % (reps["ib"], reps["ipoib"]))
     print()
-    print("%-6s %5s %4s %8s %9s %9s %9s" % ("trans", "nodes", "ppn", "launches",
-                                            "low[h]", "mid[h]", "high[h]"))
-    for k in sorted(totals["mid"]):
-        print("%-6s %5d %4d %8d %9.2f %9.2f %9.2f" % (
-            k[0], k[1], k[2], totals["mid"][k][0],
-            totals["low"][k][1] / 3600, totals["mid"][k][1] / 3600,
-            totals["high"][k][1] / 3600))
 
-    def summary(rows, keep=lambda k: True, rep_scale=1.0, drop_big=False, half_large_iters=False):
+    def summary(rows, keep=lambda k: True, to_reps=None, drop_big=False, half_large_iters=False):
+        """Hours for the rows that pass `keep`; to_reps rescales every row to that many repeats."""
         s = 0.0
         for k, (nl, t, tbig, t8k) in rows.items():
             if not keep(k):
@@ -169,29 +172,57 @@ def main():
                 x -= tbig
             if half_large_iters:
                 x -= 0.5 * t8k
-            s += x * rep_scale
+            s += x * (to_reps / reps[k[0]] if to_reps else 1.0)
         return s / 3600
+
+    def launches(keep):
+        return sum(v[0] for k, v in totals["mid"].items() if keep(k))
+
+    print("%-6s %5s %4s %8s %9s %9s %9s" % ("trans", "nodes", "ppn", "launches",
+                                            "low[h]", "mid[h]", "high[h]"))
+    for tr, n, p in sorted({k[:3] for k in totals["mid"]}):
+        keep = lambda k, c=(tr, n, p): k[:3] == c
+        print("%-6s %5d %4d %8d %9.2f %9.2f %9.2f" % (
+            tr, n, p, launches(keep), summary(totals["low"], keep),
+            summary(totals["mid"], keep), summary(totals["high"], keep)))
+
+    print()
+    print("Proposed Phase 3 jobs:")
+    print("%-4s %-34s %8s %7s %7s %7s" % ("job", "contents", "launches", "low[h]", "mid[h]", "high[h]"))
+    jobs = [("S1", "IB, 1 node", lambda k: k[0] == "ib" and k[1] == 1),
+            ("S2", "IB, 2 nodes", lambda k: k[0] == "ib" and k[1] == 2),
+            ("S3", "IB, 4 nodes", lambda k: k[0] == "ib" and k[1] == 4),
+            ("S4", "IPoIB, 2 nodes", lambda k: k[0] == "ipoib" and k[1] == 2),
+            ("S5", "IPoIB, 4 nodes, Allgather",
+             lambda k: k[0] == "ipoib" and k[1] == 4 and k[3] == "allgather"),
+            ("S6a", "IPoIB, 4 nodes, Alltoall, PPN 2/4/8",
+             lambda k: k[0] == "ipoib" and k[1] == 4 and k[3] == "alltoall" and k[2] != 16),
+            ("S6b", "IPoIB, 4 nodes, Alltoall, PPN 16",
+             lambda k: k[0] == "ipoib" and k[1] == 4 and k[3] == "alltoall" and k[2] == 16)]
+    for name, what, keep in jobs:
+        print("%-4s %-34s %8d %7.2f %7.2f %7.2f" % (
+            name, what, launches(keep), summary(totals["low"], keep),
+            summary(totals["mid"], keep), summary(totals["high"], keep)))
 
     print()
     print("%-58s %7s %7s %7s" % ("scenario (cumulative cuts in CLAUDE.md order)", "low[h]", "mid[h]", "high[h]"))
     sc = [
-        ("full grid, 3 repeats", {}),
-        ("cut 1: repeats 3 -> 2", {"rep_scale": 2 / 3}),
-        ("cut 2: + drop PPN 16", {"rep_scale": 2 / 3, "keep": lambda k: k[2] != 16}),
+        ("full grid, repeats as chosen (IB %d, IPoIB %d)" % (reps["ib"], reps["ipoib"]), {}),
+        ("full grid, 3 repeats everywhere", {"to_reps": 3}),
+        ("cut 1: repeats -> 2", {"to_reps": 2}),
+        ("cut 2: + drop PPN 16", {"to_reps": 2, "keep": lambda k: k[2] != 16}),
         ("cut 3: + drop sizes > 256 KB",
-         {"rep_scale": 2 / 3, "keep": lambda k: k[2] != 16, "drop_big": True}),
-        ("alt: 3 repeats, all sizes, large-msg iterations 100 -> 50",
+         {"to_reps": 2, "keep": lambda k: k[2] != 16, "drop_big": True}),
+        ("alt: chosen repeats, large-msg iterations 100 -> 50",
          {"half_large_iters": True}),
-        ("alt: 2 repeats, all PPN, sizes <= 256 KB",
-         {"rep_scale": 2 / 3, "drop_big": True}),
-        ("alt: 3 repeats, all PPN, sizes <= 256 KB", {"drop_big": True}),
+        ("alt: chosen repeats, all PPN, sizes <= 256 KB", {"drop_big": True}),
     ]
     for name, kw in sc:
         print("%-58s %7.2f %7.2f %7.2f" % (name, summary(totals["low"], **kw),
                                            summary(totals["mid"], **kw),
                                            summary(totals["high"], **kw)))
     print()
-    print("By transport (mid case, full grid): IB %.2f h, IPoIB %.2f h"
+    print("By transport (mid case, chosen repeats): IB %.2f h, IPoIB %.2f h"
           % (summary(totals["mid"], keep=lambda k: k[0] == "ib"),
              summary(totals["mid"], keep=lambda k: k[0] == "ipoib")))
 

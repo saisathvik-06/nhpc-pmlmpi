@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-11-27 (end of Phase 2)_
+_Last updated: 2026-11-27 (end of Phase 2; Phase 3 decisions recorded, nothing submitted)_
 
 ## Done
 
@@ -48,26 +48,31 @@ _Last updated: 2026-11-27 (end of Phase 2)_
   - The 2-node numbers are measured. 4-node runs are extrapolated as 2 to 4x the 2-node loop time; PPN 2/8 come from a power law through PPN 4 and 16.
   - The biggest single block is IPoIB 4 nodes x PPN 16, about 1.0 to 1.9 h.
   - For reference, the CLAUDE.md cuts would give: repeats 3 → 2 = 2.0–3.3 h; plus dropping PPN 16 = 0.6–1.0 h.
+  - **With the chosen repeats (IB 3, IPoIB 5): about 4.5 to 7.3 h, mid 5.9 h** (IB 1.25 h, IPoIB 4.61 h). That's still under 8 h. Per-job numbers are in `data/p2_estimate_ib3_ipoib5.txt` (`estimate_sweep.py --repeats-ib 3 --repeats-ipoib 5`).
 
 ## Running
 - Nothing. Jobs 32801 and 32804 have finished.
 
 ## Next (Phase 3: the sweep)
-1. Proposed jobs, each under 3 h and at most 4 nodes. The full grid needs no cuts; the IB jobs come first, for Part A.
+**Not submitted yet** (waiting for your go-ahead).
 
-   | Job | What | Nodes | Est. (low–high) |
-   |---|---|---|---|
-   | S1 | IB, 1 node, PPN 2/4/8/16 | 1 | 0.2 h |
-   | S2 | IB, 2 nodes | 2 | 0.3 h |
-   | S3 | IB, 4 nodes | 4 | 0.5–1.0 h |
-   | S4 | IPoIB, 2 nodes | 2 | 0.7 h |
-   | S5 | IPoIB, 4 nodes, Allgather | 4 | about 0.4–0.8 h |
-   | S6 | IPoIB, 4 nodes, Alltoall | 4 | about 1.0–1.9 h |
+1. Planned jobs: the full grid with no cuts, IB with 3 repeats and IPoIB with 5 (decision below). Each job is under 3 h even in the high case, and uses at most 4 nodes. The IB jobs come first, for Part A. Estimates come from `data/p2_estimate_ib3_ipoib5.txt`.
 
-   S1+S2 or S2+S4 can run at the same time on different nodes. S3 measures the real 4-node factor before S5/S6 are submitted.
-2. **Your call:**
-   - Spend some of the spare budget on 5 repeats for IPoIB, where noise is much higher? That's about +1.8 h, for a total of about 5.9 h mid.
-   - If 4 HT-off nodes aren't free (compute03/04 had another user's 3 h jobs today), can 4-node jobs use HT node compute00?
+   | Job | What | Nodes | Repeats | Launches | Est. low–high (mid) |
+   |---|---|---|---|---|---|
+   | S1 | IB, 1 node, PPN 2/4/8/16 | 1 | 3 | 138 | 0.17–0.28 h (0.22) |
+   | S2 | IB, 2 nodes | 2 | 3 | 132 | 0.28 h |
+   | S3 | IB, 4 nodes | 4 | 3 | 132 | 0.51–0.97 h (0.74) |
+   | S4 | IPoIB, 2 nodes | 2 | 5 | 220 | 1.19 h |
+   | S5 | IPoIB, 4 nodes, Allgather | 4 | 5 | 120 | 0.76–1.48 h (1.12) |
+   | S6a | IPoIB, 4 nodes, Alltoall, PPN 2/4/8 | 4 | 5 | 75 | 0.38–0.74 h (0.56) |
+   | S6b | IPoIB, 4 nodes, Alltoall, PPN 16 | 4 | 5 | 25 | 1.16–2.31 h (1.73) |
+
+   - Alltoall on IPoIB at 4 nodes is split by PPN because as one job it would reach 3.05 h in the high case.
+   - S1+S2 or S2+S4 can run at the same time on different nodes.
+   - S3 measures the real 4-node factor before S5/S6 are submitted, so their estimates can be corrected first.
+   - Each job still holds every algorithm of its configurations, in shuffled rounds, so the algorithms of a configuration are always compared within one job.
+2. Node choice for 4-node jobs (decision below): use 4 of compute01/02/03/04/06 if they're free when the job is due, otherwise compute00 plus 3 of those. Check `pbsnodes` at submit time. The first job that uses compute00 also runs `report_bindings 4 16`, to show that every rank gets its own physical core.
 3. Feature script (Day 2): the 11 PML-MPI features, plus a short STREAM run for memory bandwidth.
 4. Before Phase 4, install numpy/pandas/scikit-learn/matplotlib on the laptop. The Phase 2 scripts use only the Python standard library.
 
@@ -79,10 +84,17 @@ _Last updated: 2026-11-27 (end of Phase 2)_
 - 2026-11-27: Every launch preloads `cluster/initfix/libinitfix.so`. It touches only `MPI_Init`, and timings with and without it match. It goes in the paper as a reproducibility note.
 - 2026-11-27: The "default" baseline = IB transport flags with no algorithm flags. Runs with no BTL flags at all aren't used, because a failed openib start-up would silently fall back to TCP.
 - 2026-11-27: Run logs go to `results/` (mode 1733), with a full copy in the wrapper's `.out` file. Raw logs are kept in `data/raw/`.
+- 2026-11-27 (your decision): **Repeats: IB 3, IPoIB 5.** IPoIB is much noisier than IB (osu_bw varies 23% vs under 1%), so its extra repeats use the spare budget where they help Q2/Q3 most. Full sweep estimate: 4.5–7.3 h (mid 5.9 h), under the 8 h budget.
+  - Note for the analysis (not part of the decision): with unequal repeat counts, the Q3 noise/decidability comparison between transports should either use the same number of repeats on both or state the difference.
+- 2026-11-27 (your decision): **compute00 fallback for 4-node jobs.** If four non-hyperthreaded nodes (01/02/03/04/06) aren't free when a 4-node job is due, compute00 (HT on, 40 ncpus) may be one of the four. Conditions:
+  - Ranks are bound to physical cores only (`--bind-to core`, PPN ≤ 16, so no two ranks share a core).
+  - Non-HT nodes are always preferred whenever free.
+  - Hostnames are recorded. Every CSV row already carries `hosts`, so the analysis can compare runs with and without compute00 and check for any effect.
+  - On compute00 the "threads" hardware feature reads 40 instead of 20.
 
 ## Open questions / risks
 - **compute07 unusable**, so at most 7 nodes, and the 8-node node-split run can't happen as planned (fallback: train 1–2 / test 4).
-- **Node contention:** 4-node jobs need four of 01/02/03/04/06 free at once.
+- **Node contention:** 4-node jobs need four of 01/02/03/04/06 free at once. If they aren't, compute00 is the agreed fallback (see Decisions).
 - **4-node time is extrapolated** (factor 2–4). TCP under many-to-many load (IPoIB Alltoall, linear, 64 ranks) could be worse. A per-launch timeout (1800 s) stops a pathological case from eating the job.
 - **IPoIB noise** is much larger than IB noise (see the transport table). On IPoIB, fewer configurations may be "decidable" (Q3).
 - PCIe version/lanes can't be read without root.
