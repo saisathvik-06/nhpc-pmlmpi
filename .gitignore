@@ -14,3 +14,6 @@ cluster/**/mpi_check
 
 # Built shared libraries (rebuilt on the cluster)
 *.so
+
+# Built on the cluster from cluster/features/stream_lite.c
+cluster/features/stream_lite

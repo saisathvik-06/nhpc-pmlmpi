@@ -1,0 +1,810 @@
+{
+  "description": "PML-MPI's 11 hardware features on the NHPC cluster, read inside PBS jobs by cluster/features/extract_features.sh, once per transport (IB = openib BTL, IPoIB = tcp BTL on ib0). Values are as the commands print them (spaces replaced by _).",
+  "generated_by": "py analysis/build_features.py 32973_p3_test.log 33007_s3_ib_n4.log 33020_s3_ib_n4.log 33150_s3_ib_n4.log 33151_s5_ipoib_n4_allgather.log 33152_s6a_ipoib_n4_alltoall_p2-8.log 33153_s6b_ipoib_n4_alltoall_p16.log 33154_s1_ib_n1.log 33155_s2_ib_n2.log 33181_s4_ipoib_n2.log 33182_s6b_ipoib_n4_alltoall_p16_i10.log",
+  "sources": [
+    {
+      "log": "32973_p3_test.log",
+      "job": "32973"
+    },
+    {
+      "log": "33007_s3_ib_n4.log",
+      "job": "33007"
+    },
+    {
+      "log": "33020_s3_ib_n4.log",
+      "job": "33020"
+    },
+    {
+      "log": "33150_s3_ib_n4.log",
+      "job": "33150"
+    },
+    {
+      "log": "33151_s5_ipoib_n4_allgather.log",
+      "job": "33151"
+    },
+    {
+      "log": "33152_s6a_ipoib_n4_alltoall_p2-8.log",
+      "job": "33152"
+    },
+    {
+      "log": "33153_s6b_ipoib_n4_alltoall_p16.log",
+      "job": "33153"
+    },
+    {
+      "log": "33154_s1_ib_n1.log",
+      "job": "33154"
+    },
+    {
+      "log": "33155_s2_ib_n2.log",
+      "job": "33155"
+    },
+    {
+      "log": "33181_s4_ipoib_n2.log",
+      "job": "33181"
+    },
+    {
+      "log": "33182_s6b_ipoib_n4_alltoall_p16_i10.log",
+      "job": "33182"
+    }
+  ],
+  "pml_mpi_features": {
+    "cpu_max_clock": {
+      "key": "cpu_max_mhz",
+      "source": "lscpu 'CPU max MHz'",
+      "unit": "MHz"
+    },
+    "l3_cache": {
+      "key": "l3_cache",
+      "source": "lscpu 'L3 cache' (per socket)",
+      "unit": ""
+    },
+    "memory_bandwidth": {
+      "key": "mem_bw_triad_mbs",
+      "source": "STREAM-style triad, our own kernel cluster/features/stream_lite.c, one thread per physical core, best of 19 timed runs",
+      "unit": "MB/s (1e6 B/s)"
+    },
+    "cores": {
+      "key": "cores",
+      "source": "lscpu sockets x cores per socket",
+      "unit": ""
+    },
+    "threads": {
+      "key": "threads",
+      "source": "lscpu 'CPU(s)'",
+      "unit": ""
+    },
+    "sockets": {
+      "key": "sockets",
+      "source": "lscpu 'Socket(s)'",
+      "unit": ""
+    },
+    "numa_nodes": {
+      "key": "numa_nodes",
+      "source": "lscpu 'NUMA node(s)' (numactl not installed)",
+      "unit": ""
+    },
+    "pcie_lanes": {
+      "key": "pcie_lanes",
+      "source": "sysfs current_link_width, else lspci -vv LnkSta",
+      "unit": ""
+    },
+    "pcie_version": {
+      "key": "pcie_version",
+      "source": "sysfs current_link_speed, else lspci -vv LnkSta",
+      "unit": ""
+    },
+    "hca_link_speed": {
+      "key": "hca_link_speed",
+      "source": "ibv_devinfo -v active_speed (per lane)",
+      "unit": ""
+    },
+    "hca_link_width": {
+      "key": "hca_link_width",
+      "source": "ibv_devinfo -v active_width",
+      "unit": ""
+    }
+  },
+  "cluster_view": {
+    "cpu_max_clock": "3100.0000",
+    "l3_cache": "25600K",
+    "memory_bandwidth": {
+      "median_over_nodes": 76355.5,
+      "per_node": {
+        "compute00": {
+          "median": 78902.0,
+          "min": 78672.0,
+          "max": 79074.0,
+          "runs": 7
+        },
+        "compute01": {
+          "median": 61838.0,
+          "min": 46459.0,
+          "max": 63329.0,
+          "runs": 11
+        },
+        "compute02": {
+          "median": 73809.0,
+          "min": 73611.0,
+          "max": 74201.0,
+          "runs": 11
+        },
+        "compute06": {
+          "median": 79769.5,
+          "min": 79628.0,
+          "max": 79884.0,
+          "runs": 8
+        }
+      }
+    },
+    "cores": "20",
+    "threads": {
+      "differs_between_nodes": true,
+      "per_node": {
+        "compute00": "40",
+        "compute01": "20",
+        "compute02": "20",
+        "compute06": "20"
+      }
+    },
+    "sockets": "2",
+    "numa_nodes": "2",
+    "pcie_lanes": "not_measured",
+    "pcie_version": "not_measured",
+    "hca_link_speed": "10.0_Gbps_(4)",
+    "hca_link_width": "4X_(2)"
+  },
+  "transport_check": {
+    "compute00": {
+      "static_features_identical": true,
+      "differing": [],
+      "memory_bandwidth": {
+        "ib_median": 78805.0,
+        "ipoib_median": 78937.5,
+        "relative_difference": 0.0017
+      },
+      "btl_seen_by_script": {
+        "ib": "openib,vader,self",
+        "ipoib": "tcp,vader,self"
+      }
+    },
+    "compute01": {
+      "static_features_identical": true,
+      "differing": [],
+      "memory_bandwidth": {
+        "ib_median": 61894.0,
+        "ipoib_median": 61714.0,
+        "relative_difference": 0.0029
+      },
+      "btl_seen_by_script": {
+        "ib": "openib,vader,self",
+        "ipoib": "tcp,vader,self"
+      }
+    },
+    "compute02": {
+      "static_features_identical": true,
+      "differing": [],
+      "memory_bandwidth": {
+        "ib_median": 73812.0,
+        "ipoib_median": 73774.0,
+        "relative_difference": 0.0005
+      },
+      "btl_seen_by_script": {
+        "ib": "openib,vader,self",
+        "ipoib": "tcp,vader,self"
+      }
+    },
+    "compute06": {
+      "static_features_identical": true,
+      "differing": [],
+      "memory_bandwidth": {
+        "ib_median": 79769.5,
+        "ipoib_median": 79774.0,
+        "relative_difference": 0.0001
+      },
+      "btl_seen_by_script": {
+        "ib": "openib,vader,self",
+        "ipoib": "tcp,vader,self"
+      }
+    }
+  },
+  "not_measured": {
+    "pcie_lanes": [
+      "no current link width in sysfs; lspci link registers need root ( Capabilities: <access denied>)"
+    ],
+    "pcie_version": [
+      "no current link speed in sysfs; lspci link registers need root"
+    ]
+  },
+  "per_node": {
+    "compute00": {
+      "ib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "78805",
+          "cores": "20",
+          "threads": "40",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.10/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "openib,vader,self",
+          "mca_btl_tcp_if_include": "unset",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131744472",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "78759",
+          "stream_last_copy_mbs": "71001",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "70380",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "78860,78772,78805",
+          "threads_per_core": "2"
+        },
+        "runs": [
+          {
+            "job": "33007",
+            "mem_bw_triad_mbs": 78672.0,
+            "stream_triad_runs_mbs": "78672,78608,79025",
+            "complete": true
+          },
+          {
+            "job": "33020",
+            "mem_bw_triad_mbs": 78951.0,
+            "stream_triad_runs_mbs": "78847,79021,78951",
+            "complete": true
+          },
+          {
+            "job": "33150",
+            "mem_bw_triad_mbs": 78805.0,
+            "stream_triad_runs_mbs": "78860,78772,78805",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      },
+      "ipoib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "78973",
+          "cores": "20",
+          "threads": "40",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.10/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "tcp,vader,self",
+          "mca_btl_tcp_if_include": "ib0",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131744472",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "78789",
+          "stream_last_copy_mbs": "70875",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "70141",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "78973,78540,79276",
+          "threads_per_core": "2"
+        },
+        "runs": [
+          {
+            "job": "33151",
+            "mem_bw_triad_mbs": 79074.0,
+            "stream_triad_runs_mbs": "79185,79062,79074",
+            "complete": true
+          },
+          {
+            "job": "33152",
+            "mem_bw_triad_mbs": 78902.0,
+            "stream_triad_runs_mbs": "78663,78902,78973",
+            "complete": true
+          },
+          {
+            "job": "33153",
+            "mem_bw_triad_mbs": 78824.0,
+            "stream_triad_runs_mbs": "78824,79182,78717",
+            "complete": true
+          },
+          {
+            "job": "33182",
+            "mem_bw_triad_mbs": 78973.0,
+            "stream_triad_runs_mbs": "78973,78540,79276",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      }
+    },
+    "compute01": {
+      "ib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "54654",
+          "cores": "20",
+          "threads": "20",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.11/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "openib,vader,self",
+          "mca_btl_tcp_if_include": "unset",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131743776",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "37991",
+          "stream_last_copy_mbs": "49530",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "46283",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "42452,54654,54799",
+          "threads_per_core": "1"
+        },
+        "runs": [
+          {
+            "job": "32973",
+            "mem_bw_triad_mbs": 54226.0,
+            "stream_triad_runs_mbs": "54226",
+            "complete": true
+          },
+          {
+            "job": "33007",
+            "mem_bw_triad_mbs": 61894.0,
+            "stream_triad_runs_mbs": "61894,61548,62279",
+            "complete": true
+          },
+          {
+            "job": "33020",
+            "mem_bw_triad_mbs": 62279.0,
+            "stream_triad_runs_mbs": "62279,65462,62076",
+            "complete": true
+          },
+          {
+            "job": "33150",
+            "mem_bw_triad_mbs": 63329.0,
+            "stream_triad_runs_mbs": "61665,63329,65801",
+            "complete": true
+          },
+          {
+            "job": "33155",
+            "mem_bw_triad_mbs": 54654.0,
+            "stream_triad_runs_mbs": "42452,54654,54799",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      },
+      "ipoib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "62502",
+          "cores": "20",
+          "threads": "20",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.11/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "tcp,vader,self",
+          "mca_btl_tcp_if_include": "ib0",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131743776",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "63327",
+          "stream_last_copy_mbs": "49568",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "65517",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "64214,62502,61554",
+          "threads_per_core": "1"
+        },
+        "runs": [
+          {
+            "job": "32973",
+            "mem_bw_triad_mbs": 46459.0,
+            "stream_triad_runs_mbs": "46459",
+            "complete": true
+          },
+          {
+            "job": "33151",
+            "mem_bw_triad_mbs": 61965.0,
+            "stream_triad_runs_mbs": "61856,63085,61965",
+            "complete": true
+          },
+          {
+            "job": "33152",
+            "mem_bw_triad_mbs": 61590.0,
+            "stream_triad_runs_mbs": "61590,61434,61804",
+            "complete": true
+          },
+          {
+            "job": "33153",
+            "mem_bw_triad_mbs": 61838.0,
+            "stream_triad_runs_mbs": "61838,62214,61750",
+            "complete": true
+          },
+          {
+            "job": "33181",
+            "mem_bw_triad_mbs": 48966.0,
+            "stream_triad_runs_mbs": "43277,53780,48966",
+            "complete": true
+          },
+          {
+            "job": "33182",
+            "mem_bw_triad_mbs": 62502.0,
+            "stream_triad_runs_mbs": "64214,62502,61554",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      }
+    },
+    "compute02": {
+      "ib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "73812",
+          "cores": "20",
+          "threads": "20",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.12/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "openib,vader,self",
+          "mca_btl_tcp_if_include": "unset",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131743772",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "73989",
+          "stream_last_copy_mbs": "67080",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "67005",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "74661,73812,73707",
+          "threads_per_core": "1"
+        },
+        "runs": [
+          {
+            "job": "32973",
+            "mem_bw_triad_mbs": 73915.0,
+            "stream_triad_runs_mbs": "73915",
+            "complete": true
+          },
+          {
+            "job": "33007",
+            "mem_bw_triad_mbs": 73809.0,
+            "stream_triad_runs_mbs": "74089,73809,73741",
+            "complete": true
+          },
+          {
+            "job": "33020",
+            "mem_bw_triad_mbs": 74201.0,
+            "stream_triad_runs_mbs": "73920,74277,74201",
+            "complete": true
+          },
+          {
+            "job": "33150",
+            "mem_bw_triad_mbs": 73625.0,
+            "stream_triad_runs_mbs": "74089,73597,73625",
+            "complete": true
+          },
+          {
+            "job": "33155",
+            "mem_bw_triad_mbs": 73812.0,
+            "stream_triad_runs_mbs": "74661,73812,73707",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      },
+      "ipoib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "73750",
+          "cores": "20",
+          "threads": "20",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.12/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "tcp,vader,self",
+          "mca_btl_tcp_if_include": "ib0",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131743772",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "74534",
+          "stream_last_copy_mbs": "67248",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "66621",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "73716,74209,73750",
+          "threads_per_core": "1"
+        },
+        "runs": [
+          {
+            "job": "32973",
+            "mem_bw_triad_mbs": 73733.0,
+            "stream_triad_runs_mbs": "73733",
+            "complete": true
+          },
+          {
+            "job": "33151",
+            "mem_bw_triad_mbs": 73798.0,
+            "stream_triad_runs_mbs": "73798,74758,73333",
+            "complete": true
+          },
+          {
+            "job": "33152",
+            "mem_bw_triad_mbs": 74065.0,
+            "stream_triad_runs_mbs": "74065,73637,74412",
+            "complete": true
+          },
+          {
+            "job": "33153",
+            "mem_bw_triad_mbs": 73611.0,
+            "stream_triad_runs_mbs": "74094,73611,72876",
+            "complete": true
+          },
+          {
+            "job": "33181",
+            "mem_bw_triad_mbs": 73860.0,
+            "stream_triad_runs_mbs": "72824,73860,74338",
+            "complete": true
+          },
+          {
+            "job": "33182",
+            "mem_bw_triad_mbs": 73750.0,
+            "stream_triad_runs_mbs": "73716,74209,73750",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      }
+    },
+    "compute06": {
+      "ib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "79884",
+          "cores": "20",
+          "threads": "20",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.16/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "openib,vader,self",
+          "mca_btl_tcp_if_include": "unset",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131744472",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "79553",
+          "stream_last_copy_mbs": "71943",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "71681",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "79884,79708,79897",
+          "threads_per_core": "1"
+        },
+        "runs": [
+          {
+            "job": "33007",
+            "mem_bw_triad_mbs": 79628.0,
+            "stream_triad_runs_mbs": "79737,79628,79609",
+            "complete": true
+          },
+          {
+            "job": "33020",
+            "mem_bw_triad_mbs": 79781.0,
+            "stream_triad_runs_mbs": "79781,79740,79857",
+            "complete": true
+          },
+          {
+            "job": "33150",
+            "mem_bw_triad_mbs": 79758.0,
+            "stream_triad_runs_mbs": "79867,79691,79758",
+            "complete": true
+          },
+          {
+            "job": "33154",
+            "mem_bw_triad_mbs": 79884.0,
+            "stream_triad_runs_mbs": "79884,79708,79897",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      },
+      "ipoib": {
+        "features": {
+          "cpu_max_clock": "3100.0000",
+          "l3_cache": "25600K",
+          "memory_bandwidth": "79861",
+          "cores": "20",
+          "threads": "20",
+          "sockets": "2",
+          "numa_nodes": "2",
+          "pcie_lanes": "not_measured",
+          "pcie_version": "not_measured",
+          "hca_link_speed": "10.0_Gbps_(4)",
+          "hca_link_width": "4X_(2)"
+        },
+        "extra": {
+          "cpu_model": "Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz",
+          "hca": "mlx5_0",
+          "hca_active_mtu": "4096_(5)",
+          "hca_board_id": "INT0030100001",
+          "hca_fw": "10.10.5020",
+          "hca_pci_addr": "0000:01:00.0",
+          "hca_rate": "40_Gb/sec_(4X_QDR)",
+          "ib0_ipv4": "10.1.2.16/24",
+          "ib0_mode": "connected",
+          "ib0_mtu": "65520",
+          "kernel": "3.10.0-693.el7.x86_64",
+          "mca_btl": "tcp,vader,self",
+          "mca_btl_tcp_if_include": "ib0",
+          "mca_pml": "ob1",
+          "mem_total_kb": "131744472",
+          "pcie_lanes_reason": "no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)",
+          "pcie_version_reason": "no_current_link_speed_in_sysfs;_lspci_link_registers_need_root",
+          "stream_last_add_mbs": "79523",
+          "stream_last_copy_mbs": "71935",
+          "stream_last_n": "80000000",
+          "stream_last_ntimes": "20",
+          "stream_last_scale_mbs": "71620",
+          "stream_last_threads": "20",
+          "stream_triad_runs_mbs": "79887,79861,79847",
+          "threads_per_core": "1"
+        },
+        "runs": [
+          {
+            "job": "33151",
+            "mem_bw_triad_mbs": 79701.0,
+            "stream_triad_runs_mbs": "79811,79632,79701",
+            "complete": true
+          },
+          {
+            "job": "33152",
+            "mem_bw_triad_mbs": 79844.0,
+            "stream_triad_runs_mbs": "79861,79834,79844",
+            "complete": true
+          },
+          {
+            "job": "33153",
+            "mem_bw_triad_mbs": 79704.0,
+            "stream_triad_runs_mbs": "79873,79642,79704",
+            "complete": true
+          },
+          {
+            "job": "33182",
+            "mem_bw_triad_mbs": 79861.0,
+            "stream_triad_runs_mbs": "79887,79861,79847",
+            "complete": true
+          }
+        ],
+        "static_features_same_in_every_run": true
+      }
+    }
+  }
+}

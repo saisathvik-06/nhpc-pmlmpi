@@ -1,0 +1,24 @@
+plan: 138 launches in cluster/plans/s1_ib_n1.txt
+
+1. plan coverage
+   ok 138, failed 0, missing 0 (of 138)
+
+2. CSV integrity
+   rows for this plan: 2898 (expected 2898 = 138 ok launches x 21)
+   launches with wrong sizes/row count: 0, duplicated sizes: 0, rows without ok ledger line: 0, ok launches without rows: 0
+
+3. log cross-check (raw OMB output vs CSV)
+   138 launches compared, 0 mismatches (jobs in log: 33154)
+
+4. job end
+   ### JOB job=33154 name=s1_ib_n1 start=2026-11-28T14:51:50 hosts=compute06
+   ### FEATURES_END rc=0
+   ### SWEEP_END tag=s1 launches=138 skipped_done=0 ran=138 ok=138 not_ok=0 secs=243
+   ### JOB_END end=2026-11-28T14:56:00
+   openib start-up retries: 0
+   .err: 0 line(s) after removing known ssh noise
+
+5. hosts
+   compute06: 138 launches
+
+RESULT: OK

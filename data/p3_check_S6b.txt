@@ -1,0 +1,30 @@
+plan: 25 launches in cluster/plans/s6b_ipoib_n4_alltoall_p16.txt
+
+1. plan coverage
+   ok 25, failed 0, missing 0 (of 25)
+
+2. CSV integrity
+   rows for this plan: 525 (expected 525 = 25 ok launches x 21)
+   launches with wrong sizes/row count: 0, duplicated sizes: 0, rows without ok ledger line: 0, ok launches without rows: 0
+
+3. log cross-check (raw OMB output vs CSV)
+   25 launches compared, 0 mismatches (jobs in log: 33182)
+
+4. job end
+   ### JOB job=33153 name=s6b_ipoib_n4_alltoall_p16 start=2026-11-28T13:48:29 hosts=compute00+compute01+compute02+compute06
+   ### FEATURES_END rc=0
+   ### BINDINGS_END rc=0
+   note: data/raw/33153_s6b_ipoib_n4_alltoall_p16.log has no JOB_END (interrupted; a later job resumed it)
+   openib start-up retries: 0
+   ### JOB job=33182 name=s6b_ipoib_n4_alltoall_p16_i10 start=2026-11-28T15:49:36 hosts=compute00+compute01+compute02+compute06
+   ### FEATURES_END rc=0
+   ### BINDINGS_END rc=0
+   ### SWEEP_END tag=s6b launches=25 skipped_done=0 ran=25 ok=25 not_ok=0 secs=2097
+   ### JOB_END end=2026-11-28T16:24:49
+   openib start-up retries: 0
+   .err: 0 line(s) after removing known ssh noise
+
+5. hosts
+   compute00+compute01+compute02+compute06: 25 launches  (HT node: compute00)
+
+RESULT: OK

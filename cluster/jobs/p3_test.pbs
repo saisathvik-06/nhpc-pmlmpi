@@ -1,0 +1,49 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=00:30:00
+# Phase 3 test job, before the sweep.
+#  1. Features: cluster/features/extract_features.sh on both hosts, once
+#     started with the IB flags and once with the IPoIB flags
+#     (analysis/build_features.py -> data/features.json).
+#  2. Crash/resume test of run_sweep, on its own files (SWEEP_PREFIX=p3test):
+#     pass 1 runs in the background and is killed with SIGKILL (shell loop,
+#     timeout, mpirun, ssh to the second node) about 15 s into its 3rd
+#     launch, as a crash would do. Pass 2 must skip the 2 finished launches
+#     and run the other 3; pass 3 must skip all 5. The two CSVs must then
+#     hold exactly 2 x 21 (IB) and 3 x 21 (IPoIB) rows, with no duplicates.
+JOBNAME=p3_test
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+features_all_hosts ib ipoib
+
+SWEEP_PREFIX=p3test
+PLAN=$B/cluster/plans/p3_resume.txt
+# Stop the whole process tree first (so nothing can fork), then kill it.
+stop_tree() { kill -STOP "$1" 2>/dev/null; for c in $(ps -o pid= --ppid "$1"); do stop_tree "$c"; done; }
+kill_tree() { for c in $(ps -o pid= --ppid "$1"); do kill_tree "$c"; done; kill -9 "$1" 2>/dev/null; }
+osu_left() { # host -> number of OSU processes still running there
+    if [ "$1" = "$(hostname -s)" ]; then pgrep -f 'osu-micro-benchmark[s]' | wc -l
+    else ssh -oBatchMode=yes "$1" "pgrep -f 'osu-micro-benchmark[s]' | wc -l"; fi
+}
+
+( run_sweep pass1 "$PLAN" ) &
+bg=$!
+n=0
+while [ "$(grep -c '^### BEGIN.*tag=pass1' "$LOG")" -lt 3 ] && [ $n -lt 600 ]; do sleep 1; n=$((n + 1)); done
+sleep 15
+echo "### CRASH_TEST kill pass1 at $(now), 3rd launch running; tree: $(ps -o pid=,comm= --ppid $bg | tr -s ' \n' ' ')" >> "$LOG"
+stop_tree $bg
+kill_tree $bg
+wait $bg 2>/dev/null
+sleep 10
+for h in $(sed 's/\..*//' "$TMPD/hosts"); do
+    echo "### CRASH_TEST osu processes left on $h: $(osu_left $h)" >> "$LOG"
+done
+run_sweep pass2 "$PLAN"
+run_sweep pass3 "$PLAN"
+for t in ib ipoib; do
+    echo "### CRASH_TEST $t csv data rows: $(($(wc -l < "$(sweep_csv $t)") - 1)); ledger:" >> "$LOG"
+    cat "$(sweep_ledger $t)" >> "$LOG"
+done
+job_end

@@ -1,0 +1,19 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=02:00:00
+#PBS -W depend=afterany:33155.master.local
+# Phase 3 sweep job S4: IPoIB (tcp on ib0), 2 node(s), allgather + alltoall, PPN 2/4/8/16, 5 repeats.
+# Written by: py cluster/make_sweep.py job S4 --hosts compute01 compute02
+# Plan: cluster/plans/s4_ipoib_n2.txt (220 launches, shuffled rounds).
+# Results: results/sweep_ipoib.csv (rows appended after each complete launch),
+#          results/sweep_ipoib_ledger.csv (one line per finished launch),
+#          results/<jobnum>_s4_ipoib_n2.log (raw OMB output).
+# Resumable: if this job crashes or hits its walltime, submit this same file
+# again; every launch already "ok" in the ledger is skipped.
+JOBNAME=s4_ipoib_n2
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+features_all_hosts ipoib
+run_sweep s4 $B/cluster/plans/s4_ipoib_n2.txt
+job_end

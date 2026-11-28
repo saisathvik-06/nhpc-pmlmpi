@@ -1,0 +1,28 @@
+# Phase 3 sweep job S6b, written by: py cluster/make_sweep.py plans
+# ipoib, 4 node(s), alltoall, PPN 16, 5 configurations x 5 repeats = 25 launches, shuffled rounds (seed 107)
+# transport bench alg nodes ppn repeat
+ipoib alltoall 0 4 16 1
+ipoib alltoall 2 4 16 1
+ipoib alltoall 4 4 16 1
+ipoib alltoall 3 4 16 1
+ipoib alltoall 1 4 16 1
+ipoib alltoall 4 4 16 2
+ipoib alltoall 0 4 16 2
+ipoib alltoall 2 4 16 2
+ipoib alltoall 3 4 16 2
+ipoib alltoall 1 4 16 2
+ipoib alltoall 1 4 16 3
+ipoib alltoall 0 4 16 3
+ipoib alltoall 3 4 16 3
+ipoib alltoall 4 4 16 3
+ipoib alltoall 2 4 16 3
+ipoib alltoall 1 4 16 4
+ipoib alltoall 3 4 16 4
+ipoib alltoall 0 4 16 4
+ipoib alltoall 4 4 16 4
+ipoib alltoall 2 4 16 4
+ipoib alltoall 3 4 16 5
+ipoib alltoall 2 4 16 5
+ipoib alltoall 0 4 16 5
+ipoib alltoall 1 4 16 5
+ipoib alltoall 4 4 16 5

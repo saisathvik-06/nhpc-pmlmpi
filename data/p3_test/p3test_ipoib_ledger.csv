@@ -1,0 +1,4 @@
+key,status,rows,rc,secs,attempts,job_id,hosts,timestamp
+ipoib:allgather:4:2:4:1,ok,21,0,6.41,1,32973,compute01+compute02,2026-11-28T00:10:27
+ipoib:allgather:1:2:16:1,ok,21,0,43.05,1,32973,compute01+compute02,2026-11-28T00:11:00
+ipoib:alltoall:0:2:2:1,ok,21,0,2.50,1,32973,compute01+compute02,2026-11-28T00:11:48

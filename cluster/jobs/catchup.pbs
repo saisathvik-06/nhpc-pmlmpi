@@ -1,0 +1,26 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute00+1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02+1:ncpus=20:mpiprocs=16:host=compute06
+#PBS -l place=excl
+#PBS -l walltime=03:00:00
+#PBS -W depend=afterany:33182.master.local
+# Phase 3 catch-up job: the last link of the dependency chain.
+# Written by: py cluster/make_sweep.py catchup --hosts compute00 compute01 compute02 compute06 --one-node compute06 --two-node compute01 compute02
+# Runs run_sweep over all seven sweep plans. Every launch already "ok" in the
+# ledgers is skipped, so only launches that are still missing run (killed,
+# timed out, or cut off by a walltime); a launch that has failed twice is not
+# tried again. 1-node launches use compute06, 2-node launches compute01 compute02 (the hosts of
+# S1, S2 and S4), 4-node launches all four. If nothing is missing this job
+# takes about a minute.
+JOBNAME=catchup
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+HOSTS_FOR_1="compute06"
+HOSTS_FOR_2="compute01 compute02"
+job_begin
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep catchup_s1 $B/cluster/plans/s1_ib_n1.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep catchup_s2 $B/cluster/plans/s2_ib_n2.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep catchup_s3 $B/cluster/plans/s3_ib_n4.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep catchup_s4 $B/cluster/plans/s4_ipoib_n2.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep catchup_s5 $B/cluster/plans/s5_ipoib_n4_allgather.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep catchup_s6a $B/cluster/plans/s6a_ipoib_n4_alltoall_p2-8.txt
+OMB_COLL_ARGS="-f -m 1:1048576 -i 10 -x 2"; run_sweep catchup_s6b $B/cluster/plans/s6b_ipoib_n4_alltoall_p16.txt
+job_end

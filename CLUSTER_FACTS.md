@@ -13,6 +13,8 @@ Everything here was checked on the cluster on 2026-11-27, either on the master (
 | Job output | `~/.pbs_route/output/<tag>.out` and `.err`. The job id goes to stdout and the output path to stderr, so `qsub x.pbs 2>&1` gives both. |
 | Wrapper quirks | Strips `#PBS -N/-o/-e`. Collects every `#PBS` line from anywhere in the file. Runs the body under `/bin/sh`. `PBS_O_WORKDIR` = `~/.pbs_route/scripts`. |
 | **Consequence for writing results** | The job runs as **student3**. It can read our files (they're `o+rx`) but can only *write* where "others" have write permission. Results must either go to stdout (the `.out` file) or into a results folder made `o+rwx`. |
+| qsub options / dependencies | The wrapper takes **only the script path** (`qsub -W ... file` prints its usage line), but it copies every `#PBS` line of the script (except -N/-o/-e). So job dependencies go **inside the file**: `#PBS -W depend=afterany:<id>.master.local[:<id2>...]`. Tested 2026-11-28, jobs 33177-33179 (`cluster/dep_test.sh`): dependents sit in state H, and start about 190 s after the parent ends (the state-E lag). |
+| qdel scope | The `qdel` wrapper allows deleting any job whose name starts with `student4_`, i.e. **every** student4 user's jobs, and deletions are not logged (`~/.pbs_route/audit.log` records only qsub). Our jobs were stopped or removed twice on 2026-11-28 (about 03:40 and 03:53), cause not proven. |
 | qstat / qdel | `qstat` with no args shows only `student4_*` jobs (they're owned by student3). `/opt/pbs/bin/qstat -a` shows the whole queue. `qdel <id>` checks the tag belongs to student4, then force-deletes. |
 | PBS | PBS Pro **14.0.1**, one queue `workq`, no resource limits shown, no job history (`qstat -x` disabled). |
 | Job exit lag | Finished jobs stay in state **E** for a few minutes (2 to 3 min observed), and **keep their cores** until then. So run a sweep as a few long jobs with many `mpirun`s inside, not hundreds of small jobs. |
@@ -136,7 +138,7 @@ What the Phase 2 feature script can and can't get, using only commands that work
 | Threads | 20 (40 on HT nodes 00/05/07) | `lscpu` | measured; differs on HT nodes |
 | Sockets | 2 | `lscpu` | measured |
 | NUMA nodes | 2 | `lscpu` (`numactl` isn't installed on compute nodes) | measured |
-| Memory bandwidth | — | needs a STREAM-style run | **not measured yet** (planned as a short job, otherwise reported as not measured) |
+| Memory bandwidth | median triad 61,838 MB/s (compute01) to 79,770 MB/s (compute06) | our STREAM-style kernel `cluster/features/stream_lite.c`, 20 threads, 3 passes per feature run | measured in Phase 3; differs about 30% between nodes of the same model, under 0.3% between transports on one node (`data/features.json`) |
 | PCIe lanes | — | `lspci -vv` → `<access denied>`; no `current_link_width` in sysfs | **can't measure without root** |
 | PCIe version | — | same as above | **can't measure without root** |
 | HCA link speed | 10.0 Gbps per lane (QDR), port rate 40 Gb/s | `/sys/class/infiniband/mlx5_0/ports/1/rate`, `ibv_devinfo` | measured |
@@ -195,3 +197,7 @@ PCIe lanes and version stay "not measured", unless we find a citable Connect-IB 
 - **mpirun start-up cost** is about 1.3 s per launch (median, job 32804). One full 21-size launch at 2 nodes x PPN 4 on IB takes about 2 s; IPoIB Alltoall linear at 2 x 16 takes about 139 s.
 - **Clocks:** compute01 ran about 12–13 min behind the master (job start 08:20 by the node, 08:33 by the master).
 - **ssh to the master:** a command that keeps the connection open for more than about 10 minutes got `Connection reset by peer`. Poll with short commands instead.
+
+## 8. Phase 3 findings (2026-11-28)
+- **TCP incast on IPoIB.** At 4 nodes x 16 PPN, the Alltoall algorithms default, linear and linear_sync cost about 0.3 s per call from 256 B up (job 33153: 294 ms at 256 B, min 197 ms; 0.30 ms at 128 B). The full rerun (job 33182, `-i 10`, median of 5 repeats) refined this: linear and linear_sync stall at every size from 1 B (211–535 ms); the default stalls only from 256 B to 2 KiB (243–280 ms), where modified Bruck needs 0.34–1.4 ms. The ~200 ms floor is TCP's minimum retransmission timeout. At 4 x 8 the same happens for linear and linear_sync only from 256 KiB up (180-243 ms). Native IB shows none of this. With OMB's default 1000 iterations, one such size takes about 18 min of wall time.
+- **Node clocks:** compute00 ran about 38 min behind the master on 2026-11-28 (job start 02:30:43 by the node, 03:08:46 by the master).

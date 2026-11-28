@@ -1,0 +1,329 @@
+log: /home/student4/BT2024209/pmlmpi/results/32973_p3_test.log
+===== full log: /home/student4/BT2024209/pmlmpi/results/32973_p3_test.log =====
+### JOB job=32973 name=p3_test start=2026-11-28T00:10:16 hosts=compute01+compute02
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### FEATURES_BEGIN ts=2026-11-28T00:10:16 transport=ib hosts=compute01+compute02
+### FEAT host=compute01 transport=ib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute01 transport=ib cpu_max_mhz=3100.0000
+### FEAT host=compute01 transport=ib l3_cache=25600K
+### FEAT host=compute01 transport=ib cores=20
+### FEAT host=compute02 transport=ib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute01 transport=ib threads=20
+### FEAT host=compute01 transport=ib sockets=2
+### FEAT host=compute02 transport=ib cpu_max_mhz=3100.0000
+### FEAT host=compute01 transport=ib numa_nodes=2
+### FEAT host=compute02 transport=ib l3_cache=25600K
+### FEAT host=compute02 transport=ib cores=20
+### FEAT host=compute01 transport=ib threads_per_core=1
+### FEAT host=compute01 transport=ib mem_total_kb=131743776
+### FEAT host=compute02 transport=ib threads=20
+### FEAT host=compute01 transport=ib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute02 transport=ib sockets=2
+### FEAT host=compute02 transport=ib numa_nodes=2
+### FEAT host=compute02 transport=ib threads_per_core=1
+### FEAT host=compute02 transport=ib mem_total_kb=131743772
+### FEAT host=compute02 transport=ib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute02 transport=ib mem_bw_triad_mbs=73915
+### FEAT host=compute02 transport=ib stream_copy_mbs=67879
+### FEAT host=compute02 transport=ib stream_scale_mbs=66580
+### FEAT host=compute02 transport=ib stream_add_mbs=73960
+### FEAT host=compute02 transport=ib stream_threads=20
+### FEAT host=compute02 transport=ib stream_n=80000000
+### FEAT host=compute02 transport=ib stream_ntimes=20
+### FEAT host=compute02 transport=ib hca=mlx5_0
+### FEAT host=compute02 transport=ib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute02 transport=ib hca_link_speed=		10.0_Gbps_(4)
+### FEAT host=compute02 transport=ib hca_link_width=		4X_(2)
+### FEAT host=compute02 transport=ib hca_board_id=			INT0030100001
+### FEAT host=compute02 transport=ib hca_fw=				10.10.5020
+### FEAT host=compute02 transport=ib hca_active_mtu=		4096_(5)
+### FEAT host=compute02 transport=ib hca_pci_addr=0000:01:00.0
+### FEAT host=compute02 transport=ib pcie_lanes=not_measured
+### FEAT host=compute02 transport=ib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(	Capabilities:_<access_denied>)
+### FEAT host=compute02 transport=ib pcie_version=not_measured
+### FEAT host=compute02 transport=ib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute02 transport=ib mca_pml=ob1
+### FEAT host=compute02 transport=ib mca_btl=openib,vader,self
+### FEAT host=compute02 transport=ib mca_btl_tcp_if_include=unset
+### FEAT host=compute02 transport=ib ib0_mode=connected
+### FEAT host=compute02 transport=ib ib0_mtu=65520
+### FEAT host=compute02 transport=ib ib0_ipv4=10.1.2.12/24
+### FEAT host=compute02 transport=ib done=1
+### FEAT host=compute01 transport=ib mem_bw_triad_mbs=54226
+### FEAT host=compute01 transport=ib stream_copy_mbs=33950
+### FEAT host=compute01 transport=ib stream_scale_mbs=35852
+### FEAT host=compute01 transport=ib stream_add_mbs=39696
+### FEAT host=compute01 transport=ib stream_threads=20
+### FEAT host=compute01 transport=ib stream_n=80000000
+### FEAT host=compute01 transport=ib stream_ntimes=20
+### FEAT host=compute01 transport=ib hca=mlx5_0
+### FEAT host=compute01 transport=ib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute01 transport=ib hca_link_speed=		10.0_Gbps_(4)
+### FEAT host=compute01 transport=ib hca_link_width=		4X_(2)
+### FEAT host=compute01 transport=ib hca_board_id=			INT0030100001
+### FEAT host=compute01 transport=ib hca_fw=				10.10.5020
+### FEAT host=compute01 transport=ib hca_active_mtu=		4096_(5)
+### FEAT host=compute01 transport=ib hca_pci_addr=0000:01:00.0
+### FEAT host=compute01 transport=ib pcie_lanes=not_measured
+### FEAT host=compute01 transport=ib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(	Capabilities:_<access_denied>)
+### FEAT host=compute01 transport=ib pcie_version=not_measured
+### FEAT host=compute01 transport=ib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute01 transport=ib mca_pml=ob1
+### FEAT host=compute01 transport=ib mca_btl=openib,vader,self
+### FEAT host=compute01 transport=ib mca_btl_tcp_if_include=unset
+### FEAT host=compute01 transport=ib ib0_mode=connected
+### FEAT host=compute01 transport=ib ib0_mtu=65520
+### FEAT host=compute01 transport=ib ib0_ipv4=10.1.2.11/24
+### FEAT host=compute01 transport=ib done=1
+### FEATURES_END rc=0
+### FEATURES_BEGIN ts=2026-11-28T00:10:21 transport=ipoib hosts=compute01+compute02
+### FEAT host=compute01 transport=ipoib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute01 transport=ipoib cpu_max_mhz=3100.0000
+### FEAT host=compute02 transport=ipoib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute01 transport=ipoib l3_cache=25600K
+### FEAT host=compute01 transport=ipoib cores=20
+### FEAT host=compute02 transport=ipoib cpu_max_mhz=3100.0000
+### FEAT host=compute01 transport=ipoib threads=20
+### FEAT host=compute01 transport=ipoib sockets=2
+### FEAT host=compute02 transport=ipoib l3_cache=25600K
+### FEAT host=compute02 transport=ipoib cores=20
+### FEAT host=compute01 transport=ipoib numa_nodes=2
+### FEAT host=compute02 transport=ipoib threads=20
+### FEAT host=compute02 transport=ipoib sockets=2
+### FEAT host=compute01 transport=ipoib threads_per_core=1
+### FEAT host=compute01 transport=ipoib mem_total_kb=131743776
+### FEAT host=compute01 transport=ipoib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute02 transport=ipoib numa_nodes=2
+### FEAT host=compute02 transport=ipoib threads_per_core=1
+### FEAT host=compute02 transport=ipoib mem_total_kb=131743772
+### FEAT host=compute02 transport=ipoib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute02 transport=ipoib mem_bw_triad_mbs=73733
+### FEAT host=compute02 transport=ipoib stream_copy_mbs=66768
+### FEAT host=compute02 transport=ipoib stream_scale_mbs=66677
+### FEAT host=compute02 transport=ipoib stream_add_mbs=74346
+### FEAT host=compute02 transport=ipoib stream_threads=20
+### FEAT host=compute02 transport=ipoib stream_n=80000000
+### FEAT host=compute02 transport=ipoib stream_ntimes=20
+### FEAT host=compute02 transport=ipoib hca=mlx5_0
+### FEAT host=compute02 transport=ipoib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute02 transport=ipoib hca_link_speed=		10.0_Gbps_(4)
+### FEAT host=compute02 transport=ipoib hca_link_width=		4X_(2)
+### FEAT host=compute02 transport=ipoib hca_board_id=			INT0030100001
+### FEAT host=compute02 transport=ipoib hca_fw=				10.10.5020
+### FEAT host=compute02 transport=ipoib hca_active_mtu=		4096_(5)
+### FEAT host=compute02 transport=ipoib hca_pci_addr=0000:01:00.0
+### FEAT host=compute02 transport=ipoib pcie_lanes=not_measured
+### FEAT host=compute02 transport=ipoib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(	Capabilities:_<access_denied>)
+### FEAT host=compute02 transport=ipoib pcie_version=not_measured
+### FEAT host=compute02 transport=ipoib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute02 transport=ipoib mca_pml=ob1
+### FEAT host=compute02 transport=ipoib mca_btl=tcp,vader,self
+### FEAT host=compute02 transport=ipoib mca_btl_tcp_if_include=ib0
+### FEAT host=compute02 transport=ipoib ib0_mode=connected
+### FEAT host=compute02 transport=ipoib ib0_mtu=65520
+### FEAT host=compute02 transport=ipoib ib0_ipv4=10.1.2.12/24
+### FEAT host=compute02 transport=ipoib done=1
+### FEAT host=compute01 transport=ipoib mem_bw_triad_mbs=46459
+### FEAT host=compute01 transport=ipoib stream_copy_mbs=33611
+### FEAT host=compute01 transport=ipoib stream_scale_mbs=43177
+### FEAT host=compute01 transport=ipoib stream_add_mbs=41606
+### FEAT host=compute01 transport=ipoib stream_threads=20
+### FEAT host=compute01 transport=ipoib stream_n=80000000
+### FEAT host=compute01 transport=ipoib stream_ntimes=20
+### FEAT host=compute01 transport=ipoib hca=mlx5_0
+### FEAT host=compute01 transport=ipoib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute01 transport=ipoib hca_link_speed=		10.0_Gbps_(4)
+### FEAT host=compute01 transport=ipoib hca_link_width=		4X_(2)
+### FEAT host=compute01 transport=ipoib hca_board_id=			INT0030100001
+### FEAT host=compute01 transport=ipoib hca_fw=				10.10.5020
+### FEAT host=compute01 transport=ipoib hca_active_mtu=		4096_(5)
+### FEAT host=compute01 transport=ipoib hca_pci_addr=0000:01:00.0
+### FEAT host=compute01 transport=ipoib pcie_lanes=not_measured
+### FEAT host=compute01 transport=ipoib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(	Capabilities:_<access_denied>)
+### FEAT host=compute01 transport=ipoib pcie_version=not_measured
+### FEAT host=compute01 transport=ipoib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute01 transport=ipoib mca_pml=ob1
+### FEAT host=compute01 transport=ipoib mca_btl=tcp,vader,self
+### FEAT host=compute01 transport=ipoib mca_btl_tcp_if_include=ib0
+### FEAT host=compute01 transport=ipoib ib0_mode=connected
+### FEAT host=compute01 transport=ipoib ib0_mtu=65520
+### FEAT host=compute01 transport=ipoib ib0_ipv4=10.1.2.11/24
+### FEAT host=compute01 transport=ipoib done=1
+### FEATURES_END rc=0
+### SWEEP tag=pass1 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/p3_resume.txt launches=5 prefix=p3test start=2026-11-28T00:10:26 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### BEGIN ts=2026-11-28T00:10:26 job=32973 tag=pass1 hosts=compute01+compute02 transport=ib bench=allgather alg_id=0 alg_name=default nodes=2 ppn=2 nprocs=4 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       2.24              2.05              2.44        1000
+2                       2.23              1.97              2.49        1000
+4                       2.27              2.20              2.34        1000
+8                       2.27              1.96              2.58        1000
+16                      2.28              2.13              2.43        1000
+32                      2.34              2.11              2.57        1000
+64                      2.96              2.62              3.34        1000
+128                     3.16              2.90              3.46        1000
+256                     3.55              3.28              3.72        1000
+512                     4.08              3.82              4.27        1000
+1024                    5.56              5.23              5.89        1000
+2048                    7.82              7.52              8.05        1000
+4096                   12.36             11.75             12.97        1000
+8192                   19.88             19.51             20.22        1000
+16384                  31.40             30.85             32.03         100
+32768                  55.74             55.40             55.98         100
+65536                 100.65            100.11            101.12         100
+131072                199.49            198.91            200.12         100
+262144                388.69            388.34            389.23         100
+524288                760.62            760.18            760.89         100
+1048576              1501.68           1501.40           1501.82         100
+### END rc=0 secs=1.18
+### RECORD key=ib:allgather:0:2:2:1 status=ok rows=21
+### BEGIN ts=2026-11-28T00:10:27 job=32973 tag=pass1 hosts=compute01+compute02 transport=ipoib bench=allgather alg_id=4 alg_name=ring nodes=2 ppn=4 nprocs=8 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                      95.09             55.41            125.59        1000
+2                      93.43             57.79            119.11        1000
+4                      83.80             60.78            108.99        1000
+8                      83.85             60.96            108.98        1000
+16                     88.63             62.25            107.56        1000
+32                     95.95             56.05            126.62        1000
+64                     97.09             57.89            128.04        1000
+128                    97.65             57.92            128.42        1000
+256                   101.78             62.36            131.22        1000
+512                   108.46             58.97            146.66        1000
+1024                  110.97             61.59            148.48        1000
+2048                  115.84             65.64            154.42        1000
+4096                  139.76            112.02            176.61        1000
+8192                  158.26            122.98            198.89        1000
+16384                 194.95            159.78            229.57         100
+32768                 275.90            226.56            330.09         100
+65536                 953.48            830.11           1158.18         100
+131072               1410.56           1229.26           1653.95         100
+262144               2319.53           2087.21           2591.58         100
+524288               4431.67           3952.69           5067.59         100
+1048576             11183.87          10201.08          12595.77         100
+### END rc=0 secs=6.41
+### RECORD key=ipoib:allgather:4:2:4:1 status=ok rows=21
+### BEGIN ts=2026-11-28T00:10:34 job=32973 tag=pass1 hosts=compute01+compute02 transport=ipoib bench=allgather alg_id=1 alg_name=linear nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                      70.05             28.62            124.13        1000
+2                      70.60             27.08            129.69        1000
+4                      71.21             27.01            129.51        1000
+8                      75.29             24.37            156.14        1000
+16                     78.51             26.84            159.07        1000
+32                     77.39             23.25            159.45        1000
+64                     89.51             31.08            152.83        1000
+128                   168.45             72.35            214.65        1000
+256                   223.75             50.15            298.39        1000
+512                   403.72             67.36            547.14        1000
+1024                  770.46            117.69            988.65        1000
+2048                 1432.15            139.09           1823.20        1000
+4096                 2841.42            359.79           3510.99        1000
+### CRASH_TEST kill pass1 at 2026-11-28T00:10:49, 3rd launch running; tree: 126815 timeout 
+### CRASH_TEST osu processes left on compute01: 0
+### CRASH_TEST osu processes left on compute02: 0
+### SWEEP tag=pass2 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/p3_resume.txt launches=5 prefix=p3test start=2026-11-28T00:11:00 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### BEGIN ts=2026-11-28T00:11:00 job=32973 tag=pass2 hosts=compute01+compute02 transport=ipoib bench=allgather alg_id=1 alg_name=linear nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                      72.67             29.31            134.02        1000
+2                      72.49             27.81            135.04        1000
+4                      73.15             28.27            138.81        1000
+8                      75.27             24.32            157.10        1000
+16                     78.54             26.59            162.64        1000
+32                     78.05             23.90            163.45        1000
+64                     92.35             34.37            175.77        1000
+128                   150.33             42.14            222.62        1000
+256                   248.38             50.53            375.42        1000
+512                   437.00             80.83            591.01        1000
+1024                  839.50            145.90           1155.27        1000
+2048                 1552.25            176.12           2185.12        1000
+4096                 3084.07            349.50           4336.94        1000
+8192                 6524.37           1119.76           8965.13        1000
+16384                2393.45           1846.67           2647.31         100
+32768                3996.79           3428.26           4272.65         100
+65536                8671.80           7831.12           9118.76         100
+131072              17208.01          16614.86          17491.67         100
+262144              21796.30          21142.38          22144.02         100
+524288              43942.94          41285.71          45140.04         100
+1048576             85359.58          79875.79          87707.96         100
+### END rc=0 secs=43.05
+### RECORD key=ipoib:allgather:1:2:16:1 status=ok rows=21
+### BEGIN ts=2026-11-28T00:11:45 job=32973 tag=pass2 hosts=compute01+compute02 transport=ib bench=alltoall alg_id=2 alg_name=pairwise nodes=2 ppn=4 nprocs=8 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       8.90              8.09              9.69        1000
+2                       8.84              8.02              9.62        1000
+4                       8.87              8.00              9.71        1000
+8                       9.19              8.32             10.08        1000
+16                      9.26              8.37             10.14        1000
+32                      9.28              8.39             10.19        1000
+64                      9.60              8.75             10.43        1000
+128                    12.10             11.07             13.08        1000
+256                    13.17             12.16             14.27        1000
+512                    14.47             13.32             15.64        1000
+1024                   17.40             16.17             18.85        1000
+2048                   21.88             20.38             23.52        1000
+4096                   34.87             31.93             37.63        1000
+8192                   52.60             48.42             56.55        1000
+16384                 118.61            114.42            123.21         100
+32768                 186.09            181.06            190.87         100
+65536                 337.39            327.85            350.83         100
+131072                611.81            598.92            622.67         100
+262144               1158.40           1140.26           1172.51         100
+524288               2290.90           2256.94           2311.19         100
+1048576              5440.65           5213.42           5552.24         100
+### END rc=0 secs=2.29
+### RECORD key=ib:alltoall:2:2:4:1 status=ok rows=21
+### BEGIN ts=2026-11-28T00:11:48 job=32973 tag=pass2 hosts=compute01+compute02 transport=ipoib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=2 nprocs=4 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                      22.08             17.55             27.57        1000
+2                      21.93             18.14             26.36        1000
+4                      21.85             17.93             26.43        1000
+8                      21.79             18.16             26.03        1000
+16                     21.86             17.66             26.83        1000
+32                     22.00             18.54             25.98        1000
+64                     22.42             18.66             26.84        1000
+128                    22.50             19.10             26.54        1000
+256                    24.18             22.04             26.47        1000
+512                    24.46             22.36             26.60        1000
+1024                   25.33             22.13             28.86        1000
+2048                   27.06             23.82             30.90        1000
+4096                   99.72             82.66            142.56        1000
+8192                  100.25             84.76            133.67        1000
+16384                 123.29            102.04            163.26         100
+32768                 182.76            150.68            213.93         100
+65536                 542.14            465.00            600.67         100
+131072                750.77            730.64            786.83         100
+262144               1349.09           1335.38           1378.43         100
+524288               2492.47           2468.29           2526.72         100
+1048576              4401.12           4323.71           4492.66         100
+### END rc=0 secs=2.50
+### RECORD key=ipoib:alltoall:0:2:2:1 status=ok rows=21
+### SWEEP_END tag=pass2 launches=5 skipped_done=2 ran=3 ok=3 not_ok=0 secs=50
+### SWEEP tag=pass3 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/p3_resume.txt launches=5 prefix=p3test start=2026-11-28T00:11:50 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=pass3 launches=5 skipped_done=5 ran=0 ok=0 not_ok=0 secs=0
+### CRASH_TEST ib csv data rows: 42; ledger:
+key,status,rows,rc,secs,attempts,job_id,hosts,timestamp
+ib:allgather:0:2:2:1,ok,21,0,1.18,1,32973,compute01+compute02,2026-11-28T00:10:26
+ib:alltoall:2:2:4:1,ok,21,0,2.29,1,32973,compute01+compute02,2026-11-28T00:11:45
+### CRASH_TEST ipoib csv data rows: 63; ledger:
+key,status,rows,rc,secs,attempts,job_id,hosts,timestamp
+ipoib:allgather:4:2:4:1,ok,21,0,6.41,1,32973,compute01+compute02,2026-11-28T00:10:27
+ipoib:allgather:1:2:16:1,ok,21,0,43.05,1,32973,compute01+compute02,2026-11-28T00:11:00
+ipoib:alltoall:0:2:2:1,ok,21,0,2.50,1,32973,compute01+compute02,2026-11-28T00:11:48
+### JOB_END end=2026-11-28T00:11:50

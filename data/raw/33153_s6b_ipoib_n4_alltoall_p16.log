@@ -1,0 +1,234 @@
+### JOB job=33153 name=s6b_ipoib_n4_alltoall_p16 start=2026-11-28T13:48:29 hosts=compute00+compute01+compute02+compute06
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### FEATURES_BEGIN ts=2026-11-28T13:48:29 transport=ipoib hosts=compute00+compute01+compute02+compute06
+### FEAT host=compute01 transport=ipoib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute06 transport=ipoib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute02 transport=ipoib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute01 transport=ipoib cpu_max_mhz=3100.0000
+### FEAT host=compute06 transport=ipoib cpu_max_mhz=3100.0000
+### FEAT host=compute00 transport=ipoib cpu_model=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz
+### FEAT host=compute02 transport=ipoib cpu_max_mhz=3100.0000
+### FEAT host=compute01 transport=ipoib l3_cache=25600K
+### FEAT host=compute06 transport=ipoib l3_cache=25600K
+### FEAT host=compute01 transport=ipoib cores=20
+### FEAT host=compute06 transport=ipoib cores=20
+### FEAT host=compute02 transport=ipoib l3_cache=25600K
+### FEAT host=compute02 transport=ipoib cores=20
+### FEAT host=compute00 transport=ipoib cpu_max_mhz=3100.0000
+### FEAT host=compute01 transport=ipoib threads=20
+### FEAT host=compute01 transport=ipoib sockets=2
+### FEAT host=compute06 transport=ipoib threads=20
+### FEAT host=compute06 transport=ipoib sockets=2
+### FEAT host=compute02 transport=ipoib threads=20
+### FEAT host=compute02 transport=ipoib sockets=2
+### FEAT host=compute00 transport=ipoib l3_cache=25600K
+### FEAT host=compute00 transport=ipoib cores=20
+### FEAT host=compute01 transport=ipoib numa_nodes=2
+### FEAT host=compute06 transport=ipoib numa_nodes=2
+### FEAT host=compute02 transport=ipoib numa_nodes=2
+### FEAT host=compute01 transport=ipoib threads_per_core=1
+### FEAT host=compute06 transport=ipoib threads_per_core=1
+### FEAT host=compute00 transport=ipoib threads=40
+### FEAT host=compute01 transport=ipoib mem_total_kb=131743776
+### FEAT host=compute00 transport=ipoib sockets=2
+### FEAT host=compute02 transport=ipoib threads_per_core=1
+### FEAT host=compute06 transport=ipoib mem_total_kb=131744472
+### FEAT host=compute01 transport=ipoib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute06 transport=ipoib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute02 transport=ipoib mem_total_kb=131743772
+### FEAT host=compute02 transport=ipoib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute00 transport=ipoib numa_nodes=2
+### FEAT host=compute00 transport=ipoib threads_per_core=2
+### FEAT host=compute00 transport=ipoib mem_total_kb=131744472
+### FEAT host=compute00 transport=ipoib kernel=3.10.0-693.el7.x86_64
+### FEAT host=compute00 transport=ipoib mem_bw_triad_mbs=78824
+### FEAT host=compute00 transport=ipoib stream_triad_runs_mbs=78824,79182,78717
+### FEAT host=compute00 transport=ipoib stream_last_copy_mbs=70839
+### FEAT host=compute00 transport=ipoib stream_last_scale_mbs=70083
+### FEAT host=compute00 transport=ipoib stream_last_add_mbs=78547
+### FEAT host=compute00 transport=ipoib stream_last_threads=20
+### FEAT host=compute00 transport=ipoib stream_last_n=80000000
+### FEAT host=compute00 transport=ipoib stream_last_ntimes=20
+### FEAT host=compute00 transport=ipoib hca=mlx5_0
+### FEAT host=compute00 transport=ipoib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute00 transport=ipoib hca_link_speed=10.0_Gbps_(4)
+### FEAT host=compute00 transport=ipoib hca_link_width=4X_(2)
+### FEAT host=compute00 transport=ipoib hca_board_id=INT0030100001
+### FEAT host=compute00 transport=ipoib hca_fw=10.10.5020
+### FEAT host=compute00 transport=ipoib hca_active_mtu=4096_(5)
+### FEAT host=compute00 transport=ipoib hca_pci_addr=0000:01:00.0
+### FEAT host=compute00 transport=ipoib pcie_lanes=not_measured
+### FEAT host=compute00 transport=ipoib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)
+### FEAT host=compute00 transport=ipoib pcie_version=not_measured
+### FEAT host=compute00 transport=ipoib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute00 transport=ipoib mca_pml=ob1
+### FEAT host=compute00 transport=ipoib mca_btl=tcp,vader,self
+### FEAT host=compute00 transport=ipoib mca_btl_tcp_if_include=ib0
+### FEAT host=compute00 transport=ipoib ib0_mode=connected
+### FEAT host=compute00 transport=ipoib ib0_mtu=65520
+### FEAT host=compute00 transport=ipoib ib0_ipv4=10.1.2.10/24
+### FEAT host=compute00 transport=ipoib done=1
+### FEAT host=compute02 transport=ipoib mem_bw_triad_mbs=73611
+### FEAT host=compute02 transport=ipoib stream_triad_runs_mbs=74094,73611,72876
+### FEAT host=compute02 transport=ipoib stream_last_copy_mbs=66757
+### FEAT host=compute02 transport=ipoib stream_last_scale_mbs=66304
+### FEAT host=compute02 transport=ipoib stream_last_add_mbs=73490
+### FEAT host=compute02 transport=ipoib stream_last_threads=20
+### FEAT host=compute02 transport=ipoib stream_last_n=80000000
+### FEAT host=compute02 transport=ipoib stream_last_ntimes=20
+### FEAT host=compute02 transport=ipoib hca=mlx5_0
+### FEAT host=compute02 transport=ipoib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute02 transport=ipoib hca_link_speed=10.0_Gbps_(4)
+### FEAT host=compute02 transport=ipoib hca_link_width=4X_(2)
+### FEAT host=compute02 transport=ipoib hca_board_id=INT0030100001
+### FEAT host=compute02 transport=ipoib hca_fw=10.10.5020
+### FEAT host=compute02 transport=ipoib hca_active_mtu=4096_(5)
+### FEAT host=compute02 transport=ipoib hca_pci_addr=0000:01:00.0
+### FEAT host=compute02 transport=ipoib pcie_lanes=not_measured
+### FEAT host=compute02 transport=ipoib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)
+### FEAT host=compute02 transport=ipoib pcie_version=not_measured
+### FEAT host=compute02 transport=ipoib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute02 transport=ipoib mca_pml=ob1
+### FEAT host=compute02 transport=ipoib mca_btl=tcp,vader,self
+### FEAT host=compute02 transport=ipoib mca_btl_tcp_if_include=ib0
+### FEAT host=compute02 transport=ipoib ib0_mode=connected
+### FEAT host=compute02 transport=ipoib ib0_mtu=65520
+### FEAT host=compute02 transport=ipoib ib0_ipv4=10.1.2.12/24
+### FEAT host=compute02 transport=ipoib done=1
+### FEAT host=compute06 transport=ipoib mem_bw_triad_mbs=79704
+### FEAT host=compute06 transport=ipoib stream_triad_runs_mbs=79873,79642,79704
+### FEAT host=compute06 transport=ipoib stream_last_copy_mbs=71757
+### FEAT host=compute06 transport=ipoib stream_last_scale_mbs=71684
+### FEAT host=compute06 transport=ipoib stream_last_add_mbs=79480
+### FEAT host=compute06 transport=ipoib stream_last_threads=20
+### FEAT host=compute06 transport=ipoib stream_last_n=80000000
+### FEAT host=compute06 transport=ipoib stream_last_ntimes=20
+### FEAT host=compute06 transport=ipoib hca=mlx5_0
+### FEAT host=compute06 transport=ipoib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute06 transport=ipoib hca_link_speed=10.0_Gbps_(4)
+### FEAT host=compute06 transport=ipoib hca_link_width=4X_(2)
+### FEAT host=compute06 transport=ipoib hca_board_id=INT0030100001
+### FEAT host=compute06 transport=ipoib hca_fw=10.10.5020
+### FEAT host=compute06 transport=ipoib hca_active_mtu=4096_(5)
+### FEAT host=compute06 transport=ipoib hca_pci_addr=0000:01:00.0
+### FEAT host=compute06 transport=ipoib pcie_lanes=not_measured
+### FEAT host=compute06 transport=ipoib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)
+### FEAT host=compute06 transport=ipoib pcie_version=not_measured
+### FEAT host=compute06 transport=ipoib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute06 transport=ipoib mca_pml=ob1
+### FEAT host=compute06 transport=ipoib mca_btl=tcp,vader,self
+### FEAT host=compute06 transport=ipoib mca_btl_tcp_if_include=ib0
+### FEAT host=compute06 transport=ipoib ib0_mode=connected
+### FEAT host=compute06 transport=ipoib ib0_mtu=65520
+### FEAT host=compute06 transport=ipoib ib0_ipv4=10.1.2.16/24
+### FEAT host=compute06 transport=ipoib done=1
+### FEAT host=compute01 transport=ipoib mem_bw_triad_mbs=61838
+### FEAT host=compute01 transport=ipoib stream_triad_runs_mbs=61838,62214,61750
+### FEAT host=compute01 transport=ipoib stream_last_copy_mbs=45120
+### FEAT host=compute01 transport=ipoib stream_last_scale_mbs=64212
+### FEAT host=compute01 transport=ipoib stream_last_add_mbs=63526
+### FEAT host=compute01 transport=ipoib stream_last_threads=20
+### FEAT host=compute01 transport=ipoib stream_last_n=80000000
+### FEAT host=compute01 transport=ipoib stream_last_ntimes=20
+### FEAT host=compute01 transport=ipoib hca=mlx5_0
+### FEAT host=compute01 transport=ipoib hca_rate=40_Gb/sec_(4X_QDR)
+### FEAT host=compute01 transport=ipoib hca_link_speed=10.0_Gbps_(4)
+### FEAT host=compute01 transport=ipoib hca_link_width=4X_(2)
+### FEAT host=compute01 transport=ipoib hca_board_id=INT0030100001
+### FEAT host=compute01 transport=ipoib hca_fw=10.10.5020
+### FEAT host=compute01 transport=ipoib hca_active_mtu=4096_(5)
+### FEAT host=compute01 transport=ipoib hca_pci_addr=0000:01:00.0
+### FEAT host=compute01 transport=ipoib pcie_lanes=not_measured
+### FEAT host=compute01 transport=ipoib pcie_lanes_reason=no_current_link_width_in_sysfs;_lspci_link_registers_need_root_(_Capabilities:_<access_denied>)
+### FEAT host=compute01 transport=ipoib pcie_version=not_measured
+### FEAT host=compute01 transport=ipoib pcie_version_reason=no_current_link_speed_in_sysfs;_lspci_link_registers_need_root
+### FEAT host=compute01 transport=ipoib mca_pml=ob1
+### FEAT host=compute01 transport=ipoib mca_btl=tcp,vader,self
+### FEAT host=compute01 transport=ipoib mca_btl_tcp_if_include=ib0
+### FEAT host=compute01 transport=ipoib ib0_mode=connected
+### FEAT host=compute01 transport=ipoib ib0_mtu=65520
+### FEAT host=compute01 transport=ipoib ib0_ipv4=10.1.2.11/24
+### FEAT host=compute01 transport=ipoib done=1
+### FEATURES_END rc=0
+### BINDINGS nodes=4 ppn=16
+[compute00.local:123013] MCW rank 0 bound to socket 0[core 0[hwt 0-1]]: [BB/../../../../../../../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 1 bound to socket 0[core 1[hwt 0-1]]: [../BB/../../../../../../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 2 bound to socket 0[core 2[hwt 0-1]]: [../../BB/../../../../../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 3 bound to socket 0[core 3[hwt 0-1]]: [../../../BB/../../../../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 4 bound to socket 0[core 4[hwt 0-1]]: [../../../../BB/../../../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 5 bound to socket 0[core 5[hwt 0-1]]: [../../../../../BB/../../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 6 bound to socket 0[core 6[hwt 0-1]]: [../../../../../../BB/../../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 7 bound to socket 0[core 7[hwt 0-1]]: [../../../../../../../BB/../..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 8 bound to socket 0[core 8[hwt 0-1]]: [../../../../../../../../BB/..][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 9 bound to socket 0[core 9[hwt 0-1]]: [../../../../../../../../../BB][../../../../../../../../../..]
+[compute00.local:123013] MCW rank 10 bound to socket 1[core 10[hwt 0-1]]: [../../../../../../../../../..][BB/../../../../../../../../..]
+[compute00.local:123013] MCW rank 11 bound to socket 1[core 11[hwt 0-1]]: [../../../../../../../../../..][../BB/../../../../../../../..]
+[compute00.local:123013] MCW rank 12 bound to socket 1[core 12[hwt 0-1]]: [../../../../../../../../../..][../../BB/../../../../../../..]
+[compute00.local:123013] MCW rank 13 bound to socket 1[core 13[hwt 0-1]]: [../../../../../../../../../..][../../../BB/../../../../../..]
+[compute00.local:123013] MCW rank 14 bound to socket 1[core 14[hwt 0-1]]: [../../../../../../../../../..][../../../../BB/../../../../..]
+[compute00.local:123013] MCW rank 15 bound to socket 1[core 15[hwt 0-1]]: [../../../../../../../../../..][../../../../../BB/../../../..]
+[compute01.local:157583] MCW rank 16 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute06.local:27056] MCW rank 48 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute02.local:60272] MCW rank 32 bound to socket 0[core 0[hwt 0]]: [B/././././././././.][./././././././././.]
+[compute01.local:157583] MCW rank 17 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+[compute06.local:27056] MCW rank 49 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+[compute02.local:60272] MCW rank 33 bound to socket 0[core 1[hwt 0]]: [./B/./././././././.][./././././././././.]
+[compute01.local:157583] MCW rank 18 bound to socket 0[core 2[hwt 0]]: [././B/././././././.][./././././././././.]
+[compute06.local:27056] MCW rank 50 bound to socket 0[core 2[hwt 0]]: [././B/././././././.][./././././././././.]
+[compute02.local:60272] MCW rank 34 bound to socket 0[core 2[hwt 0]]: [././B/././././././.][./././././././././.]
+[compute01.local:157583] MCW rank 19 bound to socket 0[core 3[hwt 0]]: [./././B/./././././.][./././././././././.]
+[compute06.local:27056] MCW rank 51 bound to socket 0[core 3[hwt 0]]: [./././B/./././././.][./././././././././.]
+[compute02.local:60272] MCW rank 35 bound to socket 0[core 3[hwt 0]]: [./././B/./././././.][./././././././././.]
+[compute01.local:157583] MCW rank 20 bound to socket 0[core 4[hwt 0]]: [././././B/././././.][./././././././././.]
+[compute06.local:27056] MCW rank 52 bound to socket 0[core 4[hwt 0]]: [././././B/././././.][./././././././././.]
+[compute02.local:60272] MCW rank 36 bound to socket 0[core 4[hwt 0]]: [././././B/././././.][./././././././././.]
+[compute01.local:157583] MCW rank 21 bound to socket 0[core 5[hwt 0]]: [./././././B/./././.][./././././././././.]
+[compute06.local:27056] MCW rank 53 bound to socket 0[core 5[hwt 0]]: [./././././B/./././.][./././././././././.]
+[compute02.local:60272] MCW rank 37 bound to socket 0[core 5[hwt 0]]: [./././././B/./././.][./././././././././.]
+[compute01.local:157583] MCW rank 22 bound to socket 0[core 6[hwt 0]]: [././././././B/././.][./././././././././.]
+[compute06.local:27056] MCW rank 54 bound to socket 0[core 6[hwt 0]]: [././././././B/././.][./././././././././.]
+[compute02.local:60272] MCW rank 38 bound to socket 0[core 6[hwt 0]]: [././././././B/././.][./././././././././.]
+[compute01.local:157583] MCW rank 23 bound to socket 0[core 7[hwt 0]]: [./././././././B/./.][./././././././././.]
+[compute06.local:27056] MCW rank 55 bound to socket 0[core 7[hwt 0]]: [./././././././B/./.][./././././././././.]
+[compute02.local:60272] MCW rank 39 bound to socket 0[core 7[hwt 0]]: [./././././././B/./.][./././././././././.]
+[compute01.local:157583] MCW rank 24 bound to socket 0[core 8[hwt 0]]: [././././././././B/.][./././././././././.]
+[compute06.local:27056] MCW rank 56 bound to socket 0[core 8[hwt 0]]: [././././././././B/.][./././././././././.]
+[compute02.local:60272] MCW rank 40 bound to socket 0[core 8[hwt 0]]: [././././././././B/.][./././././././././.]
+[compute01.local:157583] MCW rank 25 bound to socket 0[core 9[hwt 0]]: [./././././././././B][./././././././././.]
+[compute06.local:27056] MCW rank 57 bound to socket 0[core 9[hwt 0]]: [./././././././././B][./././././././././.]
+[compute02.local:60272] MCW rank 41 bound to socket 0[core 9[hwt 0]]: [./././././././././B][./././././././././.]
+[compute01.local:157583] MCW rank 26 bound to socket 1[core 10[hwt 0]]: [./././././././././.][B/././././././././.]
+[compute06.local:27056] MCW rank 58 bound to socket 1[core 10[hwt 0]]: [./././././././././.][B/././././././././.]
+[compute02.local:60272] MCW rank 42 bound to socket 1[core 10[hwt 0]]: [./././././././././.][B/././././././././.]
+[compute01.local:157583] MCW rank 27 bound to socket 1[core 11[hwt 0]]: [./././././././././.][./B/./././././././.]
+[compute06.local:27056] MCW rank 59 bound to socket 1[core 11[hwt 0]]: [./././././././././.][./B/./././././././.]
+[compute02.local:60272] MCW rank 43 bound to socket 1[core 11[hwt 0]]: [./././././././././.][./B/./././././././.]
+[compute01.local:157583] MCW rank 28 bound to socket 1[core 12[hwt 0]]: [./././././././././.][././B/././././././.]
+[compute06.local:27056] MCW rank 60 bound to socket 1[core 12[hwt 0]]: [./././././././././.][././B/././././././.]
+[compute02.local:60272] MCW rank 44 bound to socket 1[core 12[hwt 0]]: [./././././././././.][././B/././././././.]
+[compute01.local:157583] MCW rank 29 bound to socket 1[core 13[hwt 0]]: [./././././././././.][./././B/./././././.]
+[compute06.local:27056] MCW rank 61 bound to socket 1[core 13[hwt 0]]: [./././././././././.][./././B/./././././.]
+[compute02.local:60272] MCW rank 45 bound to socket 1[core 13[hwt 0]]: [./././././././././.][./././B/./././././.]
+[compute01.local:157583] MCW rank 30 bound to socket 1[core 14[hwt 0]]: [./././././././././.][././././B/././././.]
+[compute06.local:27056] MCW rank 62 bound to socket 1[core 14[hwt 0]]: [./././././././././.][././././B/././././.]
+[compute02.local:60272] MCW rank 46 bound to socket 1[core 14[hwt 0]]: [./././././././././.][././././B/././././.]
+[compute01.local:157583] MCW rank 31 bound to socket 1[core 15[hwt 0]]: [./././././././././.][./././././B/./././.]
+[compute06.local:27056] MCW rank 63 bound to socket 1[core 15[hwt 0]]: [./././././././././.][./././././B/./././.]
+[compute02.local:60272] MCW rank 47 bound to socket 1[core 15[hwt 0]]: [./././././././././.][./././././B/./././.]
+### BINDINGS_END rc=0
+### SWEEP tag=s6b plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s6b_ipoib_n4_alltoall_p16.txt launches=25 prefix=sweep start=2026-11-28T13:48:39 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### BEGIN ts=2026-11-28T13:48:39 job=33153 tag=s6b hosts=compute00+compute01+compute02+compute06 transport=ipoib bench=alltoall alg_id=0 alg_name=default nodes=4 ppn=16 nprocs=64 repeat=1 attempt=1 initfix=1 args=-f -m 1:1048576 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                     231.77            190.53            278.68        1000
+2                     226.92            189.67            274.71        1000
+4                     228.68            191.98            283.96        1000
+8                     238.21            196.81            285.60        1000
+16                    241.08            194.66            289.67        1000
+32                    247.74            200.36            297.59        1000
+64                    260.77            209.07            314.24        1000
+128                   304.08            242.50            375.85        1000
+256                294096.43         196842.64         537412.82        1000

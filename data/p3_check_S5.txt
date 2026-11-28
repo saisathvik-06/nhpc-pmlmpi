@@ -1,0 +1,25 @@
+plan: 120 launches in cluster/plans/s5_ipoib_n4_allgather.txt
+
+1. plan coverage
+   ok 120, failed 0, missing 0 (of 120)
+
+2. CSV integrity
+   rows for this plan: 2520 (expected 2520 = 120 ok launches x 21)
+   launches with wrong sizes/row count: 0, duplicated sizes: 0, rows without ok ledger line: 0, ok launches without rows: 0
+
+3. log cross-check (raw OMB output vs CSV)
+   120 launches compared, 0 mismatches (jobs in log: 33151)
+
+4. job end
+   ### JOB job=33151 name=s5_ipoib_n4_allgather start=2026-11-28T12:15:05 hosts=compute00+compute01+compute02+compute06
+   ### FEATURES_END rc=0
+   ### BINDINGS_END rc=0
+   ### SWEEP_END tag=s5 launches=120 skipped_done=0 ran=120 ok=120 not_ok=0 secs=3134
+   ### JOB_END end=2026-11-28T13:07:28
+   openib start-up retries: 0
+   .err: 0 line(s) after removing known ssh noise
+
+5. hosts
+   compute00+compute01+compute02+compute06: 120 launches  (HT node: compute00)
+
+RESULT: OK

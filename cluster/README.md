@@ -11,6 +11,9 @@ with `scp` (Git Bash on the laptop has no rsync).
 | `plans/*.txt` | Plan files (one launch per line: `transport bench alg nodes ppn repeat [extra OMB args]`). |
 | `jobs/TEMPLATE.pbs` | Copy this to make a new job. Header comments list what to edit. |
 | `jobs/p2_*.pbs` | Phase 2 jobs (transport check + smoke test, pilot + calibration). |
+| `make_sweep.py` | Phase 3: the sweep's job list (S1–S6b), its plan files (`plans/s*.txt`, fixed seeds) and, given hosts, its job files (`jobs/s*.pbs`). `py cluster/make_sweep.py list` prints the list. |
+| `features/` | `extract_features.sh` (PML-MPI's 11 hardware features of one node, normal-user commands only) and `stream_lite.c` (our own STREAM-style bandwidth kernel; the binary is built on the master and git-ignored). |
+| `jobs/p3_test.pbs` | Phase 3 test: features under both transports, plus a crash/resume test of `run_sweep` (plan `plans/p3_resume.txt`). |
 | `initfix/` | `initfix.c` and its built `libinitfix.so`: works around an Open MPI 2.1.1 openib start-up bug (see the comment in the file and CLUSTER_FACTS 7a). Preloaded into every launch; `INITFIX=0` in a job switches it off. |
 | `probe/` | Phase 1 probe scripts and outputs. |
 
@@ -46,3 +49,26 @@ default algorithm: no algorithm flags at all
 OSU Micro-Benchmarks 7.5.3 is built in `~/BT2024209/pmlmpi/omb/install`
 (configured with `CC=mpicc CFLAGS="-O2 -std=gnu99"`; gcc 4.8.5 needs the
 `-std=gnu99`).
+
+## Phase 3 sweep (resumable, one CSV per transport)
+
+`run_sweep <tag> <plan>` in `bench_lib.sh` runs a plan like `run_plan`, but
+after every launch that exited 0 with all 21 sizes it appends the rows
+(CLAUDE.md 7.5 schema) to `results/sweep_<transport>.csv`. It also writes one
+line per finished launch to `results/sweep_<transport>_ledger.csv`
+(`key,status,rows,rc,secs,attempts,job_id,hosts,timestamp`; key =
+`transport:bench:alg:nodes:ppn:repeat`). If a job is resubmitted, every key
+already `ok` (or failed twice) is skipped, so **a crashed or timed-out job is
+simply submitted again**. Rows are written only after a launch has finished,
+so a crash leaves nothing partial behind. Concurrent jobs append under a
+mkdir lock. Each sweep job first runs `features_all_hosts <transport>`
+(hardware features of its hosts).
+
+1. On the laptop, write the job file for the hosts that are free:
+   `py cluster/make_sweep.py job S3 --hosts compute00 compute01 compute02 compute06`
+2. Copy it over: `scp cluster/jobs/s3_ib_n4.pbs nhpc:BT2024209/pmlmpi/cluster/jobs/`
+3. Submit it from the master: `ssh nhpc 'cd ~/BT2024209/pmlmpi/cluster/jobs && qsub s3_ib_n4.pbs 2>&1'`
+4. Once it has finished, copy back the log, the wrapper's .out/.err, and
+   `results/sweep_<tr>.csv` plus its ledger into `data/` and `data/raw/`. Then run
+   `py analysis/check_sweep.py --plan cluster/plans/s3_ib_n4.txt --csv data/sweep_ib.csv --ledger data/sweep_ib_ledger.csv --log data/raw/<job>_s3_ib_n4.log --out ... --err ...`
+5. Hardware features: `py analysis/build_features.py data/raw/*.log --out data/features.json`

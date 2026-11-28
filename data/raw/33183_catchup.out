@@ -1,0 +1,20 @@
+log: /home/student4/BT2024209/pmlmpi/results/33183_catchup.log
+===== full log: /home/student4/BT2024209/pmlmpi/results/33183_catchup.log =====
+### JOB job=33183 name=catchup start=2026-11-28T16:27:58 hosts=compute00+compute01+compute02+compute06
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### SWEEP tag=catchup_s1 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s1_ib_n1.txt launches=138 prefix=sweep start=2026-11-28T16:27:59 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s1 launches=138 skipped_done=138 ran=0 ok=0 not_ok=0 secs=0
+### SWEEP tag=catchup_s2 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s2_ib_n2.txt launches=132 prefix=sweep start=2026-11-28T16:27:59 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s2 launches=132 skipped_done=132 ran=0 ok=0 not_ok=0 secs=0
+### SWEEP tag=catchup_s3 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s3_ib_n4.txt launches=132 prefix=sweep start=2026-11-28T16:27:59 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s3 launches=132 skipped_done=132 ran=0 ok=0 not_ok=0 secs=1
+### SWEEP tag=catchup_s4 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s4_ipoib_n2.txt launches=220 prefix=sweep start=2026-11-28T16:28:00 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s4 launches=220 skipped_done=220 ran=0 ok=0 not_ok=0 secs=0
+### SWEEP tag=catchup_s5 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s5_ipoib_n4_allgather.txt launches=120 prefix=sweep start=2026-11-28T16:28:00 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s5 launches=120 skipped_done=120 ran=0 ok=0 not_ok=0 secs=0
+### SWEEP tag=catchup_s6a plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s6a_ipoib_n4_alltoall_p2-8.txt launches=75 prefix=sweep start=2026-11-28T16:28:00 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s6a launches=75 skipped_done=75 ran=0 ok=0 not_ok=0 secs=1
+### SWEEP tag=catchup_s6b plan=/home/student4/BT2024209/pmlmpi/cluster/plans/s6b_ipoib_n4_alltoall_p16.txt launches=25 prefix=sweep start=2026-11-28T16:28:01 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### SWEEP_END tag=catchup_s6b launches=25 skipped_done=25 ran=0 ok=0 not_ok=0 secs=0
+### JOB_END end=2026-11-28T16:28:01

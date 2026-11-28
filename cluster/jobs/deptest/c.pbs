@@ -1,0 +1,5 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=1:host=compute05
+#PBS -l walltime=00:05:00
+#PBS -W depend=afterany:33177.master.local:33178.master.local
+echo "C start $(date +%s) $(hostname -s)"

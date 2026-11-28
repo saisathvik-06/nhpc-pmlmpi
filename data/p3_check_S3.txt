@@ -1,0 +1,35 @@
+plan: 132 launches in cluster/plans/s3_ib_n4.txt
+
+1. plan coverage
+   ok 132, failed 0, missing 0 (of 132)
+
+2. CSV integrity
+   rows for this plan: 2772 (expected 2772 = 132 ok launches x 21)
+   launches with wrong sizes/row count: 0, duplicated sizes: 0, rows without ok ledger line: 0, ok launches without rows: 0
+
+3. log cross-check (raw OMB output vs CSV)
+   132 launches compared, 0 mismatches (jobs in log: 33007,33020,33150)
+
+4. job end
+   ### JOB job=33007 name=s3_ib_n4 start=2026-11-28T02:30:43 hosts=compute00+compute01+compute02+compute06
+   ### FEATURES_END rc=0
+   ### BINDINGS_END rc=0
+   note: data/raw/33007_s3_ib_n4.log has no JOB_END (interrupted; a later job resumed it)
+   openib start-up retries: 0
+   ### JOB job=33020 name=s3_ib_n4 start=2026-11-28T03:05:39 hosts=compute00+compute01+compute02+compute06
+   ### FEATURES_END rc=0
+   ### BINDINGS_END rc=0
+   note: data/raw/33020_s3_ib_n4.log has no JOB_END (interrupted; a later job resumed it)
+   openib start-up retries: 0
+   ### JOB job=33150 name=s3_ib_n4 start=2026-11-28T12:08:03 hosts=compute00+compute01+compute02+compute06
+   ### FEATURES_END rc=0
+   ### BINDINGS_END rc=0
+   ### SWEEP_END tag=s3 launches=132 skipped_done=123 ran=9 ok=9 not_ok=0 secs=222
+   ### JOB_END end=2026-11-28T12:11:55
+   openib start-up retries: 0
+   .err: 0 line(s) after removing known ssh noise
+
+5. hosts
+   compute00+compute01+compute02+compute06: 132 launches  (HT node: compute00)
+
+RESULT: OK

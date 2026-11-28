@@ -1,0 +1,15 @@
+plan: 842 launches in cluster/plans/s1_ib_n1.txt, cluster/plans/s2_ib_n2.txt, cluster/plans/s3_ib_n4.txt, cluster/plans/s4_ipoib_n2.txt, cluster/plans/s5_ipoib_n4_allgather.txt, cluster/plans/s6a_ipoib_n4_alltoall_p2-8.txt, cluster/plans/s6b_ipoib_n4_alltoall_p16.txt
+
+1. plan coverage
+   ok 842, failed 0, missing 0 (of 842)
+
+2. CSV integrity
+   rows for this plan: 17682 (expected 17682 = 842 ok launches x 21)
+   launches with wrong sizes/row count: 0, duplicated sizes: 0, rows without ok ledger line: 0, ok launches without rows: 0
+
+5. hosts
+   compute00+compute01+compute02+compute06: 352 launches  (HT node: compute00)
+   compute06: 138 launches
+   compute01+compute02: 352 launches
+
+RESULT: OK

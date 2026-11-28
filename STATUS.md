@@ -1,12 +1,12 @@
 # STATUS
 
-_Last updated: 2026-11-27 (end of Phase 2; Phase 3 decisions recorded, nothing submitted)_
+_Last updated: 2026-11-28 17:15 (Phase 3 complete: 842 of 842 sweep launches, 17,682 rows, all checks OK; features.json rebuilt; next is Phase 4 analysis)_
 
 ## Done
 
 ### Phase 0/1 (details in `CLUSTER_FACTS.md`)
 - Local git repo, `STATUS.md`, `PROMPTS.md`, folders `cluster/ data/ analysis/ paper/ slides/`. Remote dir `/home/student4/BT2024209/pmlmpi`.
-- Multi-node Open MPI 2.1.1 works only with `mpirun --prefix ... --hostfile`; jobs run as student3; compute07 is broken; prefer HT-off nodes 01/02/03/04/06; HCA is Connect-IB `mlx5_0` 4X QDR; PCIe lanes/version and memory bandwidth not measured yet.
+- Multi-node Open MPI 2.1.1 works only with `mpirun --prefix ... --hostfile`; jobs run as student3; compute07 is broken; prefer HT-off nodes 01/02/03/04/06; HCA is Connect-IB `mlx5_0` 4X QDR; PCIe lanes/version and memory bandwidth not measured yet (memory bandwidth was measured in Phase 3; PCIe still can't be read).
 
 ### Phase 2 (jobs 32801 and 32804, both on compute01+compute02, `place=excl`)
 - **OSU Micro-Benchmarks 7.5.3** (latest stable; 8.0rc skipped) downloaded on the master, which does have HTTPS internet, from the official OSU site (sha256 `ab7f9706...caea6b`). Built with Open MPI 2.1.1 `mpicc` into `~/BT2024209/pmlmpi/omb/install`. gcc 4.8.5 needs `CFLAGS="-O2 -std=gnu99"`.
@@ -50,31 +50,80 @@ _Last updated: 2026-11-27 (end of Phase 2; Phase 3 decisions recorded, nothing s
   - For reference, the CLAUDE.md cuts would give: repeats 3 → 2 = 2.0–3.3 h; plus dropping PPN 16 = 0.6–1.0 h.
   - **With the chosen repeats (IB 3, IPoIB 5): about 4.5 to 7.3 h, mid 5.9 h** (IB 1.25 h, IPoIB 4.61 h). That's still under 8 h. Per-job numbers are in `data/p2_estimate_ib3_ipoib5.txt` (`estimate_sweep.py --repeats-ib 3 --repeats-ipoib 5`).
 
-## Running
-- Nothing. Jobs 32801 and 32804 have finished.
+### Phase 3 (2026-11-28): sweep complete, 842 of 842 launches
+- **Sweep machinery** (details in `cluster/README.md`):
+  - `cluster/make_sweep.py` holds the job list (S1–S6b), writes the plans `cluster/plans/s*.txt` (fixed seeds) and, given hosts, the job files `cluster/jobs/s*.pbs`. 842 launches in all.
+  - `run_sweep` in `cluster/bench_lib.sh`:
+    - Same launches as before, in shuffled rounds. Skip rules come from `make_plan.valid_algs`: two_proc only at 2 ranks, recursive doubling only for power-of-two counts, neighbor only for even counts, 1-node runs only under IB.
+    - After each complete launch (rc 0 and 21 rows) it appends the rows to **one CSV per transport**, `results/sweep_ib.csv` and `results/sweep_ipoib.csv` (CLAUDE.md 7.5 schema, `hosts` in every row). Every finished launch also gets a line in `results/sweep_<tr>_ledger.csv`.
+    - **Resume:** a resubmitted job skips every key already "ok" in the ledger, and any key that has failed twice. Rows are written only after a launch finishes, so a crash leaves no partial rows. Appends happen under an NFS-safe mkdir lock, so jobs running at the same time can't interleave.
+  - `analysis/check_sweep.py`: the per-job check (plan coverage, failed/missing launches, 21 sizes per launch, duplicates, log vs CSV value for value, JOB_END, .err).
+- **Test job 32973** (compute01+compute02, about 2 min of run time): all checks OK (`check_sweep.py` RESULT OK).
+  - Crash test: pass 1 was SIGKILLed (shell loop, timeout, mpirun, ssh) 15 s into its 3rd launch. Afterwards 0 OSU processes were left on either node.
+  - Pass 2 skipped the 2 finished launches and ran the other 3. Pass 3 skipped all 5. That gave 105 of 105 rows with 0 duplicates, and the raw log matched the CSV for all 5 launches.
+  - Test files are in `data/p3_test/`, the log in `data/raw/32973_p3_test.*`.
+- **Feature script** `cluster/features/extract_features.sh`, plus our own STREAM-style kernel `cluster/features/stream_lite.c` (not the official STREAM; nothing downloaded). `features_all_hosts` runs it on every host of a job via mpirun with that transport's BTL flags. The script records the `OMPI_MCA_btl` it ran under. `analysis/build_features.py` collects the output into **`data/features.json`**.
+  - Job 32973 ran it on compute01 and compute02, under IB (`openib,vader,self`) and under IPoIB (`tcp,vader,self`). The **10 static features are identical under both transports on both nodes**: CPU max 3100 MHz, L3 25600K, 20 cores, 20 threads, 2 sockets, 2 NUMA nodes, HCA link speed 10.0 Gbps (per lane), width 4X. PCIe lanes and version are **not measured** (no sysfs link files; `lspci` says `<access denied>`).
+  - Memory bandwidth (triad, 20 threads, best of 19) is the one feature that varies, and the variation is noise, not transport: STREAM doesn't use the network. compute01 gave 54,226 then 46,459 MB/s (14% apart); compute02 gave 73,915 and 73,733 MB/s. So nodes of the same model differ by about 30%. From now on every feature run does 3 STREAM passes and records all three. Every sweep job also re-reads the features on its own hosts, so `features.json` will cover every node used.
+  - **Final `data/features.json`** (rebuilt at the end from all 11 job logs that ran the feature step, 32973 to 33182): 4 hosts (compute00/01/02/06), each read under both transports. On **every** host the 10 static features are identical under IB and IPoIB. Memory bandwidth differs by at most 0.3% between the two transports on the same node (0.01–0.29%). Between nodes it differs a lot: median triad 61,838 MB/s on compute01 (11 runs, min 46,459) vs 73,809 to 79,770 MB/s on the other three. The only static feature that differs between nodes is "threads" (40 on compute00, HT on; 20 elsewhere).
+- **Sweep submitted 2026-11-28 03:08 (your OK).** Every submission is logged in `data/p3_submissions.csv` (job id, hosts, wrapper tag).
+  - **S3 placement.** Job 33006 asked for compute01/02/04/06, all non-HT, because compute04 was free for a moment. A student2 job took compute04 seconds earlier, so 33006 sat in the queue. I cancelled it before it ran and resubmitted on the agreed fallback, compute00/01/02/06 (job 33007). Every 4-node job uses that same set.
+  - **S3 interruption.** Job 33007 stopped after 33 min of its 1:30 walltime, in the middle of launch 93 of 132. The log has no JOB_END, `.err` is empty, there's no PBS walltime or resource message, and no job script submitted today contains a kill command. Cause unknown. The site's `qdel` wrapper lets anyone on the shared student4 account delete any `student4_*` job, and deletions aren't logged; another student4 user submitted jobs at 03:28 and 03:40.
+    - The 92 finished launches passed `check_sweep.py`: 1932 of 1932 rows, 0 duplicates, the log matches the CSV, and the launch that was cut off left no rows behind.
+    - Resubmitted the same file as job 33020, which skips the 92 done launches. The 40 left are all from repeat 3, so that round now runs about 40 min later than rounds 1–2. The `timestamp` and `job_id` columns record this.
+  - **Measured 4-node factor** (`analysis/p3_node_factor.py`, `data/p3_node_factor.txt`; 4-node launch time over 2-node, after the fixed 1.3 s per launch). At PPN 16, where nearly all the time goes, the median is 2.02 for Allgather and 2.86 for Alltoall (range 1.98–3.60). At PPN 4 it's 4.1–4.6, but those launches take only seconds. That's inside the 2–4 assumed for the estimate. The 92 launches took 0.52 h, about 0.75 h projected for all of S3 (estimate mid 0.74 h). So the S5/S6 walltimes stay as they are.
 
-## Next (Phase 3: the sweep)
-**Not submitted yet** (waiting for your go-ahead).
+  - **Second interruption, 2026-11-28 ~03:53 (master clock).**
+    - 33020 (S3 resume) stopped after 31 more launches; S3 now has 123 of 132 ok, and `check_sweep.py` passes on all 123.
+    - 33022 (S2) stopped during its feature step, with 0 launches.
+    - 33021 (S1) vanished from the queue without ever running, which only `qdel` can do.
+    - No `.err` text, no PBS message, and no job script from 03:20–05:00 contains a kill command.
+    - Another student4 user's job (33012) died at the same moment as our 33007 (03:40), and that user resubmitted a batch at 04:04. That fits a clean-up `qdel` of every `student4_*` job from the shared account; the wrapper's `qstat` lists everyone's jobs under the same name. **Not proven.**
+    - The laptop poll reported only at 12:44 (it was probably asleep), so about 9 h were lost.
+  - **Resubmitted 12:46, as one queue on the pinned hosts:** S3 (last 9 launches) → S5 → S6a → S6b → S1 + S2 → S4. PBS starts each one as soon as its nodes are free, so the sweep no longer waits on the laptop. All of them use only compute00/01/02/06, so never more than 4 nodes at once. The 4-node jobs come first so they get the same 4 nodes without a gap.
 
-1. Planned jobs: the full grid with no cuts, IB with 3 repeats and IPoIB with 5 (decision below). Each job is under 3 h even in the high case, and uses at most 4 nodes. The IB jobs come first, for Part A. Estimates come from `data/p2_estimate_ib3_ipoib5.txt`.
+  - **S5 and S6a done** (13:00–14:23): 120 of 120 and 75 of 75 launches, all checks OK. Sweep time 0.87 h (estimate 0.76–1.48) and 0.58 h (estimate 0.38–0.74).
+  - **S6b stalled on TCP (job 33153, cancelled by us at 14:52).** At 4 nodes x 16 PPN over IPoIB, the default Alltoall needed 0.30 ms per call at 128 B but **294 ms at 256 B** (min 197, max 537 ms). The 256 B row alone took 18.6 min of wall time, about 1.1 s per iteration. The minimum of about 200 ms matches TCP's minimum retransmission timeout: 63 senders hitting each receiver at once, the classic "incast" stall. S6a already showed the same thing at 4 x 8: linear and linear_sync jump from about 11 ms at 128 KiB to 180–243 ms from 256 KiB up. At 4 x 16, the default switches to the linear algorithm from 256 B (the jump at 256 B in S6a's 4 x 8 data). With 1000/100 iterations, every default, linear and linear_sync launch (15 of S6b's 25) would have hit the 30-min per-launch cap. No S6b launch had finished, so nothing was lost. The partial log (rows 1 B–256 B) is kept in `data/raw/33153_*` as evidence for the paper.
+  - **Dependency test (jobs 33177–33179, 1 core on compute05, `cluster/dep_test.sh`).**
+    - The site wrapper passes **no command-line options** (`qsub -W ... file` gives its usage error), but it copies every `#PBS` line of the file. So `#PBS -W depend=afterany:<id>` inside the job file **works**.
+    - B (afterany:A) was held while A ran and started 190 s after A ended; C (afterany:A:B) started 190 s after B ended. The 190 s is PBS's exit-state lag, so every chain link adds about 3 min.
+    - `make_sweep.py job ... --depend ID ...` now writes that line.
+  - **Rebuilt as a dependency chain at 14:52** (your request), all on compute00/01/02/06:
+    - S1 (33154) and S2 (33155) were already queued and stay as the head of the chain.
+    - S4 (33156) was cancelled while queued and resubmitted as 33181, afterany S2.
+    - S6b reruns as 33182 with `-i 10 -x 2` (your decision), afterany S4 and S1.
+    - Last comes a **catch-up job** (33183), afterany S6b. It runs `run_sweep` over all seven plans, so it re-runs only launches that are still missing (killed, timed out, cut off by a walltime), with no laptop needed; if nothing is missing it takes about a minute. Its 1-node launches go to compute06 and its 2-node launches to compute01+02 (`HOSTS_FOR_<n>` in `bench_lib.sh`, `make_sweep.py catchup`), the same hosts as S1/S2/S4.
 
-   | Job | What | Nodes | Repeats | Launches | Est. low–high (mid) |
-   |---|---|---|---|---|---|
-   | S1 | IB, 1 node, PPN 2/4/8/16 | 1 | 3 | 138 | 0.17–0.28 h (0.22) |
-   | S2 | IB, 2 nodes | 2 | 3 | 132 | 0.28 h |
-   | S3 | IB, 4 nodes | 4 | 3 | 132 | 0.51–0.97 h (0.74) |
-   | S4 | IPoIB, 2 nodes | 2 | 5 | 220 | 1.19 h |
-   | S5 | IPoIB, 4 nodes, Allgather | 4 | 5 | 120 | 0.76–1.48 h (1.12) |
-   | S6a | IPoIB, 4 nodes, Alltoall, PPN 2/4/8 | 4 | 5 | 75 | 0.38–0.74 h (0.56) |
-   | S6b | IPoIB, 4 nodes, Alltoall, PPN 16 | 4 | 5 | 25 | 1.16–2.31 h (1.73) |
+  - **Chain result** (all times master clock):
 
-   - Alltoall on IPoIB at 4 nodes is split by PPN because as one job it would reach 3.05 h in the high case.
-   - S1+S2 or S2+S4 can run at the same time on different nodes.
-   - S3 measures the real 4-node factor before S5/S6 are submitted, so their estimates can be corrected first.
-   - Each job still holds every algorithm of its configurations, in shuffled rounds, so the algorithms of a configuration are always compared within one job.
-2. Node choice for 4-node jobs (decision below): use 4 of compute01/02/03/04/06 if they're free when the job is due, otherwise compute00 plus 3 of those. Check `pbsnodes` at submit time. The first job that uses compute00 also runs `report_bindings 4 16`, to show that every rank gets its own physical core.
-3. Feature script (Day 2): the 11 PML-MPI features, plus a short STREAM run for memory bandwidth.
-4. Before Phase 4, install numpy/pandas/scikit-learn/matplotlib on the laptop. The Phase 2 scripts use only the Python standard library.
+    | Order | Job id | Job | Hosts | Ran | Result |
+    |---|---|---|---|---|---|
+    | 1 | 33154 | S1 IB 1n | compute06 | until 15:00 | 138/138, check OK |
+    | 1 | 33155 | S2 IB 2n | compute01+02 | until 15:14 | 132/132, check OK |
+    | 2 | 33181 | S4 IPoIB 2n | compute01+02 | 15:17–16:24 | 220/220, 1.13 h of sweep time, check OK |
+    | 3 | 33182 | S6b IPoIB 4n Alltoall PPN 16, `-i 10 -x 2` | compute00/01/02/06 | 16:28–17:02 | 25/25, 0.58 h of sweep time (estimate was 0.9–2.5 h), check OK |
+    | 4 | 33183 | catch-up | compute00/01/02/06 | about 17:06 | nothing missing: all 842 keys already ok, 0 launches run |
+
+    Each dependency released its job about 3–4 min after the previous one ended, as the test predicted. The sweep finished at 17:06, before the estimated 17:30–19:30 window, because S6b was faster than estimated.
+  - **What S6b measured** (IPoIB, 4 nodes x 16 PPN = 64 ranks, Alltoall; median of 5 repeats of 10 iterations, `data/sweep_ipoib.csv`):
+    - linear and linear_sync stall at **every** size, 1 B included: 211–535 ms per call (230 ms at 1 B).
+    - The default stalls from 256 B to 2 KiB: 243–280 ms per call, while modified Bruck needs 0.34–1.4 ms. That makes the default **198x to 708x slower than the best algorithm** at those four sizes, and 2.0x slower at 4 KiB. At 1–128 B and from 8 KiB up it is within 1.1x of the best except 131072 B (1.4x).
+    - The default's pattern (fast like modified Bruck up to 128 B, linear-like from 256 B to 2 KiB, pairwise-like from 4 KiB) is consistent with Open MPI's fixed decision rule switching algorithms at those sizes. Not checked against the source yet.
+- **Totals.** 842 of 842 launches ok, **17,682 rows** (IB: 402 launches, 8,442 rows; IPoIB: 440 launches, 9,240 rows). `check_sweep.py` over all seven plans together: RESULT OK, 0 failed, 0 missing, 0 duplicates (`data/p3_check_all.txt`; per job `data/p3_check_S1.txt` to `data/p3_check_S6b.txt`). No launch needed a retry (attempts = 1 everywhere). Measured launch time: IB 1.07 h, IPoIB 3.14 h, total 4.21 h (Phase 2 estimate for these repeats: 4.5–7.3 h; S6b's `-i 10` accounts for most of the difference).
+- **Hosts in the data:** 1-node runs on compute06 only; 2-node runs on compute01+02 only; 4-node runs on compute00/01/02/06 only (compute00 is HT on; ranks bound to physical cores).
+- **8 nodes: not available.** Checked again 2026-11-28 17:12: compute03/04/05 each run a 16-core student2 job and compute07 still doesn't run jobs, so only compute00/01/02/06 are free. The node split stays at the fallback, train 1–2 nodes / test 4.
+
+## Next (Phase 4: analysis on the laptop)
+1. Install numpy/pandas/scikit-learn/matplotlib locally.
+2. Build the per-config table: time = median over repeats of `avg_us`; oracle, regret, decidability (CLAUDE.md 7.6).
+3. Q1 (reproduction): RF/GB/KNN/SVM with `roc_auc_ovr` CV; random 70/30 over 10 seeds; node split (train 1–2, test 4); runtime comparison of RF vs default vs random vs oracle per message size.
+4. Q2 (Part B): fraction of configs whose best algorithm changes between IB and IPoIB (2 and 4 nodes only; 1-node runs are IB only); transport split (train IB, test IPoIB and the reverse); IPoIB learning curve (5/10/20/40/70%).
+5. Q3: decidable vs undecidable accuracy; single-best and size-threshold baselines.
+6. Things the analysis must state or handle:
+   - IPoIB 4n x 16 PPN Alltoall rows have `iters` = 10 (all others 1000 or 100).
+   - IB has 3 repeats, IPoIB 5: compare noise on the same number of repeats, or say so.
+   - 4-node runs include HT node compute00; 2-node runs don't.
+   - The S6b TCP stall is a Part B result in its own right: same hardware features, and the default costs up to about 700x the best algorithm.
 
 ## Decisions taken
 - 2026-11-27: Library = **Open MPI 2.1.1** as planned. 4.0.0rc5 isn't installed on the compute nodes, so there's no real alternative.
@@ -91,11 +140,14 @@ _Last updated: 2026-11-27 (end of Phase 2; Phase 3 decisions recorded, nothing s
   - Non-HT nodes are always preferred whenever free.
   - Hostnames are recorded. Every CSV row already carries `hosts`, so the analysis can compare runs with and without compute00 and check for any effect.
   - On compute00 the "threads" hardware feature reads 40 instead of 20.
+- 2026-11-28 (your decision): **S6b rerun with OMB `-i 10 -x 2`** (10 timed iterations and 2 warm-up for every size) for all 5 algorithms of IPoIB 4 nodes x 16 PPN Alltoall. The reason: TCP retransmission stalls of about 0.3 s per call from 256 B up (job 33153). Logged in `make_sweep.py` (OVERRIDES). It's a stated deviation from the 1000/100 iterations used everywhere else; the CSV `iters` column shows 10.
+- 2026-11-28 (your request): the remaining jobs run as a **PBS dependency chain** (`#PBS -W depend=afterany:...` inside the job file), ending with a catch-up job, so the sweep finishes without the laptop.
 
 ## Open questions / risks
-- **compute07 unusable**, so at most 7 nodes, and the 8-node node-split run can't happen as planned (fallback: train 1–2 / test 4).
+- **Jobs being deleted from the shared account** (matters again for any re-runs). Twice overnight, every running or queued `student4_*` job of ours was stopped or removed at once (see Phase 3 above). The `qdel` wrapper only checks the `student4_` prefix, which every user of the shared account has. Asking the other student4 users to check a job's script before deleting it would help, for example with `qstat -f <id> | grep -i job_name`, matched against `~/.pbs_route/audit.log`. Resume limits the loss to the launch in progress, but a removed queued job waits until someone resubmits it.
+- **compute07 unusable**, so at most 7 nodes, and the 8-node node-split run can't happen as planned (fallback: train 1–2 / test 4). Checked again 2026-11-28 00:15 and 00:30: compute07 is still listed "free" but doesn't run jobs; compute03/04/05 each hold a 16-core student2 job; only compute00/01/02/06 are free. So 8 nodes aren't available, and even 6 (train 1/2/4, test 6) isn't right now. Re-check at each job boundary.
 - **Node contention:** 4-node jobs need four of 01/02/03/04/06 free at once. If they aren't, compute00 is the agreed fallback (see Decisions).
-- **4-node time is extrapolated** (factor 2–4). TCP under many-to-many load (IPoIB Alltoall, linear, 64 ranks) could be worse. A per-launch timeout (1800 s) stops a pathological case from eating the job.
+- Resolved: 4-node times were measured (factor 2.0–2.9 at PPN 16); the TCP many-to-many case was worse, as feared, and was handled with `-i 10` for S6b.
 - **IPoIB noise** is much larger than IB noise (see the transport table). On IPoIB, fewer configurations may be "decidable" (Q3).
 - PCIe version/lanes can't be read without root.
 - Clocks are unsynchronised: compute01 ran about 12 min behind the master today. CSV timestamps come from the first node of each job and are approximate.

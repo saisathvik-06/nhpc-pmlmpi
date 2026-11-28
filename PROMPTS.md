@@ -28,3 +28,19 @@ Produced: OMB 7.5.3 build on the cluster; `cluster/bench_lib.sh` (launch library
 > Decisions: (1) use 5 repeats for IPoIB and 3 for IB. (2) If 4 non-hyperthreaded nodes aren't free when a 4-node job is due, compute00 may be used, binding to physical cores only (PPN ≤ 16); prefer non-HT nodes whenever free, and record hostnames so the analysis can check for any effect. Write both decisions into STATUS.md, then commit. Don't submit anything yet.
 
 Produced: both decisions in `STATUS.md` (Decisions taken, Next); `analysis/estimate_sweep.py` gained `--repeats-ib`/`--repeats-ipoib` and a per-job breakdown; `data/p2_estimate_ib3_ipoib5.txt` (new estimate: 4.5–7.3 h, mid 5.9 h; IPoIB 4-node Alltoall split into S6a/S6b so every job stays under 3 h).
+
+## P5. 2026-11-28, Phase 3 (sweep script, job split, feature script)
+
+> Phase 3. Write the sweep script for the grid in Section 7.4: shuffled order, 3 repeats, skip rules, resume-after-crash, all results appended to one CSV per transport, hostnames recorded. Split it into PBS jobs that each fit comfortably in the queue's limits and use at most 4 nodes. Before submitting, show me the job list with estimated times and wait for my OK. After each job finishes, check the .out/.err files for failures and missing rows, scp the CSVs to my laptop under data/, and update STATUS.md. Also write and run the feature-extraction script from Part A step 2 under both transports and save its output to data/features.json. If 8 nodes are free (check pbsnodes/qstat), tell me, and we'll run the 8-node configurations for the node-split test.
+
+Produced: `cluster/make_sweep.py` (job list S1–S6b, plans `cluster/plans/s*.txt`, job files `cluster/jobs/s*.pbs`); `run_sweep` / `features_all_hosts` in `cluster/bench_lib.sh` (resume after crash, one CSV + ledger per transport, lock); `cluster/features/extract_features.sh` and `stream_lite.c`; `cluster/jobs/p3_test.pbs` + `cluster/plans/p3_resume.txt` (test job 32973: crash/resume test and features under both transports); `analysis/check_sweep.py` (per-job check), `analysis/build_features.py` (`data/features.json`); Phase 3 sections of `STATUS.md` and `cluster/README.md`. Sweep jobs not submitted yet (waiting for OK).
+
+Follow-up: "Yes, submit" (2026-11-28, about 03:08). Produced: the S1–S6b submissions logged in `data/p3_submissions.csv`.
+
+## P6. 2026-11-28, Phase 3 (status check, dependency chain)
+
+> It's been about 12 hours. First check the status of every sweep job: which finished, which failed, which were never submitted. For finished jobs, check the .out/.err files and row counts and copy the CSVs to data/. Then, for all remaining jobs (and any failed ones that need re-running), submit them as a PBS dependency chain (qsub -W depend=afterany:<previous job id>) on the same 4 hosts, so they keep running even if my laptop sleeps. First test that this site's qsub supports dependencies with a tiny job; if it doesn't, tell me and submit them the old way. Update STATUS.md with all job IDs and what's left, and give me the estimated finish time.
+
+Follow-up answer during this prompt: S6b stalls on TCP. Decision "Stop, rerun with -i 10".
+
+Produced: `cluster/dep_test.sh` and `cluster/jobs/deptest/` (dependency test, jobs 33177-33179); `make_sweep.py` options `--depend`, `--omb-args`, `--suffix`, the `catchup` command and the S6b override; `HOSTS_FOR_<n>` in `bench_lib.sh`; job files `s4_ipoib_n2.pbs` (chained), `s6b_ipoib_n4_alltoall_p16_i10.pbs`, `catchup.pbs`; `analysis/p3_node_factor.py`; `check_sweep.py` treats an interrupted earlier log as a note once the plan is complete; STATUS/CLUSTER_FACTS updates; chain 33154/33155 -> 33181 -> 33182 -> 33183. Outcome: the chain ran without the laptop and finished at 17:06; 842 of 842 launches ok, 17,682 rows (`data/sweep_ib.csv`, `data/sweep_ipoib.csv`), checks in `data/p3_check_*.txt` (all OK), `data/features.json` rebuilt from all job logs.

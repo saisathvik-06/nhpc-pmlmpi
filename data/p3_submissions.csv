@@ -1,0 +1,19 @@
+job,name,stem,hosts,submitted_master_time,wrapper_tag
+33006,S3,s3_ib_n4,compute01+compute02+compute04+compute06,2026-11-28T03:08:08,CANCELLED_WHILE_QUEUED (compute04 taken by student2 job 33005 first); never ran
+33007,S3,s3_ib_n4,compute00+compute01+compute02+compute06,2026-11-28T03:08:46,student4_20261128_030846_686448986 (stopped externally after 92 of 132 launches; no PBS message)
+33020,S3 (resume),s3_ib_n4,compute00+compute01+compute02+compute06,2026-11-28T03:43:04,student4_20261128_034304_617385816 (stopped externally ~03:52 after 31 more launches)
+33021,S1,s1_ib_n1,compute06,2026-11-28T03:43:06,student4_20261128_034306_977498265 (removed from queue ~03:53 before it ran)
+33022,S2,s2_ib_n2,compute01+compute02,2026-11-28T03:43:09,student4_20261128_034309_350886449 (stopped externally ~03:54 during feature step, 0 launches)
+33150,S3 (resume 2),s3_ib_n4,compute00+compute01+compute02+compute06,2026-11-28T12:46:06,student4_20261128_124606_541858248
+33151,S5,s5_ipoib_n4_allgather,compute00+compute01+compute02+compute06,2026-11-28T12:46:08,student4_20261128_124608_937762181
+33152,S6a,s6a_ipoib_n4_alltoall_p2-8,compute00+compute01+compute02+compute06,2026-11-28T12:46:11,student4_20261128_124611_337514514
+33153,S6b,s6b_ipoib_n4_alltoall_p16,compute00+compute01+compute02+compute06,2026-11-28T12:46:13,student4_20261128_124613_704954687 (cancelled 14:52 by us: TCP stalls, 0 launches finished; rerun as 33182 with -i 10)
+33154,S1,s1_ib_n1,compute06,2026-11-28T12:46:16,student4_20261128_124616_138633733
+33155,S2,s2_ib_n2,compute01+compute02,2026-11-28T12:46:18,student4_20261128_124618_503460929
+33156,S4,s4_ipoib_n2,compute01+compute02,2026-11-28T12:46:20,student4_20261128_124620_870939334 (cancelled while queued 14:52; resubmitted in the chain as 33181)
+33177,deptest A,-,compute05,2026-11-28T14:39:28,student4_20261128_143928_606593354 (1-core test: sleep 45)
+33178,deptest B,-,compute05,2026-11-28T14:39:29,student4_20261128_143928_989363391 (depend afterany:33177; started 190 s after A ended)
+33179,deptest C,-,compute05,2026-11-28T14:39:29,student4_20261128_143929_397521010 (depend afterany:33177:33178; started 190 s after B ended)
+33181,S4,s4_ipoib_n2,compute01+compute02,2026-11-28T14:52:56,student4_20261128_145256_736663847 (chain: afterany 33155)
+33182,S6b (-i 10 -x 2),s6b_ipoib_n4_alltoall_p16_i10,compute00+compute01+compute02+compute06,2026-11-28T14:52:58,student4_20261128_145258_452926221 (chain: afterany 33181:33154)
+33183,catch-up,catchup,compute00+compute01+compute02+compute06,2026-11-28T14:53:00,student4_20261128_145300_901665521 (chain: afterany 33182)

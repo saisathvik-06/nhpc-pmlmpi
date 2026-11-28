@@ -1,0 +1,30 @@
+coll       alg  ppn    2n[s]    4n[s]  factor
+allgather    0   16      7.9     14.4    1.98
+allgather    0    4      1.8      3.5    4.60
+allgather    1   16     13.4     25.4    2.00
+allgather    1    4      2.9      5.7    2.70
+allgather    2   16     33.1     73.7    2.28
+allgather    2    4      3.3      7.0    2.86
+allgather    3   16     20.5     52.9    2.69
+allgather    3    4      2.0      4.5    4.22
+allgather    4   16      8.1     15.1    2.04
+allgather    4    4      1.9      3.6    4.04
+allgather    5   16      7.9     14.6    2.00
+allgather    5    4      1.8      3.5    4.47
+alltoall     0   16     21.0     56.1    2.78
+alltoall     0    4      2.1      4.8    4.57
+alltoall     1   16     20.6     70.8    3.60
+alltoall     1    4      2.0      5.3    5.53
+alltoall     2   16     21.0     57.8    2.86
+alltoall     2    4      2.2      5.1    4.12
+alltoall     3   16     52.4    140.2    2.72
+alltoall     3    4      4.6     11.4    3.03
+alltoall     4   16     20.6     71.0    3.60
+alltoall     4    4      2.1      5.3    4.96
+
+allgather ppn 16: factor median 2.02, min 1.98, max 2.69 (over 6 algorithms)
+allgather ppn  4: factor median 4.13, min 2.70, max 4.60 (over 6 algorithms)
+alltoall  ppn 16: factor median 2.86, min 2.72, max 3.60 (over 5 algorithms)
+alltoall  ppn  4: factor median 4.57, min 3.03, max 5.53 (over 5 algorithms)
+
+4-node IB launches in ledger: 92, total launch time 1882 s (0.52 h)
