@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-11-28 17:15 (Phase 3 complete: 842 of 842 sweep launches, 17,682 rows, all checks OK; features.json rebuilt; next is Phase 4 analysis)_
+_Last updated: 2026-11-28 17:21 (Phase 3 closed: 842 of 842 sweep launches, 17,682 rows, re-checked against the cluster copies, all OK; next is Phase 4 analysis)_
 
 ## Done
 
@@ -110,6 +110,11 @@ _Last updated: 2026-11-28 17:15 (Phase 3 complete: 842 of 842 sweep launches, 17
     - The default stalls from 256 B to 2 KiB: 243–280 ms per call, while modified Bruck needs 0.34–1.4 ms. That makes the default **198x to 708x slower than the best algorithm** at those four sizes, and 2.0x slower at 4 KiB. At 1–128 B and from 8 KiB up it is within 1.1x of the best except 131072 B (1.4x).
     - The default's pattern (fast like modified Bruck up to 128 B, linear-like from 256 B to 2 KiB, pairwise-like from 4 KiB) is consistent with Open MPI's fixed decision rule switching algorithms at those sizes. Not checked against the source yet.
 - **Totals.** 842 of 842 launches ok, **17,682 rows** (IB: 402 launches, 8,442 rows; IPoIB: 440 launches, 9,240 rows). `check_sweep.py` over all seven plans together: RESULT OK, 0 failed, 0 missing, 0 duplicates (`data/p3_check_all.txt`; per job `data/p3_check_S1.txt` to `data/p3_check_S6b.txt`). No launch needed a retry (attempts = 1 everywhere). Measured launch time: IB 1.07 h, IPoIB 3.14 h, total 4.21 h (Phase 2 estimate for these repeats: 4.5–7.3 h; S6b's `-i 10` accounts for most of the difference).
+- **Final re-check, 2026-11-28 17:20 (your request). Phase 3 closed.**
+  - None of the chain jobs (33154, 33155, 33181, 33182, 33183) is left in the queue.
+  - `data/sweep_ib.csv`, `data/sweep_ipoib.csv`, both ledgers, and the chain jobs' logs and .out/.err files are byte-identical (sha256) to the copies on the cluster.
+  - All four chain .err files (S2, S4, S6b, catch-up) are empty (0 bytes).
+  - Re-running `check_sweep.py` for S2, S4, S6b, the catch-up job and all seven plans gives RESULT OK each time, identical to the saved reports: **842 of 842 launches, 0 missing, 0 failed, 0 duplicates**. The catch-up report is now saved too (`data/p3_check_catchup.txt`).
 - **Hosts in the data:** 1-node runs on compute06 only; 2-node runs on compute01+02 only; 4-node runs on compute00/01/02/06 only (compute00 is HT on; ranks bound to physical cores).
 - **8 nodes: not available.** Checked again 2026-11-28 17:12: compute03/04/05 each run a 16-core student2 job and compute07 still doesn't run jobs, so only compute00/01/02/06 are free. The node split stays at the fallback, train 1–2 nodes / test 4.
 
