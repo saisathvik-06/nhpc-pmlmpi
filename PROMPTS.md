@@ -70,3 +70,9 @@ Produced: `analysis/analyze.py` (config table, noise/decidability, leave-one-rep
 > You said the 50,000 B Allgather threshold in Open MPI 2.1.1's default rules is from memory. Verify it from the actual source: find the Open MPI 2.1.1 file coll_tuned_decision_fixed.c (on the cluster if the source exists there, otherwise download the 2.1.1 source tarball on my laptop from open-mpi.org). Quote the relevant lines into data/ompi_default_rules.txt with the file path. If the threshold differs, fix the analysis and tables. Update STATUS.md, commit and push.
 
 Produced: `data/ompi_default_rules.txt` (source path and provenance: the cluster's build tree, byte-identical to the release tarball, whose md5/sha1 match open-mpi.org; quoted lines of `coll_tuned_decision_fixed.c` for Allgather and Alltoall, the 200/3000 defaults from `coll_tuned_component.c`, the fixed-rule wiring in `coll_tuned_module.c`, OMB's `MPI_CHAR` default, the forced-id-to-function mapping, and the per-rank-count switch points on our grid). Result: the 50,000 B threshold and every other branch match `analyze.py`; no change to results. `analyze.py` comment now cites the source lines; STATUS updated.
+
+## P9. 2026-11-29, plain-language Phase 3 summary
+
+> ok now explain in very simple words to someone who has no clue whats going on. what have u achieved in this phase 3 what all did u do did we get anything positive results and all sort fo stuff explain . any useful results we got that will help us for extension maybe? explain all whatever u got from this phase 3
+
+Produced: a plain-language summary of Phase 3 in chat, with a first quick look at the sweep CSVs (default vs best per transport, how often the best algorithm differs between IB and IPoIB, cost of using IB's best algorithm on IPoIB). Preliminary only; Phase 4 redoes this with noise and decidability handled.
