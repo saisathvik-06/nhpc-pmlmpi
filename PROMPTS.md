@@ -58,3 +58,9 @@ Produced: re-check against the cluster (sha256 of CSVs, ledgers, logs, .out/.err
 Follow-up: gh wasn't installed; you installed it with winget and logged in yourself ("gh is ready").
 
 Produced: secrets scan over all history (no keys, tokens or passwords; PDFs never committed); private repo `saisathvik-06/nhpc-pmlmpi` with all commits pushed, visibility PRIVATE; backup line in `STATUS.md`.
+
+## P9. 2026-11-28, Phase 4a (reproduction analysis, IB)
+
+> Phase 4a. On my laptop, write analysis/analyze.py implementing Sections 7.6 and 7.7 for the IB data: oracle table, noise and decidable fraction, the four models with AUC cross-validation (our Table II), random and node splits (our Table III), regret, speedup over default, gap to exhaustive, the baselines, and feature importance. Produce figures (2a, 2b) as PDF and Table I as LaTeX. Then give me a plain-language summary that puts our numbers next to PML-MPI's (Section 5) and says honestly where we match, beat or fall short, and why. Update STATUS.md and log this prompt. also hereafter once a phase is over push it to github
+
+Produced: `analysis/analyze.py` (config table, noise/decidability, leave-one-repeat-out oracle, check of Open MPI 2.1.1's default decision rules against the timings, RF/GB/KNN/SVM with ROC AUC grid search, random 70/30 and node splits over 10 seeds, nested 10-fold out-of-fold RF, baselines, regret/speedup metrics, Gini importance); `data/p4a_report_ib.txt` (every number), `data/p4a_configs_ib.csv`, `data/p4a_predictions_ib.csv`, `data/p4a_runs_ib.csv`; `paper/figs/fig2a_ib.pdf`, `paper/figs/fig2b_ib.pdf`; `paper/tables/table1_ib.tex` (Table I), `table2_ib.tex` (our Table II), `table3_ib.tex` (our Table III); Phase 4a section of `STATUS.md`; CLAUDE.md rule 9 now says push after each phase's commit; local Python packages installed (numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2).

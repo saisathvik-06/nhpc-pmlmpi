@@ -1,8 +1,8 @@
 # STATUS
 
-_Last updated: 2026-11-28 17:21 (Phase 3 closed: 842 of 842 sweep launches, 17,682 rows, re-checked against the cluster copies, all OK; next is Phase 4 analysis)_
+_Last updated: 2026-11-28 21:20 (Phase 4a closed: IB reproduction analysis done, `analysis/analyze.py`; next is Phase 4b, the IPoIB extension analysis)_
 
-**Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit.
+**Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
 ## Done
 
@@ -120,13 +120,65 @@ _Last updated: 2026-11-28 17:21 (Phase 3 closed: 842 of 842 sweep launches, 17,6
 - **Hosts in the data:** 1-node runs on compute06 only; 2-node runs on compute01+02 only; 4-node runs on compute00/01/02/06 only (compute00 is HT on; ranks bound to physical cores).
 - **8 nodes: not available.** Checked again 2026-11-28 17:12: compute03/04/05 each run a 16-core student2 job and compute07 still doesn't run jobs, so only compute00/01/02/06 are free. The node split stays at the fallback, train 1–2 nodes / test 4.
 
-## Next (Phase 4: analysis on the laptop)
-1. Install numpy/pandas/scikit-learn/matplotlib locally.
-2. Build the per-config table: time = median over repeats of `avg_us`; oracle, regret, decidability (CLAUDE.md 7.6).
-3. Q1 (reproduction): RF/GB/KNN/SVM with `roc_auc_ovr` CV; random 70/30 over 10 seeds; node split (train 1–2, test 4); runtime comparison of RF vs default vs random vs oracle per message size.
-4. Q2 (Part B): fraction of configs whose best algorithm changes between IB and IPoIB (2 and 4 nodes only; 1-node runs are IB only); transport split (train IB, test IPoIB and the reverse); IPoIB learning curve (5/10/20/40/70%).
-5. Q3: decidable vs undecidable accuracy; single-best and size-threshold baselines.
-6. Things the analysis must state or handle:
+### Phase 4a (2026-11-28): reproduction analysis on the IB data (Q1)
+- **Script:** `analysis/analyze.py` (CLAUDE.md 7.6 + 7.7). Run `py analysis/analyze.py` for the full run (10 seeds, 1200 s on the laptop's 18 threads). `--replot` rebuilds the figures and tables from the saved CSVs in seconds. `--transport ipoib --out-tag ipoib` runs the same pipeline on IPoIB.
+- **Outputs:**
+  - `data/p4a_report_ib.txt` holds every number below.
+  - `data/p4a_configs_ib.csv`: per-config times, oracle, noise, default rule.
+  - `data/p4a_predictions_ib.csv`: per-config choices and regret.
+  - `data/p4a_runs_ib.csv`: per-seed metrics.
+  - `paper/figs/fig2a_ib.pdf`, `fig2b_ib.pdf`; `paper/tables/table1_ib.tex` (Table I), `table2_ib.tex` (our Table II), `table3_ib.tex` (our Table III).
+- **Laptop Python:** 3.14.7 via `py`; numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1 (PML-MPI used 1.2.2), matplotlib 3.11.2.
+- **Data:** 504 configs (2 collectives x 12 node/PPN pairs x 21 sizes), 3 repeats each; label = fastest forced algorithm (oracle); features log2(size), nodes, PPN, nprocs.
+- **Noise.** The repeat spread of the oracle algorithm has a median of 1.1% for both collectives (p90 3.9% / 3.6%).
+  - **Decidable** (repeat ranges of the best and second-best don't overlap): Allgather 203 of 252 (80.6%), Alltoall 194 of 252 (77.0%). By node count: 1 node 62% / 57%, 2 nodes 82% / 85%, 4 nodes 98% / 89%.
+  - Exhaustive tuning re-measured (pick on 2 repeats, score on the 3rd) loses only 0.31% / 0.42% mean, so measured regrets above about 0.5% are real.
+- **What the default runs (new check).** Open MPI 2.1.1's fixed rules match the timings: t(default)/t(rule's algorithm) has a median of 1.000 (Allgather) and 0.998 (Alltoall), within ±5% in 244 and 241 of 252 configs. The rules are:
+  - Allgather: two_proc at 2 ranks; recursive doubling if size x ranks < 50,000 B (power-of-two counts); neighbor exchange above.
+  - Alltoall: two_proc at 2 ranks; modified Bruck below 200 B when more than 12 ranks; linear below 3000 B; pairwise above.
+  - 200/3000 are the `coll_tuned_alltoall_small_msg`/`intermediate_msg` defaults read from `ompi_info` today. The 50,000 B Allgather threshold is from the Open MPI source as I recall it and isn't printed by `ompi_info`; the timings back it up.
+  - **The default never picks linear_sync, yet linear_sync is the fastest Alltoall in 112 of 252 configs.** That's most of the Alltoall headroom.
+- **Headroom (oracle vs default, mean over configs):** Allgather 3.5% (the default already picks the fastest in 73.4% of configs; median regret 0.4%), Alltoall 13.6% (35.3% of configs; median regret 5.1%).
+- **Table I (`data/p4a_report_ib.txt`, section 3).** Random 70/30 test sets, mean ± s.d. over 10 seeds; numbers are Allgather / Alltoall; spd = speedup over default:
+
+  | Selector | Acc. % | Mean regret % | Spd % |
+  |---|---|---|---|
+  | Library default | 73.2 / 34.5 | 3.77 / 13.20 | 0 / 0 |
+  | Random choice (expected) | 19.7 / 24.6 | 64.7 / 61.3 | −33.6 / −28.1 |
+  | Single best (neighbor / linear_sync) | 25.0 / 44.7 | 29.4 / 12.3 | −12.3 / +5.5 |
+  | One size threshold | 64.3 / 56.3 | 4.38 / 9.70 | −0.1 / +7.6 |
+  | **RF** | **81.4±3.2 / 83.8±4.5** | **1.99 / 1.28** | **+1.9 / +12.2** |
+  | GB | 82.2 / 84.3 | 2.16 / 1.53 | +1.9 / +12.1 |
+  | KNN | 76.6 / 78.9 | 3.11 / 1.56 | +0.9 / +11.8 |
+  | SVM | 77.6 / 82.4 | 2.48 / 1.18 | +1.4 / +12.2 |
+  | Oracle (exhaustive) | 100 / 100 | 0 / 0 | +3.8 / +13.2 |
+
+  - The threshold rules chosen: Allgather recursive doubling below 512 B (7 seeds) or 1024 B (3 seeds), neighbor above; Alltoall linear_sync below 512 B, linear above.
+  - CV AUC (RF): 0.961 / 0.977.
+- **Node split** (train 1–2 nodes, test 4 nodes; Allgather / Alltoall):
+  - RF acc 82.3±1.4 / 76.9±0.8, regret 3.46 / 9.47%.
+  - Default: acc 79.8 / 48.8, regret 3.50 / 9.00%.
+  - Threshold: regret 2.84 / 28.4%.
+  - GB: 85.0 / 76.9, regret 2.22 / 9.85%.
+  - SVM collapses (50.0 / 41.0%).
+  - **On Alltoall the RF is no better than the default at 4 nodes.** It doesn't extrapolate to 64 ranks: at 4 x 16 it picks wrongly at 32–64 B (+190% / +90%) and at 16–128 KiB (+36 to +83%).
+- **RF, 10-fold held-out** (nested grid search, 10 seeds):
+  - Acc 82.2 / 85.0%, regret 1.66 / 0.87%, speedup over default +2.0 / +12.9%.
+  - On decidable configs: RF acc 85.2 / 92.1%. On undecidable ones: 69.8 / 61.0%, but regret there is only 1.3 / 1.0%.
+- **Factor over random:** RF 1.62x / 1.60x on average. At 4 x 16 (node-split RF) up to 2.99x / 3.70x.
+- **Feature importance (RF Gini):** log2(size) 0.64 / 0.55, nprocs 0.22 / 0.30, PPN 0.09 / 0.06, nodes 0.06 / 0.10. Hardware features are constant on one cluster, so they aren't modelled.
+- **Next to PML-MPI:**
+  - Accuracy is 7 / 6 points lower (88.8 / 89.9 for them).
+  - Our gap to exhaustive is lower (2.0 / 1.3% vs their 0.6–5.8%).
+  - Our Alltoall gain over the default is far larger (12.2% vs 2.5% on MRI); our Allgather gain is smaller (1.9% vs 6.3%; the headroom is only 3.8%).
+  - Node split: we match on Allgather (82.3 vs 79.8) and fall short on Alltoall (76.9 vs 86.7).
+  - The plain-language write-up is in the Phase 4a reply; it goes into the paper in Phase 5.
+
+## Next (Phase 4b: extension analysis, IPoIB)
+1. Run `analyze.py --transport ipoib` for the same Q1 numbers on IPoIB. 1-node configs don't exist there (intra-node only, run once under IB).
+2. Q2 (Part B): fraction of configs whose best algorithm changes between IB and IPoIB (2 and 4 nodes only); transport split (train IB, test IPoIB and the reverse) with regret vs an IPoIB-trained model; IPoIB learning curve (5/10/20/40/70%). Add the "RF (IB → IPoIB)" row to Table I; Fig. 2c (best algorithm per config, IB vs IPoIB) and 2d (regret of transferred vs local model, or the learning curve).
+3. Q3 is mostly answered for IB already (decidable fraction, decidable vs undecidable accuracy, single-best and threshold baselines); repeat it on IPoIB with the same number of repeats (use 3 of the 5 IPoIB repeats for the noise comparison, or state the difference).
+4. Things the analysis must state or handle:
    - IPoIB 4n x 16 PPN Alltoall rows have `iters` = 10 (all others 1000 or 100).
    - IB has 3 repeats, IPoIB 5: compare noise on the same number of repeats, or say so.
    - 4-node runs include HT node compute00; 2-node runs don't.
@@ -148,6 +200,14 @@ _Last updated: 2026-11-28 17:21 (Phase 3 closed: 842 of 842 sweep launches, 17,6
   - Hostnames are recorded. Every CSV row already carries `hosts`, so the analysis can compare runs with and without compute00 and check for any effect.
   - On compute00 the "threads" hardware feature reads 40 instead of 20.
 - 2026-11-28 (your decision): **S6b rerun with OMB `-i 10 -x 2`** (10 timed iterations and 2 warm-up for every size) for all 5 algorithms of IPoIB 4 nodes x 16 PPN Alltoall. The reason: TCP retransmission stalls of about 0.3 s per call from 256 B up (job 33153). Logged in `make_sweep.py` (OVERRIDES). It's a stated deviation from the 1000/100 iterations used everywhere else; the CSV `iters` column shows 10.
+- 2026-11-28 (Phase 4a, analysis definitions; my choices, change them if you disagree):
+  - Label/oracle = fastest **forced** algorithm (median of repeats). The default is a policy, not a label. For its accuracy we use the algorithm Open MPI 2.1.1's fixed rule names, which the timings confirm (±5% in 485 of 504 configs). Its regret always uses its own measured time.
+  - Decidable = repeat ranges (min–max) of the best and second-best don't overlap.
+  - Random baseline = expected time of a uniformly random valid algorithm.
+  - An invalid prediction (e.g. two_proc on more than 2 ranks) is charged the default's time and counted. This happened only for KNN: 1.3 per seed on the Allgather random split.
+  - Single-best and threshold rules are fitted on the training part of each split (two_proc excluded, since it's valid only at 2 ranks).
+  - Gap to exhaustive = mean regret on held-out configs. Speedup over default = mean over configs of t(default)/t(choice) − 1.
+  - Fig. 2a shows time relative to the fastest algorithm (crossovers are easy to see) rather than absolute time.
 - 2026-11-28 (your request): the remaining jobs run as a **PBS dependency chain** (`#PBS -W depend=afterany:...` inside the job file), ending with a catch-up job, so the sweep finishes without the laptop.
 
 ## Open questions / risks

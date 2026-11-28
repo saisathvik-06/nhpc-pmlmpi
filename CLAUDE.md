@@ -32,7 +32,7 @@ Claude Code reads this file at the start of every session. Keep `STATUS.md` upda
 6. **Keep `STATUS.md`** current: what's done, what's running (job IDs), what's next, and any decisions taken. Update it at the end of every phase.
 7. **Ask before** submitting jobs that use more than 4 nodes or are estimated to run longer than 3 hours, and before deleting anything on the cluster.
 8. **Short explanations.** When I need to do something by hand, give me the exact step and what to paste back.
-9. **Commit to git** (local repo on my laptop) at the end of each phase.
+9. **Commit to git** (local repo on my laptop) at the end of each phase, **then push** to the private GitHub backup (`origin`, `saisathvik-06/nhpc-pmlmpi`). Standing instruction from 2026-11-28; no need to ask each time.
 
 ## 4. Cluster facts (from earlier checks; re-verify in Phase 1)
 
