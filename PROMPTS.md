@@ -44,3 +44,17 @@ Follow-up: "Yes, submit" (2026-11-28, about 03:08). Produced: the S1–S6b submi
 Follow-up answer during this prompt: S6b stalls on TCP. Decision "Stop, rerun with -i 10".
 
 Produced: `cluster/dep_test.sh` and `cluster/jobs/deptest/` (dependency test, jobs 33177-33179); `make_sweep.py` options `--depend`, `--omb-args`, `--suffix`, the `catchup` command and the S6b override; `HOSTS_FOR_<n>` in `bench_lib.sh`; job files `s4_ipoib_n2.pbs` (chained), `s6b_ipoib_n4_alltoall_p16_i10.pbs`, `catchup.pbs`; `analysis/p3_node_factor.py`; `check_sweep.py` treats an interrupted earlier log as a note once the plan is complete; STATUS/CLUSTER_FACTS updates; chain 33154/33155 -> 33181 -> 33182 -> 33183. Outcome: the chain ran without the laptop and finished at 17:06; 842 of 842 launches ok, 17,682 rows (`data/sweep_ib.csv`, `data/sweep_ipoib.csv`), checks in `data/p3_check_*.txt` (all OK), `data/features.json` rebuilt from all job logs.
+
+## P7. 2026-11-28, Phase 3 close (final re-check)
+
+> Check all chain jobs (S2, S4, S6b, catch-up). Verify every launch is present (842/842), check .err files, copy the final CSVs to data/, and note any launches still missing. Then update STATUS.md, close Phase 3 and commit.
+
+Produced: re-check against the cluster (sha256 of CSVs, ledgers, logs, .out/.err all identical to `data/`; all chain .err files empty; `check_sweep.py` RESULT OK for S2, S4, S6b, catch-up and all plans, 842/842, 0 missing); `data/p3_check_catchup.txt`; "Final re-check" entry in `STATUS.md`; commit 0832f21.
+
+## P8. 2026-11-28, private GitHub backup
+
+> Back up this project to a PRIVATE GitHub repo. First check whether git and the GitHub CLI (gh) are installed and logged in (gh auth status). If gh isn't installed or logged in, stop and tell me exactly what to run myself to install it and log in. Don't ask for my password or tokens in chat. Once gh works: make sure no secrets or keys are in the repo (no SSH keys, no passwords; keep the PDFs excluded), then create a private repo named nhpc-pmlmpi under my account, push all commits, and confirm the repo is private by showing its visibility. Add a short line to STATUS.md with the repo name, then commit and push that too.
+
+Follow-up: gh wasn't installed; you installed it with winget and logged in yourself ("gh is ready").
+
+Produced: secrets scan over all history (no keys, tokens or passwords; PDFs never committed); private repo `saisathvik-06/nhpc-pmlmpi` with all commits pushed, visibility PRIVATE; backup line in `STATUS.md`.
