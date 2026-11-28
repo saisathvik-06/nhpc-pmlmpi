@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-11-28 21:20 (Phase 4a closed: IB reproduction analysis done, `analysis/analyze.py`; next is Phase 4b, the IPoIB extension analysis)_
+_Last updated: 2026-11-28 23:55 (Phase 4a closed; Open MPI 2.1.1 default rules verified from the source, no change to results; next is Phase 4b, the IPoIB extension analysis)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -136,7 +136,19 @@ _Last updated: 2026-11-28 21:20 (Phase 4a closed: IB reproduction analysis done,
 - **What the default runs (new check).** Open MPI 2.1.1's fixed rules match the timings: t(default)/t(rule's algorithm) has a median of 1.000 (Allgather) and 0.998 (Alltoall), within ±5% in 244 and 241 of 252 configs. The rules are:
   - Allgather: two_proc at 2 ranks; recursive doubling if size x ranks < 50,000 B (power-of-two counts); neighbor exchange above.
   - Alltoall: two_proc at 2 ranks; modified Bruck below 200 B when more than 12 ranks; linear below 3000 B; pairwise above.
-  - 200/3000 are the `coll_tuned_alltoall_small_msg`/`intermediate_msg` defaults read from `ompi_info` today. The 50,000 B Allgather threshold is from the Open MPI source as I recall it and isn't printed by `ompi_info`; the timings back it up.
+  - 200/3000 are the `coll_tuned_alltoall_small_msg`/`intermediate_msg` defaults, also printed by `ompi_info`. The 50,000 B Allgather threshold isn't an MCA parameter.
+  - **All of these were verified against the actual source on 2026-11-28** (see "Default rules verified" below and `data/ompi_default_rules.txt`).
+- **Default rules verified from the source (2026-11-28, your request).**
+  - **Where the source is:** the cluster keeps the tree our library was built from at `/home/apps/scratch/source/openmpi-2.1.1`. Its `config.log` says `./configure --prefix=/opt/apps/mpi/openmpi-2.1.1`, the same prefix as the module, and the library was built on 2021-02-16.
+  - **It is the official release:** `ompi/mca/coll/tuned/coll_tuned_decision_fixed.c` is byte-identical to the copy in the cluster's `openmpi-2.1.1.tar.bz2`. That tarball's md5 and sha1 match the checksums listed on open-mpi.org, so nothing had to be downloaded.
+  - **The rules:**
+    - Allgather (line 549): `if (total_dsize < 50000)`, with `total_dsize = dsize * scount * communicator_size` (line 533). Below it: recursive doubling for power-of-two rank counts, Bruck otherwise. At or above it: neighbor exchange for even counts, ring for odd.
+    - Alltoall (lines 125–139): Bruck if block < 200 B and more than 12 ranks; else basic linear if block < 3000 B; else pairwise.
+    - Both have the 2-process special case (lines 112 and 525).
+    - The code in `#if 0` and in the unreachable `USE_MPICH2_DECISION` block doesn't run.
+  - **Message size really is bytes:** OMB 7.5.3 sends `MPI_CHAR` by default (`osu_allgather.c` line 29, `osu_alltoall.c` line 30), and our sweep never passed `-T`.
+  - **Same functions as the forced runs:** forced Alltoall id 3 ("modified_bruck") calls the same Bruck function the default uses (`coll_tuned_alltoall_decision.c` line 164).
+  - **Result:** the threshold and every other branch match `default_rule()` in `analysis/analyze.py` exactly. **No change to the analysis, tables or figures.** Only the code comment in `analyze.py` now cites the source lines.
   - **The default never picks linear_sync, yet linear_sync is the fastest Alltoall in 112 of 252 configs.** That's most of the Alltoall headroom.
 - **Headroom (oracle vs default, mean over configs):** Allgather 3.5% (the default already picks the fastest in 73.4% of configs; median regret 0.4%), Alltoall 13.6% (35.3% of configs; median regret 5.1%).
 - **Table I (`data/p4a_report_ib.txt`, section 3).** Random 70/30 test sets, mean ± s.d. over 10 seeds; numbers are Allgather / Alltoall; spd = speedup over default:

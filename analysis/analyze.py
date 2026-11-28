@@ -97,15 +97,22 @@ PML = {
     "x_random_mri": {"allgather": 2.96, "alltoall": 2.76},
 }
 
-# Open MPI 2.1.1 coll_tuned fixed decision thresholds. 200 and 3000 are the
-# coll_tuned_alltoall_small_msg / _intermediate_msg defaults printed by
-# `ompi_info --param coll tuned --level 9` on the cluster (2026-11-28).
-# 50000 B (total allgather size) is hard-coded in coll_tuned_decision_fixed.c.
+# Open MPI 2.1.1 coll_tuned fixed decision thresholds, verified against the source the
+# cluster's library was built from (ompi/mca/coll/tuned/coll_tuned_decision_fixed.c,
+# official 2.1.1 release; quoted with line numbers in data/ompi_default_rules.txt):
+#   allgather: line 549, total size (msg * nprocs, MPI_CHAR) < 50000 B
+#   alltoall:  lines 125-131, block size < 200 B (with > 12 ranks) and < 3000 B; the
+#              200/3000 defaults are set in coll_tuned_component.c lines 57-58 and are
+#              what `ompi_info --param coll tuned --level 9` prints on the cluster.
 A2A_SMALL, A2A_INTER, AG_TOTAL = 200, 3000, 50000
 
 
 def default_rule(coll, nprocs, msg):
-    """Algorithm Open MPI 2.1.1's fixed rules pick (no dynamic rules, no flags)."""
+    """Algorithm Open MPI 2.1.1's fixed rules pick (no dynamic rules, no flags).
+
+    Mirrors ompi_coll_tuned_{allgather,alltoall}_intra_dec_fixed branch for branch,
+    including the 2-process special cases and the strict '<' comparisons.
+    """
     if nprocs == 2:
         return "two_proc"
     if coll == "allgather":

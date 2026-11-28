@@ -1,0 +1,221 @@
+Open MPI 2.1.1 default (fixed) algorithm selection for MPI_Allgather and MPI_Alltoall
+=====================================================================================
+Verified 2026-11-28 from the actual source (CLAUDE.md rule 4). Written by a one-off script
+from the files copied off the cluster; line numbers are those of the original files.
+
+SOURCE AND PROVENANCE
+- File: /home/apps/scratch/source/openmpi-2.1.1/ompi/mca/coll/tuned/coll_tuned_decision_fixed.c
+  (cluster master; 770 lines, 33797 bytes, mtime May 10 2017,
+   sha256 b7605b696ea10f6745e3ffd69f76f03e59a839c7d9e89cfa277b265e547d3a40)
+- Source tree: /home/apps/scratch/source/openmpi-2.1.1, VERSION file: major=2 minor=1
+  release=1, repo_rev=v2.1.0-100-ga2fdb5b, date "May 10, 2017".
+- This tree built the library we use: its config.log records
+    $ ./configure --prefix=/opt/apps/mpi/openmpi-2.1.1 --without-ucx
+  and the module mpi/openmpi-2.1.1 has prefix /opt/apps/mpi/openmpi-2.1.1
+  (ompi_info: "Configured on: Tue Feb 16 22:21:08 IST 2021", by root).
+- The file is byte-identical to the copy inside the cluster's release tarball
+  /home/apps/scratch/source/openmpi-2.1.1.tar.bz2 (cmp, no differences).
+- That tarball is the official release: md5 ae542f5cf013943ffbbeb93df883731b and
+  sha1 3aaee35c17b6ef02f4cee274f2670d5b7b2c968a, both equal to the checksums listed for
+  openmpi-2.1.1.tar.bz2 on https://www.open-mpi.org/software/ompi/v2.1/ (read 2026-11-28).
+  So nothing had to be downloaded.
+- Open MPI is distributed under the 3-clause BSD license (file LICENSE in the source tree).
+  The excerpts below are reproduced from it; file header: Copyright (c) 2004-2015 The
+  University of Tennessee and The University of Tennessee Research Foundation, and others
+  (see the original file).
+
+1. ALLGATHER: ompi_coll_tuned_allgather_intra_dec_fixed  (coll_tuned_decision_fixed.c)
+  519 |     int communicator_size, pow2_size;
+  520 |     size_t dsize, total_dsize;
+  521 | 
+  522 |     communicator_size = ompi_comm_size(comm);
+  523 | 
+  524 |     /* Special case for 2 processes */
+  525 |     if (communicator_size == 2) {
+  526 |         return ompi_coll_base_allgather_intra_two_procs(sbuf, scount, sdtype,
+  527 |                                                         rbuf, rcount, rdtype,
+  528 |                                                         comm, module);
+  529 |     }
+  530 | 
+  531 |     /* Determine complete data size */
+  532 |     ompi_datatype_type_size(sdtype, &dsize);
+  533 |     total_dsize = dsize * (ptrdiff_t)scount * (ptrdiff_t)communicator_size;
+  534 | 
+  535 |     OPAL_OUTPUT((ompi_coll_tuned_stream, "ompi_coll_tuned_allgather_intra_dec_fixed"
+  536 |                  " rank %d com_size %d msg_length %lu",
+  537 |                  ompi_comm_rank(comm), communicator_size, (unsigned long)total_dsize));
+  538 | 
+  539 |     pow2_size = opal_next_poweroftwo_inclusive (communicator_size);
+  540 | 
+  541 |     /* Decision based on MX 2Gb results from Grig cluster at
+  542 |        The University of Tennesse, Knoxville
+  543 |        - if total message size is less than 50KB use either bruck or
+  544 |        recursive doubling for non-power of two and power of two nodes,
+  545 |        respectively.
+  546 |        - else use ring and neighbor exchange algorithms for odd and even
+  547 |        number of nodes, respectively.
+  548 |     */
+  549 |     if (total_dsize < 50000) {
+  550 |         if (pow2_size == communicator_size) {
+  551 |             return ompi_coll_base_allgather_intra_recursivedoubling(sbuf, scount, sdtype,
+  552 |                                                                     rbuf, rcount, rdtype,
+  553 |                                                                     comm, module);
+  554 |         } else {
+  555 |             return ompi_coll_base_allgather_intra_bruck(sbuf, scount, sdtype,
+  556 |                                                         rbuf, rcount, rdtype,
+  557 |                                                         comm, module);
+  558 |         }
+  559 |     } else {
+  560 |         if (communicator_size % 2) {
+  561 |             return ompi_coll_base_allgather_intra_ring(sbuf, scount, sdtype,
+  562 |                                                        rbuf, rcount, rdtype,
+  563 |                                                        comm, module);
+  564 |         } else {
+  565 |             return  ompi_coll_base_allgather_intra_neighborexchange(sbuf, scount, sdtype,
+  566 |                                                                     rbuf, rcount, rdtype,
+  567 |                                                                     comm, module);
+  568 |         }
+  569 |     }
+
+   Lines 571-593 hold an MPICH-2 style rule inside #if defined(USE_MPICH2_DECISION). It is
+   unreachable: both branches of the if/else above already return. USE_MPICH2_DECISION is
+   not defined anywhere else under ompi/ or config/ (grep, no matches).
+
+2. ALLTOALL: ompi_coll_tuned_alltoall_intra_dec_fixed  (coll_tuned_decision_fixed.c)
+  103 |     int communicator_size;
+  104 |     size_t dsize, block_dsize;
+  105 | #if 0
+  106 |     size_t total_dsize;
+  107 | #endif
+  108 | 
+  109 |     communicator_size = ompi_comm_size(comm);
+  110 | 
+  111 |     /* special case */
+  112 |     if (communicator_size==2) {
+  113 |         return ompi_coll_base_alltoall_intra_two_procs(sbuf, scount, sdtype,
+  114 |                                                        rbuf, rcount, rdtype,
+  115 |                                                        comm, module);
+  116 |     }
+  117 | 
+  118 |     /* Decision function based on measurement on Grig cluster at
+  119 |        the University of Tennessee (2GB MX) up to 64 nodes.
+  120 |        Has better performance for messages of intermediate sizes than the old one */
+  121 |     /* determine block size */
+  122 |     ompi_datatype_type_size(sdtype, &dsize);
+  123 |     block_dsize = dsize * (ptrdiff_t)scount;
+  124 | 
+  125 |     if ((block_dsize < (size_t) ompi_coll_tuned_alltoall_small_msg)
+  126 |                                               && (communicator_size > 12)) {
+  127 |         return ompi_coll_base_alltoall_intra_bruck(sbuf, scount, sdtype,
+  128 |                                                    rbuf, rcount, rdtype,
+  129 |                                                    comm, module);
+  130 | 
+  131 |     } else if (block_dsize < (size_t) ompi_coll_tuned_alltoall_intermediate_msg) {
+  132 |         return ompi_coll_base_alltoall_intra_basic_linear(sbuf, scount, sdtype,
+  133 |                                                           rbuf, rcount, rdtype,
+  134 |                                                           comm, module);
+  135 |     }
+  136 | 
+  137 |     return ompi_coll_base_alltoall_intra_pairwise(sbuf, scount, sdtype,
+  138 |                                                   rbuf, rcount, rdtype,
+  139 |                                                   comm, module);
+
+   Lines 141-158 hold the "previous decision" inside #if 0 (compiled out).
+
+3. ALLTOALL THRESHOLD DEFAULTS  (/home/apps/scratch/source/openmpi-2.1.1/ompi/mca/coll/tuned/coll_tuned_component.c)
+   57 | int   ompi_coll_tuned_alltoall_small_msg = 200;
+   58 | int   ompi_coll_tuned_alltoall_intermediate_msg = 3000;
+  145 |     ompi_coll_tuned_alltoall_small_msg = 200;
+  146 |     (void) mca_base_component_var_register(&mca_coll_tuned_component.super.collm_version,
+  147 |                                            "alltoall_small_msg",
+  148 |                                            "threshold (if supported) to decide if small MSGs alltoall algorithm will be used",
+  149 |                                            MCA_BASE_VAR_TYPE_INT, NULL, 0, 0,
+  150 |                                            OPAL_INFO_LVL_6,
+  151 |                                            MCA_BASE_VAR_SCOPE_READONLY,
+  152 |                                            &ompi_coll_tuned_alltoall_small_msg);
+  153 | 
+  154 |     ompi_coll_tuned_alltoall_intermediate_msg = 3000;
+  155 |     (void) mca_base_component_var_register(&mca_coll_tuned_component.super.collm_version,
+  156 |                                            "alltoall_intermediate_msg",
+  157 |                                            "threshold (if supported) to decide if intermediate MSGs alltoall algorithm will be used",
+  158 |                                            MCA_BASE_VAR_TYPE_INT, NULL, 0, 0,
+  159 |                                            OPAL_INFO_LVL_6,
+  160 |                                            MCA_BASE_VAR_SCOPE_READONLY,
+  161 |                                            &ompi_coll_tuned_alltoall_intermediate_msg);
+   ompi_info --param coll tuned --level 9 on the cluster prints the same current values:
+   coll_tuned_alltoall_small_msg "200", coll_tuned_alltoall_intermediate_msg "3000"
+   (data source: default), and coll_tuned_use_dynamic_rules "false".
+
+4. THE FIXED RULES ARE WHAT RUNS WITHOUT FLAGS  (/home/apps/scratch/source/openmpi-2.1.1/ompi/mca/coll/tuned/coll_tuned_module.c)
+   96 |     tuned_module->super.coll_allgather  = ompi_coll_tuned_allgather_intra_dec_fixed;
+   97 |     tuned_module->super.coll_allgatherv = ompi_coll_tuned_allgatherv_intra_dec_fixed;
+   98 |     tuned_module->super.coll_allreduce  = ompi_coll_tuned_allreduce_intra_dec_fixed;
+   99 |     tuned_module->super.coll_alltoall   = ompi_coll_tuned_alltoall_intra_dec_fixed;
+   ...
+  210 |     if (ompi_coll_tuned_use_dynamic_rules) {
+  211 |         OPAL_OUTPUT((ompi_coll_tuned_stream,"coll:tuned:module_init MCW & Dynamic"));
+  212 |         /**
+  213 |          * Reset it to 0, it will be enabled again if we discover any need for dynamic decisions.
+  214 |          */
+  215 |         ompi_coll_tuned_use_dynamic_rules = false;
+   ...
+  254 |         if( false == ompi_coll_tuned_use_dynamic_rules ) {
+  255 |             /* no real need for dynamic decisions */
+  256 |             OPAL_OUTPUT((ompi_coll_tuned_stream, "coll:tuned:module_enable switch back to fixed"
+  257 |                          " decision by lack of dynamic rules"));
+  258 |         }
+   Our "default" runs pass no coll_tuned flags, so use_dynamic_rules stays false and the
+   *_dec_fixed functions above are used. Forced runs set use_dynamic_rules=1 plus
+   coll_tuned_<coll>_algorithm=N.
+
+5. WHAT "scount" AND "dsize" ARE IN OUR RUNS  (OMB 7.5.3, /home/student4/BT2024209/pmlmpi/omb/src/osu-micro-benchmarks-7.5.3/c/mpi/collective/blocking/)
+   osu_allgather.c:
+   29 |     MPI_Datatype omb_curr_datatype = MPI_CHAR;
+  123 |             num_elements = size / mpi_type_size;
+   osu_alltoall.c:
+   30 |     MPI_Datatype omb_curr_datatype = MPI_CHAR;
+  128 |             num_elements = size / mpi_type_size;
+   Our sweep passed only "-f -m 1:1048576" (S6b also "-i 10 -x 2"), never -T, so the
+   datatype is MPI_CHAR: dsize = 1 and scount = the OMB message size in bytes. Hence
+     Allgather: total_dsize = msg_bytes * nprocs, compared with 50000 (strict <).
+     Alltoall:  block_dsize = msg_bytes, compared with 200 and 3000 (strict <).
+
+6. COMPARISON WITH OUR ANALYSIS (analysis/analyze.py, default_rule())
+   Our rule:  nprocs == 2 -> two_proc;
+              Allgather: msg*nprocs < 50000 -> recursive_doubling (power of two) else bruck;
+                         otherwise ring (odd nprocs) else neighbor;
+              Alltoall:  msg < 200 and nprocs > 12 -> modified_bruck; msg < 3000 -> linear;
+                         otherwise pairwise.
+   Source:    identical in every branch, threshold and comparison (strict <, "> 12").
+   RESULT: the 50,000 B Allgather threshold is confirmed (line 549). Nothing in the analysis,
+   tables or figures changes.
+   Mapping of source function names to our algorithm names, i.e. which function each forced
+   id (coll_tuned_<coll>_algorithm=N) calls. From the forced-algorithm switch statements in
+   coll_tuned_allgather_decision.c (lines 141-162) and coll_tuned_alltoall_decision.c
+   (lines 159-169) of the same tree:
+     allgather: 1 basic_linear = linear, 2 bruck, 3 recursivedoubling = recursive_doubling,
+                4 ring, 5 neighborexchange = neighbor, 6 two_procs = two_proc
+     alltoall:  1 basic_linear = linear, 2 pairwise, 3 bruck (ompi_info calls it
+                "modified_bruck"), 4 linear_sync, 5 two_procs = two_proc
+   So the default calls exactly the same functions as the forced runs it is compared with.
+   linear_sync (alltoall id 4) is never chosen by the fixed rule.
+
+   What the rule picks on our grid (message sizes 1 B - 1 MiB, powers of two):
+   Allgather
+   2 ranks: two_proc 1-1048576 B
+   4 ranks: recursive_doubling 1-8192 B; neighbor 16384-1048576 B
+   8 ranks: recursive_doubling 1-4096 B; neighbor 8192-1048576 B
+  16 ranks: recursive_doubling 1-2048 B; neighbor 4096-1048576 B
+  32 ranks: recursive_doubling 1-1024 B; neighbor 2048-1048576 B
+  64 ranks: recursive_doubling 1-512 B; neighbor 1024-1048576 B
+   Alltoall
+   2 ranks: two_proc 1-1048576 B
+   4 ranks: linear 1-2048 B; pairwise 4096-1048576 B
+   8 ranks: linear 1-2048 B; pairwise 4096-1048576 B
+  16 ranks: modified_bruck 1-128 B; linear 256-2048 B; pairwise 4096-1048576 B
+  32 ranks: modified_bruck 1-128 B; linear 256-2048 B; pairwise 4096-1048576 B
+  64 ranks: modified_bruck 1-128 B; linear 256-2048 B; pairwise 4096-1048576 B
+
+   Measured check (data/p4a_report_ib.txt, section 2): t(default)/t(algorithm named by the
+   rule) has median 1.000 (Allgather) and 0.998 (Alltoall), within +-5% in 244 and 241 of
+   252 IB configs each.
