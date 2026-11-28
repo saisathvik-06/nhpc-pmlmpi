@@ -2,6 +2,8 @@
 
 _Last updated: 2026-11-28 17:21 (Phase 3 closed: 842 of 842 sweep launches, 17,682 rows, re-checked against the cluster copies, all OK; next is Phase 4 analysis)_
 
+**Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit.
+
 ## Done
 
 ### Phase 0/1 (details in `CLUSTER_FACTS.md`)
