@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-11-28 23:55 (Phase 4a closed; Open MPI 2.1.1 default rules verified from the source, no change to results; next is Phase 4b, the IPoIB extension analysis)_
+_Last updated: 2026-11-29 19:00 (Phase 4b closed: Part B, IB vs IPoIB, and Q3 analysed; next is Phase 5, the paper draft)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -186,15 +186,120 @@ _Last updated: 2026-11-28 23:55 (Phase 4a closed; Open MPI 2.1.1 default rules v
   - Node split: we match on Allgather (82.3 vs 79.8) and fall short on Alltoall (76.9 vs 86.7).
   - The plain-language write-up is in the Phase 4a reply; it goes into the paper in Phase 5.
 
-## Next (Phase 4b: extension analysis, IPoIB)
-1. Run `analyze.py --transport ipoib` for the same Q1 numbers on IPoIB. 1-node configs don't exist there (intra-node only, run once under IB).
-2. Q2 (Part B): fraction of configs whose best algorithm changes between IB and IPoIB (2 and 4 nodes only); transport split (train IB, test IPoIB and the reverse) with regret vs an IPoIB-trained model; IPoIB learning curve (5/10/20/40/70%). Add the "RF (IB → IPoIB)" row to Table I; Fig. 2c (best algorithm per config, IB vs IPoIB) and 2d (regret of transferred vs local model, or the learning curve).
-3. Q3 is mostly answered for IB already (decidable fraction, decidable vs undecidable accuracy, single-best and threshold baselines); repeat it on IPoIB with the same number of repeats (use 3 of the 5 IPoIB repeats for the noise comparison, or state the difference).
-4. Things the analysis must state or handle:
-   - IPoIB 4n x 16 PPN Alltoall rows have `iters` = 10 (all others 1000 or 100).
-   - IB has 3 repeats, IPoIB 5: compare noise on the same number of repeats, or say so.
-   - 4-node runs include HT node compute00; 2-node runs don't.
-   - The S6b TCP stall is a Part B result in its own right: same hardware features, and the default costs up to about 700x the best algorithm.
+### Phase 4b (2026-11-29): Part B (IB vs IPoIB) and Q3
+- **Commands:**
+  - `py analysis/analyze.py --transport ipoib --out-tag ipoib` runs the Phase 4a pipeline on IPoIB (1482 s).
+  - `py analysis/analyze.py --part-b` runs Phase 4b on both sweeps (10 seeds, 1176 s).
+  - `--part-b --replot` rebuilds Fig. 2c/2d and Table I from the saved CSVs in seconds.
+- **Outputs:**
+  - `data/p4a_{report,configs,predictions,runs}_ipoib.*`; `paper/figs/fig2{a,b}_ipoib.pdf`; `paper/tables/table{1,2,3}_ipoib.tex`.
+  - `data/p4b_report.txt` holds every number below.
+  - `data/p4b_pairs.csv`: one row per multi-node config, with both oracles, the change flags, the costs and the transferred-RF choices.
+  - `data/p4b_runs.csv` (transport split, per seed), `data/p4b_lc.csv` (learning curve, per seed), `data/p4b_features_check.csv`.
+  - `paper/figs/fig2c.pdf`, `paper/figs/fig2d.pdf`, and **`paper/tables/table1.tex` (Table I with the Part B rows)**.
+- **Small code changes:**
+  - PDFs are now saved without a timestamp, so re-running gives byte-identical files. The IB tables are unchanged byte for byte; the IB figures differ only in that timestamp.
+  - The IPoIB node split now says "train on 2 nodes" (IPoIB has no 1-node runs). The rule is the same, `nodes <= 2`; only the label changed. The saved `p4a_report_ipoib.txt` still carries the old label, because it was written before the fix.
+- **Pairing:** 336 config pairs, 2 collectives x (2 and 4 nodes) x PPN 2/4/8/16 x 21 sizes. Both transports ran on the same hosts (2 nodes compute01+02; 4 nodes compute00/01/02/06), so a pair differs only in the BTL.
+
+#### B0. Hardware features (`data/p4b_features_check.csv`)
+- On all 4 hosts, PML-MPI's 10 static features are identical under IB and IPoIB: 40 of 40 host x feature pairs, and every run of a host gives the same value. The two PCIe features are "not measured" under both transports.
+- "threads" differs between hosts (40 on compute00), never between transports.
+- Memory bandwidth: IB vs IPoIB on the same host differ by 0.01–0.29%; between hosts the medians span 61,894 to 79,770 MB/s (29% apart).
+- What does change (Phase 2 point-to-point): 1 B latency 1.40 vs 13.96 µs (10.0x); 4 MiB bandwidth 3968 vs 1185 MB/s (0.30x).
+- So a PML-MPI model gets the same 14 inputs for an IB config and its IPoIB twin, and must pick the same algorithm for both.
+
+#### B1. Does the best algorithm change? (Q2)
+
+| | Allgather | Alltoall | Both |
+|---|---|---|---|
+| Best algorithm changes | 53 / 168 (31.5%) | 108 / 168 (64.3%) | 161 / 336 (47.9%) |
+| … beyond repeat noise¹ | 38 (22.6%) | 66 (39.3%) | 104 (31.0%) |
+| … with IPoIB's oracle from 3 of 5 repeats | 55 (32.7%) | 113 (67.3%) | 168 (50.0%) |
+| … among configs decidable on both² | 36 / 110 (32.7%) | 51 / 85 (60.0%) | 87 / 195 (44.6%) |
+| IB's best on IPoIB > 10% slower | 40 (23.8%) | 66 (39.3%) | 106 (31.5%) |
+| IB's best on IPoIB > 2x slower | 6 (3.6%) | 29 (17.3%) | 35 (10.4%) |
+| Mean cost of IB's best on IPoIB | 13.7% | 1903% (44.3% without 4n x 16) | 958% (28.6%) |
+| Median / max cost | 0.0% / 2.9x | 4.1% / 825x | 0.0% / 825x |
+| Reverse: IPoIB's best on IB, > 10% slower | 31 (18.5%), mean 9.0% | 65 (38.7%), mean 25.5% | 96 (28.6%), mean 17.3% |
+
+¹ Every IPoIB repeat of IPoIB's best beats every IPoIB repeat of IB's best. ² IPoIB judged on 3 repeats, the same number as IB.
+
+- **Where it changes:**
+  - Allgather mostly at 2–32 KiB: 24 of 40 configs change there, and 21 of those cost more than 10%. The biggest costs are ring → recursive doubling at 2 KiB (2.6–2.9x).
+  - Alltoall at every size. The 4n x 16 stall is the extreme: IB's linear_sync is 227–825x slower than modified Bruck on IPoIB at 128 B–2 KiB.
+- **The library default is transport-blind too.** Its timings still follow the fixed rule on IPoIB (median ratio 1.005; within ±5% in 281 of 336 configs).
+  - Its mean regret on these configs: IB 4.1% / 11.1%; IPoIB 5.1% / 1215% (47.1% without 4n x 16) for Allgather / Alltoall.
+
+#### Q1 on IPoIB (`data/p4a_report_ipoib.txt`; 168 configs per collective, 5 repeats)
+- RF (random 70/30, 10 seeds): acc 90.0 / 81.8%, regret 1.02 / 6.10%. On Allgather that's closer to PML-MPI's 88.8 than our IB number.
+- Default regret 5.5 / 1118%. Threshold rule 4.2 / 30.4%; the rules chosen were recursive doubling < 4 KiB ≤ neighbor, and modified Bruck < 8 KiB ≤ pairwise.
+- 10-fold OOF RF: acc 90.5 / 81.1%, regret 1.18 / 4.47%.
+- Node split (train 2 nodes, test 4): RF regret 2.35 / 324%. The Alltoall model never saw a 4n x 16 stall, and picks stalling algorithms at 4–64 KiB.
+- Feature importance: log2(size) 0.77 / 0.55; Alltoall shifts weight to PPN (0.22).
+
+#### B2. Transport split (`data/p4b_runs.csv`; 30% test sets of the target, 10 seeds)
+Acc % / mean regret %, Allgather | Alltoall (in brackets: without 4n x 16):
+
+| Selector | IB → IPoIB | IPoIB → IB |
+|---|---|---|
+| Library default | 78.4 / 5.5 \| 41.6 / 1118 (46.4) | 75.9 / 3.7 \| 42.0 / 11.2 |
+| One size threshold (target-fitted) | 78.4 / 4.2 \| 49.0 / 30.4 | 72.0 / 2.8 \| 62.5 / 13.1 |
+| **RF trained on the target (local)** | **90.0 / 1.0 \| 81.8 / 6.1** | **84.7 / 1.9 \| 83.1 / 1.7** |
+| **RF trained on the other transport** | **69.2 / 12.4 \| 35.1 / 1700 (42.2)** | **69.2 / 9.1 \| 35.7 / 24.3** |
+| Other transport's exhaustive table | 68.4 / 12.7 \| 34.7 / 1701 (42.5) | 68.6 / 9.4 \| 35.3 / 24.6 |
+| RF pooled, with the 2 network features | 87.1 / 2.0 \| 81.8 / 5.1 | 83.7 / 2.5 \| 83.1 / 1.4 |
+
+- **The transferred RF is effectively the other transport's exhaustive table.** Its accuracy and regret are within 1 point of the table's. So the model isn't failing: the labels are different.
+- **On IPoIB, the IB-trained model is worse than the library default and the one-threshold rule on Allgather** (12.4 vs 5.5 vs 4.2%). On Alltoall it's no better than the default once the stall configs are left out (42.2 vs 46.4%).
+- The median regret of the transferred model is 0 / 4.1%: it is exactly right in many configs and badly wrong in the rest. 21.8% / 39.8% of the test configs are more than 10% slow, against 2.7% / 2.4% for the local RF.
+- Scored on all IPoIB configs (it never saw an IPoIB label), the transferred RF has acc 68.7 / 36.2% and regret 13.5 / 1903%.
+- Training on all IB data instead (the 1-node configs too) changes nothing (12.7 / 1701%).
+- **Pooled RF with network features.** One RF trained on IB plus IPoIB data, with log10 of the measured latency and bandwidth as two extra features, gets within about 1 point of mean regret of the local models on both transports (accuracy within 3 points). With only two transports these features act as a transport flag, so this shows that *a* network feature that separates the transports is enough. It doesn't show that latency and bandwidth are the right ones in general.
+
+#### B3. Learning curve (`data/p4b_lc.csv`; IB → IPoIB, same test sets, nested random subsets of the 70% part)
+Mean regret % on the IPoIB test sets (acc %):
+
+| IPoIB configs used | 5% (8) | 10% (17) | 20% (34) | 40% (67) | 70% (117) | Transferred IB RF | Default |
+|---|---|---|---|---|---|---|---|
+| Allgather, IPoIB-only RF | 17.8 (68.0) | 11.3 (74.1) | 6.6 (76.5) | 4.3 (84.1) | 1.0 (90.0) | 12.4 (69.2) | 5.5 (78.4) |
+| Allgather, pooled + network | 11.8 (69.2) | 10.3 (70.8) | 8.5 (74.7) | 6.0 (81.0) | 2.0 (87.1) | | |
+| Alltoall, IPoIB-only RF | 102 (55.9) | 75.5 (66.9) | 23.9 (73.3) | 20.5 (78.6) | 6.1 (81.8) | 1700 (35.1) | 1118 (41.6) |
+| Alltoall, pooled + network | 817 (51.6) | 62.4 (65.1) | 12.8 (72.2) | 10.5 (80.4) | 5.1 (81.8) | | |
+
+- **17 IPoIB configs (10%) already beat the transferred IB model** on both accuracy and mean regret for Allgather (just: 11.3 vs 12.4%). For Alltoall 8 configs are enough.
+- Beating the library default on Allgather takes about 67 configs (40%).
+- Points with fewer than 25 configs use the RF's first grid point (scikit-learn defaults, 200 trees) instead of a grid search. The variance is large at 5–10%: s.d. over seeds is 11–14 points (Allgather) and about 150 (Alltoall).
+- Fig. 2d plots the means; the shaded bands are the 25–75% range over seeds.
+
+#### B4. Q3: is ML needed?
+- **Decidable fraction:**
+  - IB: 80.6 / 77.0% of all configs, 89.9 / 86.9% of multi-node configs.
+  - IPoIB: 54.8 / 47.0% on 5 repeats, 67.9 / 57.1% on 3 repeats (same count as IB).
+  - IPoIB noise is 4–6x IB's on the same number of repeats (7–9x on all 5): the oracle's repeat spread has a median of 5.7 / 4.3% on 3 repeats and 8.3 / 7.0% on 5, vs 0.9 / 1.0% for IB on the same configs.
+- **Trivial rules vs RF** (random 70/30 split, mean regret %, Allgather / Alltoall):
+  - IB: default 3.8 / 13.2; threshold 4.4 / 9.7; RF 2.0 / 1.3.
+  - IPoIB: default 5.5 / 1118; threshold 4.2 / 30.4; RF 1.0 / 6.1.
+  - **On Allgather a one-threshold rule (or the default) is within 2–3 points of the RF on both transports, so ML adds little.** On Alltoall it doesn't come close (9.7 vs 1.3 on IB, 30 vs 6 on IPoIB), so ML, or at least a richer table, is needed.
+- **Decidable vs undecidable** (10-fold OOF RF):
+  - IB: acc 85.2 / 92.1% on decidable configs vs 69.8 / 61.0% on undecidable ones, but the regret on undecidable configs is only 1.3 / 1.0%.
+  - IPoIB: decidable 90.0 / 95.8%; undecidable 91.2 / 68.0%, regret 0.27 / 1.69%.
+  - 73–98% of the default's total regret sits in decidable configs (IB 92.6 / 73.3%, IPoIB 80.1 / 97.7%). The RF's misses are mostly where the choice doesn't matter.
+  - The transferred IB RF on IPoIB loses most where it matters: regret 19.6% on decidable Allgather configs vs 6.1% on undecidable ones.
+
+## Next (Phase 5: paper draft)
+1. Draft the 2-page IEEE paper (shape of the HiPC model paper). Material:
+   - Table I: `paper/tables/table1.tex`.
+   - Fig. 2a/2b (IB): `fig2a_ib.pdf`, `fig2b_ib.pdf`. Fig. 2c/2d: `fig2c.pdf`, `fig2d.pdf`.
+   - The transport table: Phase 2 above.
+   - The B0 feature identity, which can go in one sentence or as a column of the transport table.
+2. Fig. 1 (pipeline diagram) isn't drawn yet.
+3. Decide whether to keep the reverse direction (IPoIB → IB) and the pooled-network row in the paper, or only in the text; space is tight.
+4. Stated deviations to carry into the paper:
+   - IPoIB 4n x 16 Alltoall uses `iters` = 10.
+   - IB has 3 repeats, IPoIB 5; the noise comparison uses 3 of 5.
+   - 4-node runs include the HT node compute00, on both transports, so the pairing is unaffected.
+   - The learning curve's small points skip the grid search.
 
 ## Decisions taken
 - 2026-11-27: Library = **Open MPI 2.1.1** as planned. 4.0.0rc5 isn't installed on the compute nodes, so there's no real alternative.
@@ -220,6 +325,12 @@ _Last updated: 2026-11-28 23:55 (Phase 4a closed; Open MPI 2.1.1 default rules v
   - Single-best and threshold rules are fitted on the training part of each split (two_proc excluded, since it's valid only at 2 ranks).
   - Gap to exhaustive = mean regret on held-out configs. Speedup over default = mean over configs of t(default)/t(choice) − 1.
   - Fig. 2a shows time relative to the fastest algorithm (crossovers are easy to see) rather than absolute time.
+- 2026-11-29 (Phase 4b, analysis definitions; my choices, change them if you disagree):
+  - Pairs = multi-node configs (2 and 4 nodes) measured on both transports. 1-node configs are left out of every Part B comparison: they are intra-node, so they'd be the same on both transports.
+  - Times on IPoIB = median of all 5 repeats. Decidability and noise are also reported on repeats 1–3, to match IB.
+  - Transport split: the target transport's 30% test sets are the same as Phase 4a's random split. For IPoIB the splits match exactly, so "RF trained on IPoIB" equals the Phase 4a IPoIB RF. The transferred RF trains on all 168 multi-node source configs per collective.
+  - Learning curve: nested random subsets of the 70% training part; fractions are of all 168 target configs per collective.
+  - Mean regret is kept as the headline (PML-MPI's metric). Because the IPoIB 4n x 16 stall dominates the Alltoall means, the median, the share of configs more than 10% slow, and the mean without 4n x 16 are always reported alongside it.
 - 2026-11-28 (your request): the remaining jobs run as a **PBS dependency chain** (`#PBS -W depend=afterany:...` inside the job file), ending with a catch-up job, so the sweep finishes without the laptop.
 
 ## Open questions / risks
@@ -227,7 +338,7 @@ _Last updated: 2026-11-28 23:55 (Phase 4a closed; Open MPI 2.1.1 default rules v
 - **compute07 unusable**, so at most 7 nodes, and the 8-node node-split run can't happen as planned (fallback: train 1–2 / test 4). Checked again 2026-11-28 00:15 and 00:30: compute07 is still listed "free" but doesn't run jobs; compute03/04/05 each hold a 16-core student2 job; only compute00/01/02/06 are free. So 8 nodes aren't available, and even 6 (train 1/2/4, test 6) isn't right now. Re-check at each job boundary.
 - **Node contention:** 4-node jobs need four of 01/02/03/04/06 free at once. If they aren't, compute00 is the agreed fallback (see Decisions).
 - Resolved: 4-node times were measured (factor 2.0–2.9 at PPN 16); the TCP many-to-many case was worse, as feared, and was handled with `-i 10` for S6b.
-- **IPoIB noise** is much larger than IB noise (see the transport table). On IPoIB, fewer configurations may be "decidable" (Q3).
+- Resolved (Phase 4b): **IPoIB noise** is 4–6x IB's on equal repeats, and only 57–68% of IPoIB configs are decidable on 3 repeats (vs 87–90% for IB on the same configs). The Part B "beyond noise" counts take this into account.
 - PCIe version/lanes can't be read without root.
 - Clocks are unsynchronised: compute01 ran about 12 min behind the master today. CSV timestamps come from the first node of each job and are approximate.
 - ssh sessions to the master that stay open for more than about 10 minutes get reset. Keep remote commands short and poll instead.

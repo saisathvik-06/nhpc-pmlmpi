@@ -71,8 +71,26 @@ Produced: `analysis/analyze.py` (config table, noise/decidability, leave-one-rep
 
 Produced: `data/ompi_default_rules.txt` (source path and provenance: the cluster's build tree, byte-identical to the release tarball, whose md5/sha1 match open-mpi.org; quoted lines of `coll_tuned_decision_fixed.c` for Allgather and Alltoall, the 200/3000 defaults from `coll_tuned_component.c`, the fixed-rule wiring in `coll_tuned_module.c`, OMB's `MPI_CHAR` default, the forced-id-to-function mapping, and the per-rank-count switch points on our grid). Result: the 50,000 B threshold and every other branch match `analyze.py`; no change to results. `analyze.py` comment now cites the source lines; STATUS updated.
 
-## P9. 2026-11-29, plain-language Phase 3 summary
+## P11. 2026-11-29, plain-language Phase 3 summary (first logged as a second "P9"; renumbered in P12)
 
 > ok now explain in very simple words to someone who has no clue whats going on. what have u achieved in this phase 3 what all did u do did we get anything positive results and all sort fo stuff explain . any useful results we got that will help us for extension maybe? explain all whatever u got from this phase 3
 
 Produced: a plain-language summary of Phase 3 in chat, with a first quick look at the sweep CSVs (default vs best per transport, how often the best algorithm differs between IB and IPoIB, cost of using IB's best algorithm on IPoIB). Preliminary only; Phase 4 redoes this with noise and decidability handled.
+
+## P12. 2026-11-29, Phase 4b (Part B: IB vs IPoIB, and Q3)
+
+> Phase 4b. Extend analyze.py for Part B and Q3: show that the extracted hardware features are identical under IB and IPoIB; fraction of configs where the best algorithm changes between transports; transport split (IB to IPoIB and back) vs locally trained models, in accuracy and regret; the learning curve; the trivial-rule baselines; accuracy on decidable vs undecidable configs. Produce figures 2c and 2d and add rows to Table I. Then tell me in plain words what the answer to "is link speed enough?" is, according to our data, including if the answer is "yes, the best algorithm hardly changes". Update STATUS.md and log this prompt.
+
+Produced:
+- **Code:** `analysis/analyze.py --part-b`, with these sections:
+  - B0: feature check from `data/features.json`.
+  - B1: best-algorithm change per config pair, with noise checks and a 3-repeat check, and the cost of keeping IB's best on IPoIB.
+  - B2: transport split in both directions (local RF, transferred RF, the source's exhaustive table, baselines, and a pooled RF with measured latency/bandwidth features).
+  - B3: IPoIB learning curve, 5–70%.
+  - B4: Q3 for both transports.
+  - Also: `--part-b --replot`; Table I with the Part B block; timestamp-free PDFs; transport-aware node-split labels.
+- **Run:** the Phase 4a pipeline on IPoIB, producing `data/p4a_*_ipoib.*`, `paper/figs/fig2{a,b}_ipoib.pdf` and `paper/tables/table{1,2,3}_ipoib.tex`.
+- **Data:** `data/p4b_report.txt`, `data/p4b_pairs.csv`, `data/p4b_runs.csv`, `data/p4b_lc.csv`, `data/p4b_features_check.csv`.
+- **Paper material:** `paper/figs/fig2c.pdf`, `paper/figs/fig2d.pdf`, `paper/tables/table1.tex`.
+- **Text:** the Phase 4b section of `STATUS.md`; the plain-language answer to "is link speed enough?" in chat.
+- **Housekeeping:** renumbered the duplicate P9 entry to P11.

@@ -1,0 +1,186 @@
+Phase 4a analysis, transport ipoib (analysis/analyze.py, 2026-11-29 18:15)
+Source: data/sweep_ipoib.csv, 9240 rows, 440 launches, 336 configs
+Repeats per (config, algorithm): min 5, max 5. iters values: [10, 100, 1000]
+Hosts: 2 node(s): compute01+compute02; 4 node(s): compute00+compute01+compute02+compute06
+
+== 1. Oracle and noise (CLAUDE.md 7.6) ==
+[allgather] 168 configs; forced algorithms: bruck, linear, neighbor, recursive_doubling, ring
+  oracle counts: recursive_doubling 100, neighbor 51, ring 12, linear 5
+  repeat spread (max-min)/median: oracle alg median 8.27%, p90 33.70%; all algs median 8.15%
+  best vs second-best gap: median 13.77%, p25 5.54%, p75 27.22%; gap < 2% in 20 of 168 configs
+  decidable (repeat ranges of best and second do not overlap): 92 of 168 (54.8%)
+  leave-one-repeat-out oracle: same pick as held-out repeat's best 84.3%; regret on held-out repeat mean 1.49%, median 0.00%
+    2 node(s): decidable 50.0%, oracle spread median 13.26%
+    4 node(s): decidable 59.5%, oracle spread median 5.83%
+[alltoall] 168 configs; forced algorithms: linear, linear_sync, modified_bruck, pairwise
+  oracle counts: modified_bruck 71, linear_sync 48, linear 35, pairwise 14
+  repeat spread (max-min)/median: oracle alg median 6.95%, p90 13.82%; all algs median 7.25%
+  best vs second-best gap: median 6.14%, p25 1.88%, p75 144.07%; gap < 2% in 47 of 168 configs
+  decidable (repeat ranges of best and second do not overlap): 79 of 168 (47.0%)
+  leave-one-repeat-out oracle: same pick as held-out repeat's best 78.0%; regret on held-out repeat mean 0.97%, median 0.00%
+    2 node(s): decidable 33.3%, oracle spread median 7.07%
+    4 node(s): decidable 60.7%, oracle spread median 6.27%
+
+== 2. What the library default runs (Open MPI 2.1.1 fixed rules) ==
+[allgather] t(default)/t(rule's algorithm): median 1.005, within +-5% in 148 of 168, within +-10% in 162; nearest forced algorithm = rule's in 152 of 168
+    off by >10%: 2n x 2 ppn, 65536 B: rule neighbor, ratio 1.10, nearest neighbor
+    off by >10%: 2n x 2 ppn, 262144 B: rule neighbor, ratio 1.13, nearest ring
+    off by >10%: 2n x 4 ppn, 512 B: rule recursive_doubling, ratio 0.87, nearest recursive_doubling
+    off by >10%: 2n x 8 ppn, 1 B: rule recursive_doubling, ratio 1.11, nearest linear
+    off by >10%: 4n x 2 ppn, 8192 B: rule neighbor, ratio 1.10, nearest neighbor
+    off by >10%: 4n x 2 ppn, 16384 B: rule neighbor, ratio 1.14, nearest ring
+  default picks the oracle in 134 of 168 configs (79.8%); default regret mean 5.14%, median 0.80%, max 82.9%
+  oracle's speedup over default (upper bound for any selector): mean 5.14%, 1 B-32 KiB only 5.48%
+[alltoall] t(default)/t(rule's algorithm): median 1.005, within +-5% in 133 of 168, within +-10% in 163; nearest forced algorithm = rule's in 139 of 168
+    off by >10%: 2n x 2 ppn, 1 B: rule linear, ratio 1.11, nearest linear_sync
+    off by >10%: 2n x 4 ppn, 4096 B: rule pairwise, ratio 1.15, nearest pairwise
+    off by >10%: 2n x 8 ppn, 32 B: rule modified_bruck, ratio 1.11, nearest modified_bruck
+    off by >10%: 4n x 2 ppn, 1024 B: rule linear, ratio 1.11, nearest linear_sync
+    off by >10%: 4n x 16 ppn, 131072 B: rule pairwise, ratio 1.44, nearest modified_bruck
+  default picks the oracle in 70 of 168 configs (41.7%); default regret mean 1215.42%, median 11.73%, max 70687.1%
+  oracle's speedup over default (upper bound for any selector): mean 1215.42%, 1 B-32 KiB only 1577.31%
+
+== 3. Random 70/30 split (test sets, mean +- s.d. over 10 seeds) ==
+[allgather] n_test = 51
+  selector             acc %  regret mean %    median       max  spd vs def %  x random  CV AUC invalid
+  Default        78.4 +- 3.7    5.51 +- 1.70      0.88      66.9   0.00 +-0.00      2.13      --     0.0
+  Random         20.0 +- 0.0  123.40 +- 3.40    106.98     356.8 -50.06 +-0.75      1.00      --     0.0
+  Single best    29.4 +- 0.0   26.22 +- 2.28     13.48     125.0 -12.60 +-1.50      1.84      --     0.0
+  Threshold      78.4 +- 4.3    4.19 +- 1.42      0.00      60.5   1.21 +-0.61      2.15      --     0.0
+  RF             90.0 +- 3.9    1.02 +- 0.55      0.00      28.1   4.44 +-1.36      2.21   0.978     0.0
+  GB             89.8 +- 2.4    1.01 +- 0.47      0.00      26.2   4.62 +-1.55      2.21   0.969     0.0
+  KNN            84.5 +- 6.0    3.65 +- 1.45      0.00      63.3   1.91 +-1.06      2.16   0.877     0.0
+  SVM            81.2 +-10.0    7.54 +-12.26      0.00      90.5   0.53 +-3.90      2.13   0.926     0.0
+  Oracle        100.0 +- 0.0    0.00 +- 0.00      0.00       0.0   5.51 +-1.70      2.23      --     0.0
+  Single best rules chosen: {'neighbor': 10}
+  Threshold rules chosen: {'recursive_doubling < 4096 B <= neighbor': 10}
+  RF most common best params: {'max_depth': 6, 'max_features': None, 'min_samples_leaf': 1}
+[alltoall] n_test = 51
+  selector             acc %  regret mean %    median       max  spd vs def %  x random  CV AUC invalid
+  Default        41.6 +- 4.6 1118.48 +-535.87     13.23   49010.0   0.00 +-0.00     23.77      --     0.0
+  Random         25.0 +- 0.0 2906.70 +-1117.59     85.68   51870.2 -22.67 +-4.36      1.00      --     0.0
+  Single best    41.2 +- 0.0   82.96 +- 8.85     26.32     356.9 1072.13 +-535.95     29.48      --     0.0
+  Threshold      49.0 +- 0.0   30.39 +- 2.81      1.57     161.8 1088.39 +-535.19     29.78      --     0.0
+  RF             81.8 +- 5.4    6.10 +- 9.13      0.00     236.6 1116.96 +-536.99     30.03   0.957     0.0
+  GB             80.4 +- 6.1    6.17 +- 9.06      0.00     237.3 1116.91 +-536.93     30.03   0.948     0.0
+  KNN            81.8 +- 5.5    4.79 +- 6.02      0.00     202.8 1116.37 +-536.48     30.03   0.930     0.0
+  SVM            82.0 +- 8.0    3.83 +- 4.36      0.00     145.4 1116.05 +-536.04     30.03   0.953     0.0
+  Oracle        100.0 +- 0.0    0.00 +- 0.00      0.00       0.0 1118.48 +-535.87     30.07      --     0.0
+  Single best rules chosen: {'modified_bruck': 10}
+  Threshold rules chosen: {'modified_bruck < 8192 B <= pairwise': 9, 'modified_bruck < 16384 B <= pairwise': 1}
+  RF most common best params: {'max_depth': 6, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+
+== 3. Node split: train 1-2 nodes, test 4 nodes (mean +- s.d. over 10 model seeds) ==
+[allgather] n_test = 84
+  selector             acc %  regret mean %    median       max  spd vs def %  x random  CV AUC invalid
+  Default        81.0 +- 0.0    5.32 +- 0.00      0.98      75.0   0.00 +-0.00      2.17      --     0.0
+  Random         20.0 +- 0.0  127.74 +- 0.00    109.54     382.0 -50.46 +-0.00      1.00      --     0.0
+  Single best    53.6 +- 0.0   54.85 +- 0.00      0.00     383.7 -15.94 +-0.00      1.78      --     0.0
+  Threshold      81.0 +- 0.0    4.05 +- 0.00      0.00      68.9   1.29 +-0.00      2.20      --     0.0
+  RF             83.1 +- 1.8    2.35 +- 0.74      0.00      37.6   3.21 +-0.76      2.23   0.938     0.0
+  GB             83.2 +- 4.0    2.31 +- 1.04      0.00      34.7   3.34 +-0.81      2.23   0.947     0.0
+  KNN            81.0 +- 2.5    4.61 +- 0.50      0.00      68.9   0.95 +-0.41      2.19   0.847     0.0
+  SVM            66.4 +- 6.0   31.78 +-18.37      0.00     305.8  -7.56 +-5.32      1.96   0.912     0.0
+  Oracle        100.0 +- 0.0    0.00 +- 0.00      0.00       0.0   5.32 +-0.00      2.28      --     0.0
+  Single best rules chosen: {'recursive_doubling': 10}
+  Threshold rules chosen: {'recursive_doubling < 4096 B <= neighbor': 10}
+  RF most common best params: {'max_depth': None, 'max_features': None, 'min_samples_leaf': 2}
+[alltoall] n_test = 84
+  selector             acc %  regret mean %    median       max  spd vs def %  x random  CV AUC invalid
+  Default        45.2 +- 0.0 2383.60 +- 0.00      5.49   70687.1   0.00 +-0.00     50.84      --     0.0
+  Random         25.0 +- 0.0 6343.36 +- 0.00    106.42   56690.1 -30.03 +-0.00      1.00      --     0.0
+  Single best    27.4 +- 0.0 12464.40 +- 0.00     61.46  111726.6  -5.54 +-0.00      1.19      --     0.0
+  Threshold      63.1 +- 0.0  346.96 +- 0.00      0.00   13667.8 2368.61 +-0.00     62.59      --     0.0
+  RF             72.0 +- 2.5  323.71 +- 8.51      0.00   13647.9 2374.42 +-1.40     62.76   0.974     0.0
+  GB             68.1 +- 2.7  334.17 +- 0.86      0.00   13647.9 2372.17 +-0.62     62.68   0.956     0.0
+  KNN            67.9 +- 0.0  336.63 +- 0.00      0.00   13647.9 2372.40 +-0.00     62.69   0.970     0.0
+  SVM            31.1 +-14.5 12509.71 +-19.96     25.81  113709.2   3.11 +-8.20      1.43   0.975     0.0
+  Oracle        100.0 +- 0.0    0.00 +- 0.00      0.00       0.0 2383.60 +-0.00     64.43      --     0.0
+  Single best rules chosen: {'linear_sync': 10}
+  Threshold rules chosen: {'modified_bruck < 4096 B <= linear_sync': 10}
+  RF most common best params: {'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 2}
+
+== 4. RF 10-fold out-of-fold predictions (nested grid search), 10 seeds ==
+[allgather] acc 90.5 +- 1.3%, regret mean 1.18% (median 0.00%), speedup over default 4.02%, x random 2.22
+  decidable configs (92): RF acc 90.0%, regret mean 1.92%; default acc 77.2%, regret 7.52%
+  undecidable configs (76): RF acc 91.2%, regret mean 0.27%; default acc 82.9%, regret 2.26%
+  per (nodes x PPN), mean over 21 sizes: speedup over default of RF (OOF) / oracle; RF regret
+    2n x  2: RF  +7.70%  oracle +10.77%  RF regret  2.60%  default regret  10.77%
+    2n x  4: RF  +0.63%  oracle  +0.99%  RF regret  0.35%  default regret   0.99%
+    2n x  8: RF  +4.48%  oracle  +4.72%  RF regret  0.24%  default regret   4.72%
+    2n x 16: RF  +3.04%  oracle  +3.35%  RF regret  0.47%  default regret   3.35%
+    4n x  2: RF  +3.40%  oracle  +4.88%  RF regret  1.73%  default regret   4.88%
+    4n x  4: RF  +2.99%  oracle  +4.29%  RF regret  1.57%  default regret   4.29%
+    4n x  8: RF  +3.83%  oracle  +4.37%  RF regret  0.62%  default regret   4.37%
+    4n x 16: RF  +6.11%  oracle  +7.73%  RF regret  1.82%  default regret   7.73%
+[alltoall] acc 81.1 +- 1.5%, regret mean 4.47% (median 0.00%), speedup over default 1213.70%, x random 33.15
+  decidable configs (79): RF acc 95.8%, regret mean 7.59%; default acc 65.8%, regret 2526.12%
+  undecidable configs (89): RF acc 68.0%, regret mean 1.69%; default acc 20.2%, regret 52.00%
+  per (nodes x PPN), mean over 21 sizes: speedup over default of RF (OOF) / oracle; RF regret
+    2n x  2: RF +52.98%  oracle +53.16%  RF regret  0.09%  default regret  53.16%
+    2n x  4: RF +47.01%  oracle +47.66%  RF regret  0.62%  default regret  47.66%
+    2n x  8: RF +39.99%  oracle +40.32%  RF regret  0.20%  default regret  40.32%
+    2n x 16: RF +45.33%  oracle +47.87%  RF regret  2.28%  default regret  47.87%
+    4n x  2: RF +58.04%  oracle +58.69%  RF regret  0.40%  default regret  58.69%
+    4n x  4: RF +38.68%  oracle +38.85%  RF regret  0.18%  default regret  38.85%
+    4n x  8: RF +35.80%  oracle +43.12%  RF regret 29.59%  default regret  43.12%
+    4n x 16: RF +9391.80%  oracle +9393.72%  RF regret  2.36%  default regret 9393.72%
+
+== 5. Per message size at 4 nodes x 16 PPN (the largest scale we have) ==
+[allgather]     bytes oracle             default runs       def reg%  RFnode%   RFoof%   rand x  decid.
+          1 linear             recursive_doubling      7.8      4.3      0.0     2.81      no
+          2 linear             recursive_doubling      6.9      3.8      0.4     2.80      no
+          4 linear             recursive_doubling      5.3      1.1      0.0     2.74      no
+          8 linear             recursive_doubling     10.4      7.6      0.0     2.70     yes
+         16 linear             recursive_doubling      8.5      7.0      0.0     2.70     yes
+         32 recursive_doubling recursive_doubling      1.0      0.0     10.2     2.55     yes
+         64 recursive_doubling recursive_doubling      1.0      0.0      0.0     2.67     yes
+        128 recursive_doubling recursive_doubling      0.5      0.0      0.0     2.81     yes
+        256 recursive_doubling recursive_doubling      0.1      0.0      0.0     2.99     yes
+        512 recursive_doubling recursive_doubling      0.5      0.0      0.0     3.12     yes
+       1024 recursive_doubling neighbor               24.5      0.0      0.0     3.31      no
+       2048 neighbor           neighbor                0.8     20.4     20.4     3.35     yes
+       4096 neighbor           neighbor                0.2      0.0      0.0     4.82     yes
+       8192 neighbor           neighbor                0.7      0.0      0.0     2.71     yes
+      16384 neighbor           neighbor                0.9      0.0      0.0     2.86     yes
+      32768 ring               neighbor               75.0      6.9      0.0     3.07     yes
+      65536 neighbor           neighbor                0.9      0.0      0.0     2.48     yes
+     131072 neighbor           neighbor               -0.1      0.0      0.0     2.41     yes
+     262144 neighbor           neighbor                0.3      0.0      0.0     2.61     yes
+     524288 ring               neighbor                5.0      4.9      4.9     2.59     yes
+    1048576 ring               neighbor               12.3     10.4      2.3     2.55     yes
+  RF node split vs default: mean speedup 4.69%, best 1.68x, worst 0.84x; 1 B-32 KiB mean 5.96%
+  RF node split vs random: mean 2.81x, max 4.82x (1 B-32 KiB mean 2.92x)
+[alltoall]     bytes oracle             default runs       def reg%  RFnode%   RFoof%   rand x  decid.
+          1 modified_bruck     modified_bruck         -2.1      0.0      0.0   481.30     yes
+          2 modified_bruck     modified_bruck          2.1      0.0      0.0   567.90     yes
+          4 modified_bruck     modified_bruck         -1.5      0.0      0.0   539.89     yes
+          8 modified_bruck     modified_bruck          1.0      0.0      0.0   519.97     yes
+         16 modified_bruck     modified_bruck         -0.9      0.0      0.0   515.96     yes
+         32 modified_bruck     modified_bruck         -1.6      0.0      0.0   519.42     yes
+         64 modified_bruck     modified_bruck          1.4      0.0      0.0   494.82     yes
+        128 modified_bruck     modified_bruck          2.2      0.0      0.0   413.15     yes
+        256 modified_bruck     linear              70687.1      0.0      0.0   394.54     yes
+        512 modified_bruck     linear              62161.4      0.0      0.0   341.76     yes
+       1024 modified_bruck     linear              44581.4      0.0      0.0   232.38     yes
+       2048 modified_bruck     linear              19683.4      0.0      0.0   107.22     yes
+       4096 modified_bruck     pairwise              101.8  13647.9      0.0    69.54     yes
+       8192 modified_bruck     pairwise               12.7   6929.5     13.5    35.57     yes
+      16384 pairwise           pairwise                2.0   2933.2     36.1    15.79     yes
+      32768 pairwise           pairwise               -7.1   2102.6      0.0    11.61     yes
+      65536 pairwise           pairwise                0.7    980.3      0.0     6.06     yes
+     131072 pairwise           pairwise               44.3      0.0      0.0     2.21      no
+     262144 pairwise           pairwise                3.7      0.0      0.0     3.43     yes
+     524288 pairwise           pairwise               -2.8      0.0      0.0     2.69     yes
+    1048576 pairwise           pairwise               -1.0      0.0      0.0     1.94     yes
+  RF node split vs default: mean speedup 9365.62%, best 707.87x, worst 0.01x; 1 B-32 KiB mean 12295.29%
+  RF node split vs random: mean 244.82x, max 567.90x (1 B-32 KiB mean 320.65x)
+
+== 6. RF Gini feature importance (all configs, best grid params, mean over seeds) ==
+[allgather] log2_msg 0.772+-0.004, nprocs 0.191+-0.004, ppn 0.031+-0.003, nodes 0.006+-0.001
+[alltoall] log2_msg 0.546+-0.023, ppn 0.218+-0.018, nprocs 0.200+-0.009, nodes 0.036+-0.002
+  (Hardware features are constant within one cluster, so they would get zero importance;
+   'threads' differs only on compute00, which appears only in 4-node runs.)
+
+Wrote data/p4a_{configs,predictions,runs}_ipoib.csv, paper/figs/fig2{a,b}_ipoib.pdf, paper/tables/table{1,2,3}_ipoib.tex
+Run time 1482 s

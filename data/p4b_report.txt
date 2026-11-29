@@ -1,0 +1,205 @@
+Phase 4b analysis: Part B (IB vs IPoIB) and Q3 (analysis/analyze.py --part-b, 2026-11-29 18:31)
+  ib: data/sweep_ib.csv, 8442 rows, 504 configs, repeats [1, 2, 3], iters [100, 1000]
+  ipoib: data/sweep_ipoib.csv, 9240 rows, 336 configs, repeats [1, 2, 3, 4, 5], iters [10, 100, 1000]
+  IPoIB 4 nodes x 16 PPN Alltoall rows use iters = 10 (S6b rerun); all else 1000/100.
+  Pairing: multi-node configs exist under both transports on the same hosts (2 nodes compute01+02, 4 nodes compute00/01/02/06); 1-node runs are intra-node (shared memory) and were run once, under IB.
+
+== B0. PML-MPI's hardware features under IB and under IPoIB (data/features.json) ==
+  Hosts: compute00, compute01, compute02, compute06 (every host used by the sweep). Runs per host: IB 3/5/5/4, IPoIB 4/6/6/4.
+  BTL the script ran under: IB 'openib,vader,self', IPoIB 'tcp,vader,self'.
+  Static features (10, of which 2 not measurable): identical under both transports in 40 of 40 host x feature pairs; same value in every run of a host: True.
+    cpu_max_clock   3100.0000
+    l3_cache        25600K
+    cores           20
+    threads         20, 40  (differs between hosts, never between transports)
+    sockets         2
+    numa_nodes      2
+    pcie_lanes      not_measured
+    pcie_version    not_measured
+    hca_link_speed  10.0_Gbps_(4)
+    hca_link_width  4X_(2)
+  Memory bandwidth (triad, median of all runs): IB vs IPoIB on the same host differ by 0.01% to 0.29%; between hosts 61894 to 79770 MB/s (29% apart).
+  What does change (Phase 2, osu_latency/osu_bw, compute01-compute02, median of 3): 1 B latency IB 1.40 us vs IPoIB 13.96 us (10.0x); 4 MiB bandwidth 3968 vs 1185 MB/s (0.30x).
+  => A PML-MPI model gets the same 14 inputs for an IB config and its IPoIB twin (memory bandwidth within 0.3%, far below the node-to-node spread), so it must pick the same algorithm for both.
+
+== B1. Does the best algorithm change between IB and IPoIB? (Q2) ==
+  IPoIB default rule check: t(default)/t(rule's algorithm) median 1.005, within +-5% in 281 of 336 configs (the default is transport-blind too).
+[allgather] 168 config pairs (2 and 4 nodes x PPN 2/4/8/16 x 21 sizes)
+  best algorithm changes: 53 (31.5%); beyond repeat noise: 38 (22.6%); with IPoIB's oracle from 3 repeats: 55 (32.7%)
+  IB's best algorithm used on IPoIB: slower than IPoIB's best by >5% in 44 (26.2%), >10% in 40 (23.8%), >2x in 6 (3.6%), >10x in 0
+  that cost (= regret of an exhaustive IB table on IPoIB): mean 13.7%, median 0.00%, max 2.9x; mean without 4n x 16: 13.0%
+  reverse (IPoIB's best used on IB): changes beyond IB noise 47 (28.0%), >10% slower in 31 (18.5%), mean 9.0%, median 0.00%, max 3.03x
+  among configs decidable on both (IPoIB judged on 3 repeats, 110): changed 36 (32.7%)
+  library default regret on the same configs: IB mean 4.07% (median 0.37%), IPoIB mean 5.1% (median 0.80%, without 4n x 16 4.77%)
+    1 B-1 KiB     changed  14 of  88, beyond noise   7, cost >10%   7, mean cost      3.4%
+    2-32 KiB      changed  24 of  40, beyond noise  22, cost >10%  21, mean cost     43.0%
+    64 KiB-1 MiB  changed  15 of  40, beyond noise   9, cost >10%  12, mean cost      7.0%
+    2n x  2       changed  10 of  21, beyond noise   6, cost >10%   7, mean cost     12.2%
+    2n x  4       changed   4 of  21, beyond noise   3, cost >10%   3, mean cost     10.5%
+    2n x  8       changed   7 of  21, beyond noise   6, cost >10%   6, mean cost     15.9%
+    2n x 16       changed   7 of  21, beyond noise   6, cost >10%   6, mean cost     15.6%
+    4n x  2       changed   5 of  21, beyond noise   2, cost >10%   4, mean cost      6.7%
+    4n x  4       changed   5 of  21, beyond noise   5, cost >10%   5, mean cost     14.2%
+    4n x  8       changed   5 of  21, beyond noise   4, cost >10%   4, mean cost     16.0%
+    4n x 16       changed  10 of  21, beyond noise   6, cost >10%   5, mean cost     18.3%
+  oracle on IB (rows) vs on IPoIB (columns):
+    oracle_ipoib        linear  neighbor  recursive_doubling  ring
+    oracle_ib                                                     
+    neighbor                 0        34                  10     7
+    recursive_doubling       5         3                  77     1
+    ring                     0        14                  13     4
+  largest costs: 4n x 8 2048 B ring->recursive_doubling 2.9x; 2n x 16 2048 B ring->recursive_doubling 2.8x; 2n x 8 2048 B ring->recursive_doubling 2.8x; 4n x 4 2048 B ring->recursive_doubling 2.6x; 4n x 16 2048 B ring->neighbor 2.3x
+[alltoall] 168 config pairs (2 and 4 nodes x PPN 2/4/8/16 x 21 sizes)
+  best algorithm changes: 108 (64.3%); beyond repeat noise: 66 (39.3%); with IPoIB's oracle from 3 repeats: 113 (67.3%)
+  IB's best algorithm used on IPoIB: slower than IPoIB's best by >5% in 74 (44.0%), >10% in 66 (39.3%), >2x in 29 (17.3%), >10x in 7
+  that cost (= regret of an exhaustive IB table on IPoIB): mean 1903.2%, median 4.14%, max 825.2x; mean without 4n x 16: 44.3%
+  reverse (IPoIB's best used on IB): changes beyond IB noise 98 (58.3%), >10% slower in 65 (38.7%), mean 25.5%, median 4.30%, max 2.66x
+  among configs decidable on both (IPoIB judged on 3 repeats, 85): changed 51 (60.0%)
+  library default regret on the same configs: IB mean 11.09% (median 4.21%), IPoIB mean 1215.4% (median 11.73%, without 4n x 16 47.10%)
+    1 B-1 KiB     changed  57 of  88, beyond noise  36, cost >10%  36, mean cost   3123.9%
+    2-32 KiB      changed  25 of  40, beyond noise  10, cost >10%   9, mean cost   1086.1%
+    64 KiB-1 MiB  changed  26 of  40, beyond noise  20, cost >10%  21, mean cost     34.7%
+    2n x  2       changed  14 of  21, beyond noise   3, cost >10%   3, mean cost     19.6%
+    2n x  4       changed  19 of  21, beyond noise   3, cost >10%   3, mean cost     15.5%
+    2n x  8       changed  19 of  21, beyond noise  17, cost >10%  17, mean cost     82.8%
+    2n x 16       changed  11 of  21, beyond noise   7, cost >10%   8, mean cost     87.4%
+    4n x  2       changed  10 of  21, beyond noise   2, cost >10%   2, mean cost      8.0%
+    4n x  4       changed  18 of  21, beyond noise  18, cost >10%  17, mean cost     49.1%
+    4n x  8       changed  10 of  21, beyond noise   9, cost >10%   9, mean cost     47.4%
+    4n x 16       changed   7 of  21, beyond noise   7, cost >10%   7, mean cost  14915.9%
+  oracle on IB (rows) vs on IPoIB (columns):
+    oracle_ipoib    linear  linear_sync  modified_bruck  pairwise
+    oracle_ib                                                    
+    linear              12           16               4         0
+    linear_sync         16           16              48         1
+    modified_bruck       0            0              19         0
+    pairwise             7           16               0        13
+  largest costs: 4n x 16 128 B linear_sync->modified_bruck 825.2x; 4n x 16 256 B linear_sync->modified_bruck 784.1x; 4n x 16 512 B linear_sync->modified_bruck 670.0x; 4n x 16 1024 B linear_sync->modified_bruck 426.8x; 4n x 16 2048 B linear_sync->modified_bruck 226.6x
+[both] 336 config pairs (2 and 4 nodes x PPN 2/4/8/16 x 21 sizes)
+  best algorithm changes: 161 (47.9%); beyond repeat noise: 104 (31.0%); with IPoIB's oracle from 3 repeats: 168 (50.0%)
+  IB's best algorithm used on IPoIB: slower than IPoIB's best by >5% in 118 (35.1%), >10% in 106 (31.5%), >2x in 35 (10.4%), >10x in 7
+  that cost (= regret of an exhaustive IB table on IPoIB): mean 958.4%, median 0.00%, max 825.2x; mean without 4n x 16: 28.6%
+  reverse (IPoIB's best used on IB): changes beyond IB noise 145 (43.2%), >10% slower in 96 (28.6%), mean 17.3%, median 0.00%, max 3.03x
+  among configs decidable on both (IPoIB judged on 3 repeats, 195): changed 87 (44.6%)
+  library default regret on the same configs: IB mean 7.58% (median 0.73%), IPoIB mean 610.3% (median 3.31%, without 4n x 16 25.93%)
+
+== B2. Transport split: train on one transport, test on the other (Q2) ==
+  Test sets: random 30% of the target transport's multi-node configs (stratified), 10 seeds. 'RF local' = RF trained on the other 70% of the target. 'RF transfer' = RF trained on all multi-node configs of the source (the same feature vectors, labels from the other transport). 'Source exhaustive table' = the source's measured best algorithm. 'RF pooled + net' = one RF on source + target training data with two extra features, log10 of measured 1 B latency and 4 MiB bandwidth (with two transports these act as a transport flag). Single best / threshold fitted on the target's 70%.
+[IB -> IPoIB]
+  allgather, n_test = 51 (mean over seeds; regret in %)
+    selector                              acc %     regret mean   median >10% slow   no 4nx16   spd def
+    Default                         78.4 +- 3.7     5.51 +-  1.7     0.88     13.9%       4.88      0.0%
+    Random                          20.0 +- 0.0   123.40 +-  3.4   106.98    100.0%     113.79    -50.1%
+    Single best                     29.4 +- 0.0    26.22 +-  2.3    13.48     53.3%      21.07    -12.6%
+    Threshold                       78.4 +- 4.3     4.19 +-  1.4     0.00     10.8%       3.58      1.2%
+    RF local                        90.0 +- 3.9     1.02 +-  0.5     0.00      2.7%       0.98      4.4%
+    RF transfer                     69.2 +- 7.3    12.40 +-  4.6     0.00     21.8%      11.63     -3.0%
+    RF transfer, all source data    68.4 +- 6.4    12.71 +-  4.3     0.00     22.5%      11.80     -3.2%
+    Source exhaustive table         68.4 +- 6.4    12.71 +-  4.3     0.00     22.5%      11.80     -3.2%
+    RF pooled + net                 87.1 +- 6.5     2.04 +-  1.6     0.00      5.1%       1.82      3.5%
+    Oracle                         100.0 +- 0.0     0.00 +-  0.0     0.00      0.0%       0.00      5.5%
+    Single best rules: {'neighbor': 10}
+    Threshold rules: {'recursive_doubling < 4096 B <= neighbor': 10}
+  alltoall, n_test = 51 (mean over seeds; regret in %)
+    selector                              acc %     regret mean   median >10% slow   no 4nx16   spd def
+    Default                         41.6 +- 4.6  1118.48 +-535.9    13.23     51.6%      46.42      0.0%
+    Random                          25.0 +- 0.0  2906.70 +-1117.6    85.68    100.0%     110.29    -22.7%
+    Single best                     41.2 +- 0.0    82.96 +-  8.9    26.32     52.7%      89.06   1072.1%
+    Threshold                       49.0 +- 0.0    30.39 +-  2.8     1.57     44.9%      33.49   1088.4%
+    RF local                        81.8 +- 5.4     6.10 +-  9.1     0.00      2.4%       6.70   1117.0%
+    RF transfer                     35.1 +- 4.8  1700.45 +-765.0     4.05     39.8%      42.24     11.3%
+    RF transfer, all source data    35.5 +- 4.0  1700.65 +-764.6     4.19     39.8%      42.47     11.1%
+    Source exhaustive table         34.7 +- 4.6  1700.65 +-765.1     4.04     39.4%      42.46     11.6%
+    RF pooled + net                 81.8 +- 4.6     5.07 +-  7.2     0.00      2.2%       5.59   1117.2%
+    Oracle                         100.0 +- 0.0     0.00 +-  0.0     0.00      0.0%       0.00   1118.5%
+    Single best rules: {'modified_bruck': 10}
+    Threshold rules: {'modified_bruck < 8192 B <= pairwise': 9, 'modified_bruck < 16384 B <= pairwise': 1}
+[IPoIB -> IB]
+  allgather, n_test = 51 (mean over seeds; regret in %)
+    selector                              acc %     regret mean   median >10% slow   no 4nx16   spd def
+    Default                         75.9 +- 3.2     3.71 +-  1.2     0.34     10.0%       3.51      0.0%
+    Random                          20.0 +- 0.0    74.44 +-  5.2    61.71    100.0%      64.41    -36.9%
+    Single best                     31.4 +- 0.0    32.92 +-  6.8     6.42     45.5%      27.91    -13.1%
+    Threshold                       72.0 +- 2.5     2.78 +-  1.1     0.00     10.0%       2.37      0.9%
+    RF local                        84.7 +- 4.6     1.85 +-  1.3     0.00      4.9%       1.72      2.0%
+    RF transfer                     69.2 +- 4.5     9.14 +-  3.1     0.00     18.4%       6.94     -2.8%
+    Source exhaustive table         68.6 +- 4.7     9.37 +-  3.4     0.00     19.0%       7.58     -3.0%
+    RF pooled + net                 83.7 +- 4.6     2.49 +-  2.1     0.00      5.5%       1.74      1.6%
+    Oracle                         100.0 +- 0.0     0.00 +-  0.0     0.00      0.0%       0.00      3.7%
+    Single best rules: {'neighbor': 10}
+    Threshold rules: {'recursive_doubling < 512 B <= neighbor': 7, 'recursive_doubling < 1024 B <= neighbor': 3}
+  alltoall, n_test = 51 (mean over seeds; regret in %)
+    selector                              acc %     regret mean   median >10% slow   no 4nx16   spd def
+    Default                         42.0 +- 2.1    11.21 +-  2.1     3.95     31.2%      12.11      0.0%
+    Random                          25.0 +- 0.0    62.52 +-  2.8    56.61    100.0%      56.72    -29.6%
+    Single best                     47.1 +- 0.0    15.92 +-  2.8     0.81     29.6%       7.66      2.1%
+    Threshold                       62.5 +- 2.3    13.10 +-  2.6     0.00     22.4%       5.62      3.9%
+    RF local                        83.1 +- 3.9     1.69 +-  1.0     0.00      3.9%       1.32      9.9%
+    RF transfer                     35.7 +- 5.5    24.27 +-  3.7     3.99     39.2%      22.79     -4.6%
+    Source exhaustive table         35.3 +- 5.0    24.60 +-  2.9     4.29     39.4%      23.17     -4.8%
+    RF pooled + net                 83.1 +- 5.1     1.35 +-  0.7     0.00      3.1%       1.30     10.1%
+    Oracle                         100.0 +- 0.0     0.00 +-  0.0     0.00      0.0%       0.00     11.2%
+    Single best rules: {'linear_sync': 10}
+    Threshold rules: {'linear_sync < 32768 B <= pairwise': 5, 'linear_sync < 16384 B <= pairwise': 3, 'linear_sync < 65536 B <= pairwise': 2}
+  Transferred RF over ALL target configs (it never saw a target label; mean over seeds):
+    ib->ipoib    allgather acc 68.7%, regret mean 13.50%, median 0.00%, >10% slow 23.2%
+    ib->ipoib    alltoall  acc 36.2%, regret mean 1903.31%, median 4.52%, >10% slow 41.1%
+    ipoib->ib    allgather acc 69.5%, regret mean 9.40%, median 0.00%, >10% slow 19.0%
+    ipoib->ib    alltoall  acc 36.5%, regret mean 25.28%, median 4.40%, >10% slow 38.7%
+
+== B3. Learning curve on IPoIB: how many IPoIB samples close the gap? (Q2) ==
+[allgather] transferred IB RF: acc 69.2%, regret mean 12.40% (median 0.00%, >10% slow 21.8%); library default: acc 78.4%, regret mean 5.51%
+     frac    n | RF trained on IPoIB samples only         | RF on IB + IPoIB samples, network features
+       5%    8 | acc  68.0 regret    17.83 (sd   13.6) med  0.53 | acc  69.2 regret    11.79 (sd    4.6) med  0.00
+      10%   17 | acc  74.1 regret    11.28 (sd   10.7) med  0.00 | acc  70.8 regret    10.27 (sd    6.0) med  0.00
+      20%   34 | acc  76.5 regret     6.61 (sd    3.6) med  0.00 | acc  74.7 regret     8.50 (sd    5.3) med  0.00
+      40%   67 | acc  84.1 regret     4.27 (sd    4.0) med  0.00 | acc  81.0 regret     6.02 (sd    4.3) med  0.00
+      70%  117 | acc  90.0 regret     1.02 (sd    0.5) med  0.00 | acc  87.1 regret     2.04 (sd    1.6) med  0.00
+  RF local beats the transferred IB RF on both mean regret and accuracy from: 10% (17 IPoIB configs)
+  RF pooled + net beats the transferred IB RF on both mean regret and accuracy from: 10% (17 IPoIB configs)
+[alltoall] transferred IB RF: acc 35.1%, regret mean 1700.45% (median 4.05%, >10% slow 39.8%); library default: acc 41.6%, regret mean 1118.48%
+     frac    n | RF trained on IPoIB samples only         | RF on IB + IPoIB samples, network features
+       5%    8 | acc  55.9 regret   102.18 (sd  149.1) med  0.39 | acc  51.6 regret   817.18 (sd  889.5) med  0.54
+      10%   17 | acc  66.9 regret    75.52 (sd  148.2) med  0.00 | acc  65.1 regret    62.37 (sd  138.3) med  0.07
+      20%   34 | acc  73.3 regret    23.89 (sd   22.3) med  0.00 | acc  72.2 regret    12.77 (sd   13.0) med  0.00
+      40%   67 | acc  78.6 regret    20.45 (sd   25.0) med  0.00 | acc  80.4 regret    10.51 (sd   14.3) med  0.00
+      70%  117 | acc  81.8 regret     6.10 (sd    9.1) med  0.00 | acc  81.8 regret     5.07 (sd    7.2) med  0.00
+  RF local beats the transferred IB RF on both mean regret and accuracy from: 5% (8 IPoIB configs)
+  RF pooled + net beats the transferred IB RF on both mean regret and accuracy from: 5% (8 IPoIB configs)
+  (Learning-curve points with fewer than 25 IPoIB configs use the RF's first grid point instead of a grid search; 5% and 10% of 168 configs per collective are 8 and 17 configs.)
+
+== B4. Q3: is ML needed? ==
+[ib] decidable configs (repeat ranges of best and second-best do not overlap):
+  allgather all 203 of 252 (80.6%); multi-node 89.9%; best-vs-second gap median 9.61%, oracle repeat spread median 1.14%
+  alltoall  all 194 of 252 (77.0%); multi-node 86.9%; best-vs-second gap median 7.46%, oracle repeat spread median 1.15%
+  random 70/30 split (Phase 4a run, test sets, mean of seeds): acc % / mean regret %
+    Default      allgather  73.2 /    3.77   alltoall  34.5 /   13.20
+    Single best  allgather  25.0 /   29.41   alltoall  44.7 /   12.27
+    Threshold    allgather  64.3 /    4.38   alltoall  56.3 /    9.70
+    RF           allgather  81.4 /    1.99   alltoall  83.8 /    1.28
+    GB           allgather  82.2 /    2.16   alltoall  84.3 /    1.53
+    threshold rules (allgather): {'recursive_doubling < 512 B <= neighbor': 7, 'recursive_doubling < 1024 B <= neighbor': 3}
+    threshold rules (alltoall): {'linear_sync < 512 B <= linear': 10}
+  allgather RF 10-fold OOF: decidable (203) acc 85.2%, regret 1.75%; undecidable (49) acc 69.8%, regret 1.29%. Default: decidable acc 74.4%, regret 4.06%; undecidable acc 69.4%, regret 1.34%. Share of the default's total regret in decidable configs: 92.6%
+  alltoall  RF 10-fold OOF: decidable (194) acc 92.1%, regret 0.84%; undecidable (58) acc 61.0%, regret 0.96%. Default: decidable acc 38.7%, regret 12.92%; undecidable acc 24.1%, regret 15.75%. Share of the default's total regret in decidable configs: 73.3%
+[ipoib] decidable configs (repeat ranges of best and second-best do not overlap):
+  allgather all 92 of 168 (54.8%); multi-node 54.8%; on 3 of 5 repeats 67.9% (IB on the same configs 89.9%); best-vs-second gap median 13.77%, oracle repeat spread median 8.27%
+  alltoall  all 79 of 168 (47.0%); multi-node 47.0%; on 3 of 5 repeats 57.1% (IB on the same configs 86.9%); best-vs-second gap median 6.14%, oracle repeat spread median 6.95%
+  allgather oracle repeat spread on the same configs: IB 0.92%, IPoIB 5 repeats 8.27%, IPoIB 3 repeats 5.68% (medians)
+  alltoall  oracle repeat spread on the same configs: IB 1.00%, IPoIB 5 repeats 6.95%, IPoIB 3 repeats 4.29% (medians)
+  random 70/30 split (Phase 4a run, test sets, mean of seeds): acc % / mean regret %
+    Default      allgather  78.4 /    5.51   alltoall  41.6 / 1118.48
+    Single best  allgather  29.4 /   26.22   alltoall  41.2 /   82.96
+    Threshold    allgather  78.4 /    4.19   alltoall  49.0 /   30.39
+    RF           allgather  90.0 /    1.02   alltoall  81.8 /    6.10
+    GB           allgather  89.8 /    1.01   alltoall  80.4 /    6.17
+    threshold rules (allgather): {'recursive_doubling < 4096 B <= neighbor': 10}
+    threshold rules (alltoall): {'modified_bruck < 8192 B <= pairwise': 9, 'modified_bruck < 16384 B <= pairwise': 1}
+  allgather RF 10-fold OOF: decidable (92) acc 90.0%, regret 1.92%; undecidable (76) acc 91.2%, regret 0.27%. Default: decidable acc 77.2%, regret 7.52%; undecidable acc 82.9%, regret 2.26%. Share of the default's total regret in decidable configs: 80.1%
+  alltoall  RF 10-fold OOF: decidable (79) acc 95.8%, regret 7.59%; undecidable (89) acc 68.0%, regret 1.69%. Default: decidable acc 65.8%, regret 2526.12%; undecidable acc 20.2%, regret 52.00%. Share of the default's total regret in decidable configs: 97.7%
+[transferred IB RF on IPoIB, all configs, by IPoIB decidability (5 repeats)]
+  allgather decidable (92): acc 65.5%, regret mean 19.58%; undecidable (76): acc 72.5%, regret mean 6.14%
+  alltoall  decidable (79): acc 42.0%, regret mean 4027.59%; undecidable (89): acc 31.1%, regret mean 17.72%
+
+Wrote data/p4b_{pairs,runs,lc,features_check}.csv, paper/figs/fig2c.pdf, paper/figs/fig2d.pdf, paper/tables/table1.tex
+Run time 1176 s
