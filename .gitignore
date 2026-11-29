@@ -17,3 +17,11 @@ cluster/**/mpi_check
 
 # Built on the cluster from cluster/features/stream_lite.c
 cluster/features/stream_lite
+
+# LaTeX build files (paper/main.pdf itself is committed)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz

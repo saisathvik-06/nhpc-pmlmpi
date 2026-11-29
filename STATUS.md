@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-11-29 19:00 (Phase 4b closed: Part B, IB vs IPoIB, and Q3 analysed; next is Phase 5, the paper draft)_
+_Last updated: 2026-11-30 (Phase 5 closed: 2-page paper in `paper/main.pdf`, every number traced by `paper/check_numbers.py`; next is Phase 6 review and Phase 7 slides)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -287,19 +287,23 @@ Mean regret % on the IPoIB test sets (acc %):
   - 73–98% of the default's total regret sits in decidable configs (IB 92.6 / 73.3%, IPoIB 80.1 / 97.7%). The RF's misses are mostly where the choice doesn't matter.
   - The transferred IB RF on IPoIB loses most where it matters: regret 19.6% on decidable Allgather configs vs 6.1% on undecidable ones.
 
-## Next (Phase 5: paper draft)
-1. Draft the 2-page IEEE paper (shape of the HiPC model paper). Material:
-   - Table I: `paper/tables/table1.tex`.
-   - Fig. 2a/2b (IB): `fig2a_ib.pdf`, `fig2b_ib.pdf`. Fig. 2c/2d: `fig2c.pdf`, `fig2d.pdf`.
-   - The transport table: Phase 2 above.
-   - The B0 feature identity, which can go in one sentence or as a column of the transport table.
-2. Fig. 1 (pipeline diagram) isn't drawn yet.
-3. Decide whether to keep the reverse direction (IPoIB → IB) and the pooled-network row in the paper, or only in the text; space is tight.
-4. Stated deviations to carry into the paper:
-   - IPoIB 4n x 16 Alltoall uses `iters` = 10.
-   - IB has 3 repeats, IPoIB 5; the noise comparison uses 3 of 5.
-   - 4-node runs include the HT node compute00, on both transports, so the pairing is unaffected.
-   - The learning curve's small points skip the grid search.
+### Phase 5 (2026-11-29/30): the 2-page paper
+- **`paper/main.pdf`** (IEEEtran conference, built from `paper/main.tex` with MiKTeX pdflatex): exactly 2 pages, including Fig. 1, Fig. 2, Table I and references. pdflatex reports no overfull boxes. I looked at both pages at 110–300 dpi for overlaps and unreadable labels and fixed what I found (Fig. 2c row labels, Fig. 1 arrow labels, a one-word line at the top of page 2's right column).
+  - Title: *Is Link Speed Enough? Reproducing and Testing PML-MPI's Collective Algorithm Selection*. Structure as in the HiPC model paper: abstract with numbers; I. Introduction with the bold run-ins (limitation of the state of the art; approach and questions, saying what we built on, reproduced, changed and what is new; limitations); II. Design (a–d); III. Evaluation (Testbed with deviations, Q1, Q2, Q3); IV. Conclusion and Future Work (5 numbered items); Acknowledgment on AI use; 4 references, all from CLAUDE.md Section 9.
+  - **Fig. 1** (pipeline): TikZ in `main.tex`. Two nodes, each with the openib and tcp BTLs feeding the same Connect-IB HCA, one 40 Gb/s link carrying both paths; the sweep → dataset → RF → tuning-table chain below.
+  - **Fig. 2** (4 panels, full width): `analysis/paper_assets.py` → `paper/figs/fig2.pdf`, built from the saved Phase 4 CSVs without retraining anything. (a) Allgather crossovers, IB 4×16; (b) Alltoall RF/oracle/random vs default, IB 4×16; (c) slowdown when IB's best algorithm is kept on IPoIB, both collectives; (d) Allgather learning curve on IPoIB.
+  - **Table I**: a trimmed copy of `paper/tables/table1.tex` (random split, node split, transport split).
+- **Traceability.** `paper/NUMBERS.tsv` maps every claim to the exact source line; `py paper/check_numbers.py` checks the text, the source lines, and that no number in the body lacks a row. Result: 65 rows, 220 numbers (119 distinct), **RESULT: OK**. A test with two planted numbers made it fail as it should. While testing it I found and fixed a tokenizer bug: numbers before `\%` had been cut to their integer part.
+  - New derived numbers are in `data/p5_paper_numbers.txt`: the IPoIB 4×16 Alltoall stall (211–535 ms per call), default vs fastest there (198–708× at 256 B–2 KiB), IB's best vs fastest (227–825× at 128 B–2 KiB), and the sweep cost from the ledgers (4.21 h, 9.64 node-hours).
+  - PML-MPI's numbers (Tables I–III, the 6% bound, the MRI speedups, "less than a second") were re-checked against the text of `refs/pml-mpi.pdf`.
+- **Cut to fit** (full list and reasons in `paper/README.md`): the transport table (now one sentence), several Table I rows (random, single best, oracle, GB/KNN/SVM moved to text), the IPoIB versions and second collectives of the old Fig. 2 panels, the reverse transport split, feature importance, the openib start-up workaround, and the Hunold et al. and Open MPI documentation references.
+- **Deviations stated in the paper:** Open MPI 2.1.1 instead of MVAPICH2; IB 3 vs IPoIB 5 repeats; 8 nodes never free; compute00 HT on; 29% memory-bandwidth spread between hosts; S6b's 10 iterations. **Not stated (space):** the learning curve's 8- and 17-configuration points use the RF's first grid point instead of a grid search (it's in STATUS Phase 4b and `data/p4b_report.txt`).
+- The author block has no e-mail; add one if the course wants it.
+
+## Next (Phase 6: review, Phase 7: slides)
+1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
+2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.
+3. README for the repository and final tidy-up (Phase 7 / buffer day).
 
 ## Decisions taken
 - 2026-11-27: Library = **Open MPI 2.1.1** as planned. 4.0.0rc5 isn't installed on the compute nodes, so there's no real alternative.

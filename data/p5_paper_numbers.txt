@@ -1,0 +1,43 @@
+Phase 5 derived numbers (analysis/paper_assets.py)
+Inputs: data/p4a_configs_ipoib.csv (median of 5 repeats per algorithm), data/p4b_pairs.csv
+
+== IPoIB, Alltoall, 4 nodes x 16 PPN (S6b, iters = 10), time per call in ms ==
+   bytes  linear  linear_sync  mod_bruck  pairwise  default  oracle  default/oracle
+       1   230.2        230.5       0.24      3.20     0.24  modified_bruck      1.0x
+       2   254.0        249.6       0.22      3.18     0.23  modified_bruck      1.0x
+       4   245.7        248.0       0.23      3.19     0.23  modified_bruck      1.0x
+       8   244.9        253.1       0.24      3.17     0.24  modified_bruck      1.0x
+      16   252.4        249.3       0.24      3.18     0.24  modified_bruck      1.0x
+      32   256.2        255.6       0.25      3.23     0.24  modified_bruck      1.0x
+      64   249.7        245.1       0.25      3.26     0.26  modified_bruck      1.0x
+     128   241.9        244.8       0.30      3.25     0.30  modified_bruck      1.0x
+     256   269.0        269.4       0.34      3.52   243.23  modified_bruck    707.9x
+     512   288.5        281.1       0.42      3.58   261.22  modified_bruck    622.6x
+    1024   283.4        244.1       0.57      3.61   255.54  modified_bruck    446.8x
+    2048   281.1        320.6       1.41      3.74   279.92  modified_bruck    197.8x
+    4096   301.4        301.9       2.19      4.41     4.42  modified_bruck      2.0x
+    8192   330.0        319.6       4.64      5.26     5.23  modified_bruck      1.1x
+   16384   211.1        212.0       9.47      6.96     7.09  pairwise            1.0x
+   32768   264.7        262.1      19.51     12.02    11.16  pairwise            0.9x
+   65536   268.2        267.3      39.72     24.75    24.94  pairwise            1.0x
+  131072   249.3        249.2      82.31     74.22   107.06  pairwise            1.4x
+  262144   455.7        455.5     160.45     84.12    87.26  pairwise            1.0x
+  524288   493.4        500.2     312.49    133.68   129.89  pairwise            1.0x
+ 1048576   533.4        535.4     619.89    250.29   247.78  pairwise            1.0x
+linear and linear_sync over all 21 sizes: 211 to 535 ms per call
+linear_sync at 1 B: 230 ms; linear at 1 B: 230 ms
+default at 256 B-2 KiB: 243 to 280 ms per call; modified Bruck there: 0.34 to 1.41 ms; default / fastest: 198x to 708x
+fastest algorithm at 256 B-2 KiB: modified_bruck
+
+== Keeping IB's best on IPoIB, Alltoall 4 nodes x 16 PPN, 128 B-2 KiB (data/p4b_pairs.csv) ==
+   128 B  IB best linear_sync  IPoIB best modified_bruck  IB's best is 825.2x slower
+   256 B  IB best linear_sync  IPoIB best modified_bruck  IB's best is 784.1x slower
+   512 B  IB best linear_sync  IPoIB best modified_bruck  IB's best is 670.0x slower
+  1024 B  IB best linear_sync  IPoIB best modified_bruck  IB's best is 426.8x slower
+  2048 B  IB best linear_sync  IPoIB best modified_bruck  IB's best is 226.6x slower
+range: 227x to 825x
+
+== Cost of the exhaustive sweep (data/sweep_<tr>_ledger.csv, mpirun wall time of every ok launch) ==
+ib    402 launches, 1.07 h wall time, 2.44 node-hours
+ipoib 440 launches, 3.14 h wall time, 7.20 node-hours
+total 4.21 h wall time, 9.64 node-hours

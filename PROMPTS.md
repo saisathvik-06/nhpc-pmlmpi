@@ -94,3 +94,33 @@ Produced:
 - **Paper material:** `paper/figs/fig2c.pdf`, `paper/figs/fig2d.pdf`, `paper/tables/table1.tex`.
 - **Text:** the Phase 4b section of `STATUS.md`; the plain-language answer to "is link speed enough?" in chat.
 - **Housekeeping:** renumbered the duplicate P9 entry to P11.
+
+## P13. 2026-11-29, Phase 5 (the 2-page paper)
+
+> Phase 5. Read STATUS.md first. Write the 2-page paper in LaTeX (IEEEtran conference class) in paper/, with the structure of refs/hipc-model-paper.pdf:
+> - Abstract with real numbers.
+> - I. Introduction with bold run-in paragraphs "Limitation of the state of the art", "Approach and questions", "Limitations".
+> - II. Design.
+> - III. Evaluation: Testbed, then one paragraph per question: Q1 reproduction, Q2 is link speed enough (IB vs IPoIB), Q3 is ML needed.
+> - IV. Conclusion and Future Work (numbered list).
+> - Acknowledgment stating exactly how AI was used.
+> - References from CLAUDE.md Section 9 only.
+>
+> Rules:
+> - Use ONLY numbers from the analysis outputs (data/p4a_report_ib.txt, data/p4b_report.txt and the other files in data/). Every number must be traceable.
+> - Say plainly which paper we built on, what we reproduced, what we changed, and what is new.
+> - It must fit in 2 pages including figures, table and references. Choose the most important figures and table; tell me what you cut and why.
+>
+> Also:
+> (1) Fig. 1 (pipeline diagram) isn't drawn yet. Draw it simply in TikZ or matplotlib: hardware feature script + OMB sweep on the cluster → dataset → RF → tuning table, with IB and IPoIB shown as two paths over the same InfiniBand card.
+> (2) Several "X times slower" numbers exist (198–708× default vs modified Bruck; up to 825× IB's best choice used on IPoIB). Use them consistently and state exactly what each compares.
+> (3) State the deviations: S6b used 10 iterations, compute00 has hyperthreading on, nodes differ about 30% in speed, Open MPI 2.1.1 instead of MVAPICH2.
+> (4) Compile locally with pdflatex (and bibtex if needed). Check that the PDF is at most 2 pages, look at it for layout problems (overfull lines, figures too small to read, text overlapping), and fix them before finishing. If pdflatex isn't available, stop and tell me.
+>
+> At the end: update STATUS.md, log this prompt in PROMPTS.md, commit and push.
+
+Produced:
+- **Paper:** `paper/main.tex` → `paper/main.pdf` (IEEEtran conference, 2 pages, MiKTeX pdflatex, no bibtex needed); Fig. 1 pipeline in TikZ inside `main.tex`; Table I trimmed from `paper/tables/table1.tex`.
+- **Code:** `analysis/paper_assets.py` (the 4-panel Fig. 2, `paper/figs/fig2.pdf`, from the saved Phase 4 CSVs; plus `data/p5_paper_numbers.txt` with the derived stall times, 198–708× / 227–825× factors and sweep cost); `paper/check_numbers.py` (verifies every number in the paper against its source line).
+- **Traceability map:** `paper/NUMBERS.tsv` (65 claims → exact source lines in `data/`, `CLUSTER_FACTS.md`, `STATUS.md`, `CLAUDE.md`).
+- **Docs:** `paper/README.md` (build steps, sources, the "× slower" table, what was cut and why, deviations); Phase 5 section in `STATUS.md`; `.gitignore` entries for LaTeX build files.

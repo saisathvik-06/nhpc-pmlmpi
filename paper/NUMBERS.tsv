@@ -1,0 +1,66 @@
+paper_text	sources	note
+40\,Gb/s InfiniBand	CLUSTER_FACTS.md::rate = 40 Gb/sec (4X QDR)	ibstat on every node (Phase 1)
+81.4\%/83.8\% (Allgather/Alltoall) of held-out cases	data/p4a_report_ib.txt::RF 81.4 +- 3.2 && data/p4a_report_ib.txt::RF 83.8 +- 4.5	random 70/30 split, test sets, mean of 10 seeds
+within 2.0\%/1.3\% of exhaustive tuning	data/p4a_report_ib.txt::RF 81.4 +- 3.2 1.99 +- 0.61 && data/p4a_report_ib.txt::RF 83.8 +- 4.5 1.28 +- 1.20	mean regret 1.99 / 1.28, rounded
+changes in 47.9\% of cases	data/p4b_report.txt::best algorithm changes: 161 (47.9%)	161 of 336 multi-node config pairs
+loses 12.4\% on IPoIB Allgather, more than the library default (5.5\%)	data/p4b_report.txt::RF transfer 69.2 +- 7.3 12.40 && data/p4b_report.txt::Default 78.4 +- 3.7 5.51	IB -> IPoIB transport split
+on 18 clusters	CLAUDE.md::18 clusters, about 9,600 samples	18 rows in PML-MPI's Table I (re-checked in the PDF text in Phase 5)
+88.8\%/89.9\% accuracy	CLAUDE.md::random 70/30 split 88.8 (Allgather) / 89.9 (Alltoall)	PML-MPI Table III (re-checked in the PDF text)
+a gap to exhaustive tuning within 6\%	CLAUDE.md::"bounded by 6%"	PML-MPI Sec. V (re-checked in the PDF text)
+6.3\%/2.5\% average speedup	CLAUDE.md::MRI averages 6.3% (Allgather) and 2.5% (Alltoall)	PML-MPI Sec. V (re-checked in the PDF text)
+one cluster of up to 4 nodes	data/p3_check_all.txt::compute00+compute01+compute02+compute06: 352 launches	largest runs use 4 hosts
+OSU Micro-Benchmarks 7.5.3	STATUS.md::OSU Micro-Benchmarks 7.5.3	version built in Phase 2
+forced (6 and 5)	data/p4a_report_ib.txt::forced algorithms: bruck, linear, neighbor, recursive_doubling, ring, two_proc && data/p4a_report_ib.txt::forced algorithms: linear, linear_sync, modified_bruck, pairwise, two_proc	6 Allgather, 5 Alltoall
+on 1, 2 and 4 nodes, PPN 2--16 and 21 sizes	data/p4a_report_ib.txt::Hosts: 1 node(s): compute06; 2 node(s): compute01+compute02; 4 node(s) && data/p4b_report.txt::(2 and 4 nodes x PPN 2/4/8/16 x 21 sizes)	grid
+3 repeats on IB and 5 on the noisier IPoIB	data/p4b_report.txt::ib: data/sweep_ib.csv, 8442 rows, 504 configs, repeats [1, 2, 3] && data/p4b_report.txt::ipoib: data/sweep_ipoib.csv, 9240 rows, 336 configs, repeats [1, 2, 3, 4, 5]
+1\,B latency is 1.40 vs.\ 13.96\,\textmu s	data/p4b_report.txt::1 B latency IB 1.40 us vs IPoIB 13.96 us	osu_latency, median of 3 (Phase 2, data/p2_report.txt)
+4\,MiB bandwidth 3968 vs.\ 1185\,MB/s	data/p4b_report.txt::4 MiB bandwidth 3968 vs 1185 MB/s && data/p2_report.txt::bw 4 MiB [MB/s] 3967.82 1184.54	rounded
+PML-MPI's 11 features	CLAUDE.md::Hardware (11)	PML-MPI's feature list
+all 40 host\,\x\,feature pairs	data/p4b_report.txt::identical under both transports in 40 of 40 host x feature pairs
+memory bandwidth within 0.29\%	data/p4b_report.txt::IB vs IPoIB on the same host differ by 0.01% to 0.29%
+random 70/30 (10 seeds)	data/p4a_report_ib.txt::Random 70/30 split (test sets, mean +- s.d. over 10 seeds)
+Library default & 73.2 & 3.8 & 34.5 & 13.2	data/p4a_report_ib.txt::Default 73.2 +- 2.9 3.77 && data/p4a_report_ib.txt::Default 34.5 +- 3.2 13.20	Table I; also paper/tables/table1.tex
+One size threshold & 64.3 & 4.4 & 56.3 & 9.7	data/p4a_report_ib.txt::Threshold 64.3 +- 2.9 4.38 && data/p4a_report_ib.txt::Threshold 56.3 +- 3.0 9.70
+RF & 81.4 (88.8) & 2.0 & 83.8 (89.9) & 1.3	data/p4a_report_ib.txt::RF 81.4 +- 3.2 1.99 && data/p4a_report_ib.txt::RF 83.8 +- 4.5 1.28 && CLAUDE.md::random 70/30 split 88.8 (Allgather) / 89.9 (Alltoall)
+Library default & 79.8 & 3.5 & 48.8 & 9.0	data/p4a_report_ib.txt::Default 79.8 +- 0.0 3.50 && data/p4a_report_ib.txt::Default 48.8 +- 0.0 9.00	node split
+RF & 82.3 (79.8) & 3.5 & 76.9 (86.7) & 9.5	data/p4a_report_ib.txt::RF 82.3 +- 1.4 3.46 && data/p4a_report_ib.txt::RF 76.9 +- 0.8 9.47 && CLAUDE.md::node split (train small, test large) 79.8 / 86.7
+Library default & 78.4 & 5.5 & 41.6 & 1118	data/p4b_report.txt::Default 78.4 +- 3.7 5.51 && data/p4b_report.txt::Default 41.6 +- 4.6 1118.48	transport split IB -> IPoIB
+One size threshold & 78.4 & 4.2 & 49.0 & 30.4	data/p4b_report.txt::Threshold 78.4 +- 4.3 4.19 && data/p4b_report.txt::Threshold 49.0 +- 0.0 30.39
+RF trained on IPoIB & 90.0 & 1.0 & 81.8 & 6.1	data/p4b_report.txt::RF local 90.0 +- 3.9 1.02 && data/p4b_report.txt::RF local 81.8 +- 5.4 6.10
+RF trained on IB & 69.2 & 12.4 & 35.1 & 1700	data/p4b_report.txt::RF transfer 69.2 +- 7.3 12.40 && data/p4b_report.txt::RF transfer 35.1 +- 4.8 1700.45
+RF, both + network features & 87.1 & 2.0 & 81.8 & 5.1	data/p4b_report.txt::RF pooled + net 87.1 +- 6.5 2.04 && data/p4b_report.txt::RF pooled + net 81.8 +- 4.6 5.07
+Without the 4\,\x\,16 TCP stalls: 46.4 and 42.2	data/p4b_report.txt::Default 41.6 +- 4.6 1118.48 +-535.9 13.23 51.6% 46.42 && data/p4b_report.txt::RF transfer 35.1 +- 4.8 1700.45 +-765.0 4.05 39.8% 42.24	"no 4nx16" column
+2 Xeon E5-2630 v4 (20 cores), 125.6\,GiB	CLUSTER_FACTS.md::2 x Intel Xeon E5-2630 v4 && CLUSTER_FACTS.md::about 125.6 GiB && data/p4b_report.txt::cores 20
+All 842 launches succeeded (17,682 rows; 504 IB and 336 IPoIB configurations; 4.21\,h, 9.64 node-hours)	data/p3_check_all.txt::ok 842, failed 0, missing 0 (of 842) && data/p3_check_all.txt::rows for this plan: 17682 && data/p4b_report.txt::504 configs && data/p4b_report.txt::336 configs && data/p5_paper_numbers.txt::total 4.21 h wall time, 9.64 node-hours
+8 nodes were never free	STATUS.md::**8 nodes: not available.**
+4-node runs include compute00 (hyperthreading on	data/p3_check_all.txt::compute00+compute01+compute02+compute06: 352 launches (HT node: compute00)
+memory bandwidth varies 29\% between hosts (61,894--79,770\,MB/s)	data/p4b_report.txt::between hosts 61894 to 79770 MB/s (29% apart)	STREAM-style triad, median per host
+IPoIB Alltoall at 4\,\x\,16 used 10 timed iterations instead of 1000/100	data/p4b_report.txt::IPoIB 4 nodes x 16 PPN Alltoall rows use iters = 10 (S6b rerun); all else 1000/100.
+stalled at 211--535\,ms per call	data/p5_paper_numbers.txt::linear and linear_sync over all 21 sizes: 211 to 535 ms per call
+the fastest Alltoall in 112 of 252 configurations	data/p4a_report_ib.txt::oracle counts: linear_sync 112 && data/p4a_report_ib.txt::[alltoall] 252 configs	Open MPI's fixed rule has no linear_sync branch (data/ompi_default_rules.txt)
+The RF picks the oracle in 81.4/83.8\%	data/p4a_report_ib.txt::RF 81.4 +- 3.2 && data/p4a_report_ib.txt::RF 83.8 +- 4.5
+GB, KNN and SVM reach 82.2/84.3, 76.6/78.9 and 77.6/82.4\%	data/p4a_report_ib.txt::GB 82.2 +- 3.2 && data/p4a_report_ib.txt::GB 84.3 +- 3.4 && data/p4a_report_ib.txt::KNN 76.6 +- 4.6 && data/p4a_report_ib.txt::KNN 78.9 +- 3.5 && data/p4a_report_ib.txt::SVM 77.6 +- 3.0 && data/p4a_report_ib.txt::SVM 82.4 +- 4.7	our Table II
+(PML-MPI: 80.5/78.4, 64.1/61.9, 67.3/60.4)	CLAUDE.md::Allgather RF 88.8 / GB 80.5 / KNN 64.1 / SVM 67.3; Alltoall RF 89.9 / GB 78.4 / KNN 61.9 / SVM 60.4	PML-MPI Table II (re-checked in the PDF text)
+The RF's gap to exhaustive tuning, 2.0/1.3\%, is within PML-MPI's 0.6--5.8\%	data/p4a_report_ib.txt::RF 81.4 +- 3.2 1.99 && data/p4a_report_ib.txt::RF 83.8 +- 4.5 1.28 && CLAUDE.md::slowdown 0.6% / 5.6% (Frontera), 5.1% / 5.8% (MRI)
+it is 1.9/12.2\% faster than the default, of at most 3.8/13.2\% possible, and 1.62\x/1.60\x\ faster than random	data/p4a_report_ib.txt::RF 81.4 +- 3.2 1.99 +- 0.61 0.00 39.7 1.94 +-1.22 1.62 && data/p4a_report_ib.txt::RF 83.8 +- 4.5 1.28 +- 1.20 0.00 41.8 12.21 +-2.13 1.60 && data/p4a_report_ib.txt::Oracle 100.0 +- 0.0 0.00 +- 0.00 0.00 0.0 3.77 +-1.36 && data/p4a_report_ib.txt::Oracle 100.0 +- 0.0 0.00 +- 0.00 0.00 0.0 13.20 +-1.55	speedup over default and factor over random
+its 4-node regret, 9.5\%, is no better than the default's 9.0\%	data/p4a_report_ib.txt::RF 76.9 +- 0.8 9.47 && data/p4a_report_ib.txt::Default 48.8 +- 0.0 9.00
+In 47.9\% of 336 configuration pairs	data/p4b_report.txt::[both] 336 config pairs && data/p4b_report.txt::best algorithm changes: 161 (47.9%)
+(Allgather 31.5\%, Alltoall 64.3\%; 31.0\% beyond noise)	data/p4b_report.txt::best algorithm changes: 53 (31.5%) && data/p4b_report.txt::best algorithm changes: 108 (64.3%) && data/p4b_report.txt::beyond repeat noise: 104 (31.0%)
+slows IPoIB by over 10\% in 31.5\%	data/p4b_report.txt::>10% in 106 (31.5%)
+is 227--825\x\ slower on IPoIB than the fastest (modified Bruck) at 128\,B--2\,KiB	data/p5_paper_numbers.txt::range: 227x to 825x && data/p4b_report.txt::4n x 16 128 B linear_sync->modified_bruck 825.2x	IB's best (linear_sync) vs IPoIB's best, Alltoall 4x16
+198--708\x\ slower at 256\,B--2\,KiB	data/p5_paper_numbers.txt::default / fastest: 198x to 708x && data/p4a_report_ipoib.txt::256 modified_bruck linear 70687.1	library default (linear) vs fastest (modified Bruck), IPoIB Alltoall 4x16
+(accuracy within 1 point)	data/p4b_report.txt::RF transfer 69.2 +- 7.3 && data/p4b_report.txt::Source exhaustive table 68.4 +- 6.4 && data/p4b_report.txt::RF transfer 35.1 +- 4.8 && data/p4b_report.txt::Source exhaustive table 34.7 +- 4.6	0.8 and 0.4 points apart
+its regret, 12.4\%, exceeds the default's 5.5\% and the threshold rule's 4.2\%, against 1.0\%	data/p4b_report.txt::RF transfer 69.2 +- 7.3 12.40 && data/p4b_report.txt::Default 78.4 +- 3.7 5.51 && data/p4b_report.txt::Threshold 78.4 +- 4.3 4.19 && data/p4b_report.txt::RF local 90.0 +- 3.9 1.02
+on Alltoall, 1700\% (42.2\% without 4\,\x\,16) against 6.1\%	data/p4b_report.txt::RF transfer 35.1 +- 4.8 1700.45 +-765.0 4.05 39.8% 42.24 && data/p4b_report.txt::RF local 81.8 +- 5.4 6.10
+Seventeen IPoIB configurations beat it on Allgather (11.3\% vs.\ 12.4\%), eight on Alltoall	data/p4b_report.txt::beats the transferred IB RF on both mean regret and accuracy from: 10% (17 IPoIB configs) && data/p4b_report.txt::10% 17 | acc 74.1 regret 11.28 && data/p4b_report.txt::beats the transferred IB RF on both mean regret and accuracy from: 5% (8 IPoIB configs)	learning curve, IPoIB-only RF
+within about 1 point of the local models' regret	data/p4b_report.txt::RF pooled + net 87.1 +- 6.5 2.04 && data/p4b_report.txt::RF pooled + net 81.8 +- 4.6 5.07 && data/p4b_report.txt::RF pooled + net 83.7 +- 4.6 2.49 && data/p4b_report.txt::RF pooled + net 83.1 +- 5.1 1.35	vs local 1.02 / 6.10 / 1.85 / 1.69: largest gap 1.02 points
+On IB 80.6/77.0\% of configurations are	data/p4b_report.txt::allgather all 203 of 252 (80.6%) && data/p4b_report.txt::alltoall  all 194 of 252 (77.0%)
+oracle spread 5.7/4.3\% vs.\ 0.9/1.0\%; 3 repeats each	data/p4b_report.txt::IB 0.92%, IPoIB 5 repeats 8.27%, IPoIB 3 repeats 5.68% && data/p4b_report.txt::IB 1.00%, IPoIB 5 repeats 6.95%, IPoIB 3 repeats 4.29%	same multi-node configs
+only 67.9/57.1\% decidable	data/p4b_report.txt::on 3 of 5 repeats 67.9% && data/p4b_report.txt::on 3 of 5 repeats 57.1%
+accuracy is 69.8/61.0\%, its regret only 1.3/1.0\%	data/p4b_report.txt::undecidable (49) acc 69.8%, regret 1.29% && data/p4b_report.txt::undecidable (58) acc 61.0%, regret 0.96%	10-fold out-of-fold RF
+within 2.4 points of the RF on IB (4.4 vs.\ 2.0\%) and 3.2 on IPoIB (4.2 vs.\ 1.0\%)	data/p4b_report.txt::Threshold allgather 64.3 / 4.38 && data/p4b_report.txt::RF allgather 81.4 / 1.99 && data/p4b_report.txt::Threshold allgather 78.4 / 4.19 && data/p4b_report.txt::RF allgather 90.0 / 1.02	derived: 4.38-1.99 = 2.39; 4.19-1.02 = 3.17
+(9.7 vs.\ 1.3\%; 30.4 vs.\ 6.1\%), nor is one fixed algorithm (12.3\%)	data/p4b_report.txt::alltoall 56.3 / 9.70 && data/p4b_report.txt::alltoall 83.8 / 1.28 && data/p4b_report.txt::alltoall 49.0 / 30.39 && data/p4b_report.txt::alltoall 81.8 / 6.10 && data/p4b_report.txt::alltoall 44.7 / 12.27	single best algorithm on IB = linear_sync
+IB's choice can be 825\x\ slower	data/p5_paper_numbers.txt::range: 227x to 825x	same comparison as the 227-825x sentence
+band: 25--75\% over seeds	analysis/paper_assets.py::h.quantile(.25).to_numpy(), h.quantile(.75).to_numpy()	plotting parameter
+{\textbf{Sweep}\\842 launches}	data/p3_check_all.txt::ok 842, failed 0, missing 0 (of 842)	Fig. 1
+{40\,Gb/s QDR link}	CLUSTER_FACTS.md::rate = 40 Gb/sec (4X QDR)	Fig. 1
