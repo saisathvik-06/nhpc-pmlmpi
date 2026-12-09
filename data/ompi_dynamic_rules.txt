@@ -1,0 +1,466 @@
+Open MPI 2.1.1 coll/tuned dynamic rules: file format and message-size matching
+==============================================================================
+Source: /home/apps/scratch/source/openmpi-2.1.1 on the cluster master (the tree our
+module /opt/apps/mpi/openmpi-2.1.1 was built from; verified as the official release
+in data/ompi_default_rules.txt). Read on 2026-12-10. Line numbers are from that tree.
+All quoted lines are at the bottom of this file, copied with sed (not retyped).
+
+SUMMARY (what analysis/make_rules.py relies on)
+-----------------------------------------------
+1. Switches. Both are coll_tuned MCA variables (coll_tuned_component.c 163-179):
+     --mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>
+   The file is read once, when the component opens (tuned_open, lines 225-238).
+   When each communicator is set up (tuned_module_enable), every collective looks up
+   a "com rule" for its communicator size (module.c 149-171, 221-228). If one is found,
+   that collective uses the dynamic decision function.
+
+2. File format (dynamic_file.c 104-206). Whitespace-separated integers, read with
+   fscanf("%li"); a '#' skips to the end of the line (getnext, lines 272-288):
+     <number of collectives in the file>
+     <collective id>              # ALLGATHER = 0, ALLTOALL = 3 (coll_base_functions.h 40-44)
+     <number of comm sizes>
+       <comm size>
+       <number of message-size rules>
+         <msg size> <algorithm id> <topo fan-in/out> <segment size>   # one line per rule
+         ...
+   The first message rule of every comm size must have msg size 0, or the WHOLE file is
+   rejected (lines 202-206) and the fixed rules are used.
+
+3. Comm-size match (dynamic_rules.c 304-319): rules are scanned in file order and the
+   LAST one with comm size <= the communicator size is kept; the scan stops at the first
+   larger one. So comm sizes must be ascending. If even the first is larger, the first
+   is used anyway.
+
+4. Message-size match (dynamic_rules.c 357-375): same scan. The LAST rule with
+   msg_size <= the computed size wins, so message sizes must be ascending.
+
+5. THE SIZE USED FOR MATCHING (decision_dynamic.c 117-119 for Alltoall, 405-407 for
+   Allgather), identical for both collectives:
+       dsize = type_size(sdtype) * comm_size * scount
+   With OMB (MPI_CHAR, 1 byte; see data/ompi_default_rules.txt) this is
+       msg_bytes * nprocs   (the total data volume, not the per-rank block).
+   Consequence: rule thresholds in our files are msg_bytes * nprocs.
+   Note: the FIXED Alltoall rule uses the per-rank block size instead
+   (decision_fixed.c 121-126: block_dsize = dsize * scount), while the fixed Allgather
+   rule uses the same total as the dynamic path (decision_fixed.c 533).
+
+6. Algorithm ids in the file are the same as the forced-algorithm ids
+   (allgather_decision.c 34-43 and 186-214; alltoall_decision.c 36-44 and 189-202):
+     Allgather: 1 linear, 2 bruck, 3 recursive_doubling, 4 ring, 5 neighbor, 6 two_proc
+     Alltoall : 1 linear, 2 pairwise, 3 modified_bruck, 4 linear_sync, 5 two_proc
+   Algorithm 0 means "use the fixed decision" (case 0 in both switches, and
+   "if (alg)" in decision_dynamic.c 124 / 411).
+
+7. Precedence (decision_dynamic.c 111-141, 398-433): a matching file rule wins over a
+   forced coll_tuned_<coll>_algorithm; without a file rule the forced algorithm is used;
+   otherwise the fixed decision.
+
+8. linear_sync's request limit. The file has no field for it: mk_msg_rules sets
+   result_max_requests = 0 (dynamic_rules.c 91) and the parser never changes it. The
+   forced path's default is also 0 (alltoall_decision.c 118, "no limit"), and the base
+   algorithm treats 0 as size-1 outstanding requests (coll_base_alltoall.c 388-390).
+   So linear_sync chosen from a file behaves exactly like forced linear_sync in Phase 3.
+
+9. No debug output. opal_config.h line 2156: OPAL_ENABLE_DEBUG 0. Every message above is
+   printed through OPAL_OUTPUT, which compiles to nothing without debug, so
+   coll_base_verbose prints nothing from coll/tuned, and a rejected file is ignored
+   SILENTLY. That rules file use must therefore be proven by timing (step 4).
+
+How make_rules.py uses this: one file per (transport, nodes, PPN) layout, so nprocs is
+fixed inside a file. Each file has one comm-size entry (= nprocs) per collective. For
+the 21 OMB sizes s = 1, 2, ..., 2^20 the rule for size s sits at threshold s * nprocs,
+except that the 1 B rule is written at 0 (required by point 2). Consecutive sizes with
+the same choice are merged into one rule. Sizes between grid points (not measured by
+OMB) inherit the rule of the grid point below.
+
+QUOTED SOURCE LINES
+-------------------
+
+---- opal/include/opal_config.h lines 2156-2156
+  2156  #define OPAL_ENABLE_DEBUG 0
+
+---- ompi/mca/coll/tuned/coll_tuned_component.c lines 163-179
+   163      ompi_coll_tuned_use_dynamic_rules = false;
+   164      (void) mca_base_component_var_register(&mca_coll_tuned_component.super.collm_version,
+   165                                             "use_dynamic_rules",
+   166                                             "Switch used to decide if we use static (compiled/if statements) or dynamic (built at runtime) decision function rules",
+   167                                             MCA_BASE_VAR_TYPE_BOOL, NULL, 0, 0,
+   168                                             OPAL_INFO_LVL_6,
+   169                                             MCA_BASE_VAR_SCOPE_READONLY,
+   170                                             &ompi_coll_tuned_use_dynamic_rules);
+   171  
+   172      ompi_coll_tuned_dynamic_rules_filename = NULL;
+   173      (void) mca_base_component_var_register(&mca_coll_tuned_component.super.collm_version,
+   174                                             "dynamic_rules_filename",
+   175                                             "Filename of configuration file that contains the dynamic (@runtime) decision function rules",
+   176                                             MCA_BASE_VAR_TYPE_STRING, NULL, 0, 0,
+   177                                             OPAL_INFO_LVL_6,
+   178                                             MCA_BASE_VAR_SCOPE_READONLY,
+   179                                             &ompi_coll_tuned_dynamic_rules_filename);
+
+---- ompi/mca/coll/tuned/coll_tuned_component.c lines 225-238
+   225      if (ompi_coll_tuned_use_dynamic_rules) {
+   226          if( ompi_coll_tuned_dynamic_rules_filename ) {
+   227              OPAL_OUTPUT((ompi_coll_tuned_stream,"coll:tuned:component_open Reading collective rules file [%s]",
+   228                           ompi_coll_tuned_dynamic_rules_filename));
+   229              rc = ompi_coll_tuned_read_rules_config_file( ompi_coll_tuned_dynamic_rules_filename,
+   230                                                           &(mca_coll_tuned_component.all_base_rules), COLLCOUNT);
+   231              if( rc >= 0 ) {
+   232                  OPAL_OUTPUT((ompi_coll_tuned_stream,"coll:tuned:module_open Read %d valid rules\n", rc));
+   233              } else {
+   234                  OPAL_OUTPUT((ompi_coll_tuned_stream,"coll:tuned:module_open Reading collective rules file failed\n"));
+   235                  mca_coll_tuned_component.all_base_rules = NULL;
+   236              }
+   237          }
+   238      }
+
+---- ompi/mca/coll/tuned/coll_tuned_module.c lines 149-171
+   149  #define COLL_TUNED_EXECUTE_IF_DYNAMIC(TMOD, TYPE, EXECUTE)              \
+   150      {                                                                   \
+   151          int need_dynamic_decision = 0;                                  \
+   152          ompi_coll_tuned_forced_getvalues( (TYPE), &((TMOD)->user_forced[(TYPE)]) ); \
+   153          (TMOD)->com_rules[(TYPE)] = NULL;                               \
+   154          if( 0 != (TMOD)->user_forced[(TYPE)].algorithm ) {              \
+   155              need_dynamic_decision = 1;                                  \
+   156              EXECUTE;                                                    \
+   157          }                                                               \
+   158          if( NULL != mca_coll_tuned_component.all_base_rules ) {         \
+   159              (TMOD)->com_rules[(TYPE)]                                   \
+   160                  = ompi_coll_tuned_get_com_rule_ptr( mca_coll_tuned_component.all_base_rules, \
+   161                                                      (TYPE), size );     \
+   162              if( NULL != (TMOD)->com_rules[(TYPE)] ) {                   \
+   163                  need_dynamic_decision = 1;                              \
+   164              }                                                           \
+   165          }                                                               \
+   166          if( 1 == need_dynamic_decision ) {                              \
+   167              OPAL_OUTPUT((ompi_coll_tuned_stream,"coll:tuned: enable dynamic selection for "#TYPE)); \
+   168              ompi_coll_tuned_use_dynamic_rules = true;                   \
+   169              EXECUTE;                                                    \
+   170          }                                                               \
+   171      }
+
+---- ompi/mca/coll/tuned/coll_tuned_module.c lines 221-228
+   221          COLL_TUNED_EXECUTE_IF_DYNAMIC(tuned_module, ALLGATHER,
+   222                                        tuned_module->super.coll_allgather  = ompi_coll_tuned_allgather_intra_dec_dynamic);
+   223          COLL_TUNED_EXECUTE_IF_DYNAMIC(tuned_module, ALLGATHERV,
+   224                                        tuned_module->super.coll_allgatherv = ompi_coll_tuned_allgatherv_intra_dec_dynamic);
+   225          COLL_TUNED_EXECUTE_IF_DYNAMIC(tuned_module, ALLREDUCE,
+   226                                        tuned_module->super.coll_allreduce  = ompi_coll_tuned_allreduce_intra_dec_dynamic);
+   227          COLL_TUNED_EXECUTE_IF_DYNAMIC(tuned_module, ALLTOALL,
+   228                                        tuned_module->super.coll_alltoall   = ompi_coll_tuned_alltoall_intra_dec_dynamic);
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_file.c lines 104-116
+   104      X = (int)getnext(fptr);
+   105      if (X<0) {
+   106          OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read number of collectives in configuration file around line %d\n", fileline));
+   107          goto on_file_error;
+   108      }
+   109      if (X>n_collectives) {
+   110          OPAL_OUTPUT((ompi_coll_tuned_stream,"Number of collectives in configuration file %d is greater than number of MPI collectives possible %d ??? error around line %d\n", X, n_collectives, fileline));
+   111          goto on_file_error;
+   112      }
+   113  
+   114      for (x=0;x<X;x++) { /* for each collective */
+   115  
+   116          CI = (int)getnext (fptr);
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_file.c lines 137-158
+   137          NCS = (int)getnext (fptr);
+   138          if (NCS<0) {
+   139              OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read count of communicators for collective ID %d at around line %d\n", CI, fileline));
+   140              goto on_file_error;
+   141          }
+   142          OPAL_OUTPUT((ompi_coll_tuned_stream, "Read communicator count %d for dynamic rule for collective ID %d\n", NCS, CI));
+   143          alg_p->n_com_sizes = NCS;
+   144          alg_p->com_rules = ompi_coll_tuned_mk_com_rules (NCS, CI);
+   145  
+   146          for (ncs=0;ncs<NCS;ncs++) {	/* for each comm size */
+   147  
+   148              com_p = &(alg_p->com_rules[ncs]);
+   149  
+   150              CS = (int)getnext (fptr);
+   151              if (CS<0) {
+   152                  OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read communicator size for collective ID %d com rule %d at around line %d\n", CI, ncs, fileline));
+   153                  goto on_file_error;
+   154              }
+   155  
+   156              com_p->mpi_comsize = CS;
+   157  
+   158              NMS = (int)getnext (fptr);
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_file.c lines 170-206
+   170              for (nms=0;nms<NMS;nms++) {	/* for each msg size */
+   171  
+   172                  msg_p = &(com_p->msg_rules[nms]);
+   173  
+   174                  MS = getnext (fptr);
+   175                  if (MS<0) {
+   176                      OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read message size for collective ID %d com rule %d msg rule %d at around line %d\n", CI, ncs, nms, fileline));
+   177                      goto on_file_error;
+   178                  }
+   179                  msg_p->msg_size = (size_t)MS;
+   180  
+   181                  ALG = (int)getnext (fptr);
+   182                  if (ALG<0) {
+   183                      OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read target algorithm method for collective ID %d com rule %d msg rule %d at around line %d\n", CI, ncs, nms, fileline));
+   184                      goto on_file_error;
+   185                  }
+   186                  msg_p->result_alg = ALG;
+   187  
+   188                  FANINOUT = (int)getnext (fptr);
+   189                  if (FANINOUT<0) {
+   190                      OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read fan in/out topo for collective ID %d com rule %d msg rule %d at around line %d\n", CI, ncs, nms, fileline));
+   191                      goto on_file_error;
+   192                  }
+   193                  msg_p->result_topo_faninout = FANINOUT;
+   194  
+   195                  SS = getnext (fptr);
+   196                  if (SS<0) {
+   197                      OPAL_OUTPUT((ompi_coll_tuned_stream,"Could not read target segment size for collective ID %d com rule %d msg rule %d at around line %d\n", CI, ncs, nms, fileline));
+   198                      goto on_file_error;
+   199                  }
+   200                  msg_p->result_segsize = SS;
+   201  
+   202                  if (!nms && MS) {
+   203                      OPAL_OUTPUT((ompi_coll_tuned_stream,"All algorithms must specify a rule for message size of zero upwards always first!\n"));
+   204                      OPAL_OUTPUT((ompi_coll_tuned_stream,"Message size was %lu for collective ID %d com rule %d msg rule %d at around line %d\n", MS, CI, ncs, nms, fileline));
+   205                      goto on_file_error;
+   206                  }
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_file.c lines 272-288
+   272  static long getnext (FILE *fptr)
+   273  {
+   274      long val;
+   275      int rc;
+   276      char trash;
+   277  
+   278      do {
+   279          rc = fscanf(fptr, "%li", &val);
+   280          if (rc == EOF) return MYEOF;
+   281          if (1 == rc) return val;
+   282          /* in all other cases, skip to the end */
+   283          rc = fread(&trash, 1, 1, fptr);
+   284          if (rc == EOF) return MYEOF;
+   285          if ('\n' == trash) fileline++;
+   286          if ('#' == trash) skiptonewline (fptr);
+   287      } while (1);
+   288  }
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_rules.c lines 87-91
+    87          msg_rules[i].msg_size = 0;               /* unknown */
+    88          msg_rules[i].result_alg = 0;             /* unknown */
+    89          msg_rules[i].result_topo_faninout = 0;   /* unknown */
+    90          msg_rules[i].result_segsize = 0;         /* unknown */
+    91          msg_rules[i].result_max_requests = 0;    /* unknown & default */
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_rules.c lines 304-319
+   304      /* ok have some com sizes, now to find the one closest to my mpi_comsize */
+   305  
+   306      /* make a copy of the first com rule */
+   307      best_com_p = com_p = alg_p->com_rules;
+   308      i = best = 0;
+   309  
+   310      while( i < alg_p->n_com_sizes ) {
+   311          if (com_p->mpi_comsize > mpi_comsize) {
+   312              break;
+   313          }
+   314          best = i;
+   315          best_com_p = com_p;
+   316          /* go to the next entry */
+   317          com_p++;
+   318          i++;
+   319      }
+
+---- ompi/mca/coll/tuned/coll_tuned_dynamic_rules.c lines 357-375
+   357      best_msg_p = msg_p = base_com_rule->msg_rules;
+   358      i = best = 0;
+   359  
+   360      while (i<base_com_rule->n_msg_sizes) {
+   361          /*       OPAL_OUTPUT((ompi_coll_tuned_stream,"checking mpi_msgsize %d against com_id %d msg_id %d index %d msg_size %d",  */
+   362          /*             mpi_msgsize, msg_p->com_rule_id, msg_p->msg_rule_id, i, msg_p->msg_size)); */
+   363          if (msg_p->msg_size <= mpi_msgsize) {
+   364              best = i;
+   365              best_msg_p = msg_p;
+   366              /*          OPAL_OUTPUT((ompi_coll_tuned_stream(":ok\n")); */
+   367          }
+   368          else {
+   369              /*          OPAL_OUTPUT((ompi_coll_tuned_stream(":nop\n")); */
+   370              break;
+   371          }
+   372          /* go to the next entry */
+   373          msg_p++;
+   374          i++;
+   375      }
+
+---- ompi/mca/coll/base/coll_base_functions.h lines 40-44
+    40  typedef enum COLLTYPE {
+    41      ALLGATHER = 0,  /*  0 */
+    42      ALLGATHERV,     /*  1 */
+    43      ALLREDUCE,      /*  2 */
+    44      ALLTOALL,       /*  3 */
+
+---- ompi/mca/coll/tuned/coll_tuned_decision_dynamic.c lines 110-141
+   110      /* check to see if we have some filebased rules */
+   111      if (tuned_module->com_rules[ALLTOALL]) {
+   112          /* we do, so calc the message size or what ever we need and use this for the evaluation */
+   113          int comsize;
+   114          int alg, faninout, segsize, max_requests;
+   115          size_t dsize;
+   116  
+   117          ompi_datatype_type_size (sdtype, &dsize);
+   118          comsize = ompi_comm_size(comm);
+   119          dsize *= (ptrdiff_t)comsize * (ptrdiff_t)scount;
+   120  
+   121          alg = ompi_coll_tuned_get_target_method_params (tuned_module->com_rules[ALLTOALL],
+   122                                                          dsize, &faninout, &segsize, &max_requests);
+   123  
+   124          if (alg) {
+   125              /* we have found a valid choice from the file based rules for this message size */
+   126              return ompi_coll_tuned_alltoall_intra_do_this (sbuf, scount, sdtype,
+   127                                                             rbuf, rcount, rdtype,
+   128                                                             comm, module,
+   129                                                             alg, faninout, segsize, max_requests);
+   130          } /* found a method */
+   131      } /*end if any com rules to check */
+   132  
+   133      if (tuned_module->user_forced[ALLTOALL].algorithm) {
+   134          return ompi_coll_tuned_alltoall_intra_do_forced (sbuf, scount, sdtype,
+   135                                                           rbuf, rcount, rdtype,
+   136                                                           comm, module);
+   137      }
+   138      return ompi_coll_tuned_alltoall_intra_dec_fixed (sbuf, scount, sdtype,
+   139                                                       rbuf, rcount, rdtype,
+   140                                                       comm, module);
+   141  }
+
+---- ompi/mca/coll/tuned/coll_tuned_decision_dynamic.c lines 398-433
+   398      if (tuned_module->com_rules[ALLGATHER]) {
+   399          /* We have file based rules:
+   400             - calculate message size and other necessary information */
+   401          int comsize;
+   402          int alg, faninout, segsize, ignoreme;
+   403          size_t dsize;
+   404  
+   405          ompi_datatype_type_size (sdtype, &dsize);
+   406          comsize = ompi_comm_size(comm);
+   407          dsize *= (ptrdiff_t)comsize * (ptrdiff_t)scount;
+   408  
+   409          alg = ompi_coll_tuned_get_target_method_params (tuned_module->com_rules[ALLGATHER],
+   410                                                          dsize, &faninout, &segsize, &ignoreme);
+   411          if (alg) {
+   412              /* we have found a valid choice from the file based rules for
+   413                 this message size */
+   414              return ompi_coll_tuned_allgather_intra_do_this (sbuf, scount, sdtype,
+   415                                                              rbuf, rcount, rdtype,
+   416                                                              comm, module,
+   417                                                              alg, faninout, segsize);
+   418          }
+   419      }
+   420  
+   421      /* We do not have file based rules */
+   422      if (tuned_module->user_forced[ALLGATHER].algorithm) {
+   423          /* User-forced algorithm */
+   424          return ompi_coll_tuned_allgather_intra_do_forced (sbuf, scount, sdtype,
+   425                                                            rbuf, rcount, rdtype,
+   426                                                            comm, module);
+   427      }
+   428  
+   429      /* Use default decision */
+   430      return ompi_coll_tuned_allgather_intra_dec_fixed (sbuf, scount, sdtype,
+   431                                                        rbuf, rcount, rdtype,
+   432                                                        comm, module);
+   433  }
+
+---- ompi/mca/coll/tuned/coll_tuned_allgather_decision.c lines 34-43
+    34  static mca_base_var_enum_value_t allgather_algorithms[] = {
+    35      {0, "ignore"},
+    36      {1, "linear"},
+    37      {2, "bruck"},
+    38      {3, "recursive_doubling"},
+    39      {4, "ring"},
+    40      {5, "neighbor"},
+    41      {6, "two_proc"},
+    42      {0, NULL}
+    43  };
+
+---- ompi/mca/coll/tuned/coll_tuned_allgather_decision.c lines 186-214
+   186      switch (algorithm) {
+   187      case (0):
+   188          return ompi_coll_tuned_allgather_intra_dec_fixed(sbuf, scount, sdtype,
+   189                                                           rbuf, rcount, rdtype,
+   190                                                           comm, module);
+   191      case (1):
+   192          return ompi_coll_base_allgather_intra_basic_linear(sbuf, scount, sdtype,
+   193                                                             rbuf, rcount, rdtype,
+   194                                                             comm, module);
+   195      case (2):
+   196          return ompi_coll_base_allgather_intra_bruck(sbuf, scount, sdtype,
+   197                                                      rbuf, rcount, rdtype,
+   198                                                      comm, module);
+   199      case (3):
+   200          return ompi_coll_base_allgather_intra_recursivedoubling(sbuf, scount, sdtype,
+   201                                                                  rbuf, rcount, rdtype,
+   202                                                                  comm, module);
+   203      case (4):
+   204          return ompi_coll_base_allgather_intra_ring(sbuf, scount, sdtype,
+   205                                                     rbuf, rcount, rdtype,
+   206                                                     comm, module);
+   207      case (5):
+   208          return ompi_coll_base_allgather_intra_neighborexchange(sbuf, scount, sdtype,
+   209                                                                 rbuf, rcount, rdtype,
+   210                                                                 comm, module);
+   211      case (6):
+   212          return ompi_coll_base_allgather_intra_two_procs(sbuf, scount, sdtype,
+   213                                                          rbuf, rcount, rdtype,
+   214                                                          comm, module);
+
+---- ompi/mca/coll/tuned/coll_tuned_alltoall_decision.c lines 36-44
+    36  static mca_base_var_enum_value_t alltoall_algorithms[] = {
+    37      {0, "ignore"},
+    38      {1, "linear"},
+    39      {2, "pairwise"},
+    40      {3, "modified_bruck"},
+    41      {4, "linear_sync"},
+    42      {5, "two_proc"},
+    43      {0, NULL}
+    44  };
+
+---- ompi/mca/coll/tuned/coll_tuned_alltoall_decision.c lines 189-202
+   189      switch (algorithm) {
+   190      case (0):
+   191          return ompi_coll_tuned_alltoall_intra_dec_fixed(sbuf, scount, sdtype, rbuf, rcount, rdtype, comm, module);
+   192      case (1):
+   193          return ompi_coll_base_alltoall_intra_basic_linear(sbuf, scount, sdtype, rbuf, rcount, rdtype, comm, module);
+   194      case (2):
+   195          return ompi_coll_base_alltoall_intra_pairwise(sbuf, scount, sdtype, rbuf, rcount, rdtype, comm, module);
+   196      case (3):
+   197          return ompi_coll_base_alltoall_intra_bruck(sbuf, scount, sdtype, rbuf, rcount, rdtype, comm, module);
+   198      case (4):
+   199          return ompi_coll_base_alltoall_intra_linear_sync(sbuf, scount, sdtype, rbuf, rcount, rdtype, comm, module, max_requests);
+   200      case (5):
+   201          return ompi_coll_base_alltoall_intra_two_procs(sbuf, scount, sdtype, rbuf, rcount, rdtype, comm, module);
+   202      } /* switch */
+
+---- ompi/mca/coll/tuned/coll_tuned_alltoall_decision.c lines 118-118
+   118      coll_tuned_alltoall_max_requests = 0; /* no limit for alltoall by default */
+
+---- ompi/mca/coll/base/coll_base_alltoall.c lines 388-390
+   388      total_reqs =  (((max_outstanding_reqs > (size - 1)) ||
+   389                      (max_outstanding_reqs <= 0)) ?
+   390                     (size - 1) : (max_outstanding_reqs));
+
+---- ompi/mca/coll/tuned/coll_tuned_decision_fixed.c lines 121-126
+   121      /* determine block size */
+   122      ompi_datatype_type_size(sdtype, &dsize);
+   123      block_dsize = dsize * (ptrdiff_t)scount;
+   124  
+   125      if ((block_dsize < (size_t) ompi_coll_tuned_alltoall_small_msg)
+   126                                                && (communicator_size > 12)) {
+
+---- ompi/mca/coll/tuned/coll_tuned_decision_fixed.c lines 530-535
+   530  
+   531      /* Determine complete data size */
+   532      ompi_datatype_type_size(sdtype, &dsize);
+   533      total_dsize = dsize * (ptrdiff_t)scount * (ptrdiff_t)communicator_size;
+   534  
+   535      OPAL_OUTPUT((ompi_coll_tuned_stream, "ompi_coll_tuned_allgather_intra_dec_fixed"
