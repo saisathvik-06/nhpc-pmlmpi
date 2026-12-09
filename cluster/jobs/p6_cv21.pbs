@@ -2,9 +2,9 @@
 #PBS -l select=1:ncpus=20:mpiprocs=16:host=compute04+1:ncpus=20:mpiprocs=16:host=compute05
 #PBS -l place=excl
 #PBS -l walltime=01:30:00
-#PBS -W depend=afterany:35599.master.local
+#PBS -W depend=afterany:35605.master.local
 # Task A validation catch-up of V21: 2-node IB + IPoIB, then 1-node IB (1-node launches on HOSTS_FOR_1) (p6_v2_ib, p6_v2_ipoib, p6_v1_ib).
-# Written by: py cluster/make_validation.py job V21 --hosts compute04 compute05 --catchup --one-node compute04 --depend 35599
+# Written by: py cluster/make_validation.py job V21 --hosts compute04 compute05 --catchup --one-node compute04 --depend 35605
 # Resumable: launches already ok in results/p6v_<tr>_ledger.csv are skipped.
 # A catch-up job runs the same plans; only launches still missing run.
 JOBNAME=p6_cv21
