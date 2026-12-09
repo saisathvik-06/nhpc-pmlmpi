@@ -1,0 +1,24 @@
+# Task A rules table 'exh': (c) exhaustive best from the Phase 3 sweep
+# Layout: ib, 1 node(s) x 4 PPN = 4 ranks. Written by analysis/make_rules.py.
+# Rule sizes are msg_bytes * nprocs (data/ompi_dynamic_rules.txt).
+2            # collectives in this file
+0            # ALLGATHER
+1            # comm sizes
+4           # comm size (nprocs)
+8            # message rules
+0 3 0 0      # recursive_doubling from msg 1 B
+8192 4 0 0      # ring from msg 2048 B
+16384 3 0 0      # recursive_doubling from msg 4096 B
+32768 5 0 0      # neighbor from msg 8192 B
+65536 3 0 0      # recursive_doubling from msg 16384 B
+131072 5 0 0      # neighbor from msg 32768 B
+524288 4 0 0      # ring from msg 131072 B
+4194304 3 0 0      # recursive_doubling from msg 1048576 B
+3            # ALLTOALL
+1            # comm sizes
+4           # comm size (nprocs)
+4            # message rules
+0 4 0 0      # linear_sync from msg 1 B
+2048 1 0 0      # linear from msg 512 B
+2097152 4 0 0      # linear_sync from msg 524288 B
+4194304 1 0 0      # linear from msg 1048576 B

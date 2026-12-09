@@ -1,0 +1,257 @@
+"""Final-day task A, step 6: measured speedup of the tuned rules tables over the default.
+
+Input: the validation sweep (cluster/make_validation.py; copied to
+data/p6val_{ib,ipoib}.csv and _ledger.csv) and the table choices with their
+Phase 3 predictions (data/p6_tables.csv, analysis/make_rules.py).
+
+Per configuration (transport, collective, nodes, PPN, size) the time of each
+variant is the median over its repeats of OMB's avg_us (IB 3, IPoIB 5). Every
+variant of a configuration was measured in the same job, in shuffled order.
+
+Reported per collective and transport, for each table
+  (a) oof, (b) node, (b') nodefx [4-node layouts only], (c) exh:
+  * mean speedup over the default = mean over configs of t(default)/t(table) - 1
+    (each layout's 21 sizes weigh equally, i.e. averaged per message size as
+    PML-MPI did, then over layouts), plus the same at 4 nodes x 16 PPN;
+  * geometric mean of t(default)/t(table), minus 1;
+  * the maximum speedup;
+  * configs where the table was SLOWER than the default: how many, by how
+    much (max, mean), how many by more than 5%, and how many beyond noise
+    (every repeat of the table slower than every repeat of the default);
+  * configs where the table picks the same algorithm as the default's fixed
+    rule (there any difference is noise);
+  * measured vs predicted (from the Phase 3 sweep medians) speedup.
+Also: the default measured now vs in Phase 3 (run-to-run and host drift).
+
+Outputs: data/p6_validation_report.txt, data/p6_validation_configs.csv,
+paper/figs/fig_p6_validation.pdf (+ .png), paper/tables/table_p6_validation.tex.
+
+Run: py analysis/p6_validate.py
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import analyze as A  # noqa: E402
+from make_rules import valid  # noqa: E402
+
+ROOT = A.ROOT
+KEY = ["transport", "collective", "nodes", "ppn", "nprocs", "msg_bytes"]
+TABLES = ["oof", "node", "nodefx", "exh"]
+LABEL = {"oof": "(a) RF out-of-fold", "node": "(b) RF node split, F0",
+         "nodefx": "(b') RF node split, new features", "exh": "(c) exhaustive best"}
+SHORT = {"oof": "(a)", "node": "(b)", "nodefx": "(b')", "exh": "(c)"}
+
+
+def load():
+    raws = []
+    for tr in ["ib", "ipoib"]:
+        p = ROOT / "data" / f"p6val_{tr}.csv"
+        if p.exists():
+            raws.append(pd.read_csv(p, dtype={"algorithm_id": str}))
+    raw = pd.concat(raws, ignore_index=True)
+    raw["variant"] = raw["algorithm_id"].replace({"0": "default"})
+    g = raw.groupby(KEY + ["variant"])["avg_us"]
+    agg = g.agg(med="median", lo="min", hi="max", n="count").reset_index()
+    return raw, agg
+
+
+def main():
+    rep = []
+
+    def say(s=""):
+        print(s)
+        rep.append(s)
+
+    raw, agg = load()
+    T = pd.read_csv(ROOT / "data" / "p6_tables.csv")
+    tables = [t for t in TABLES if t in T.columns and t in set(agg.variant)]
+    med = agg.pivot_table(index=KEY, columns="variant", values="med")
+    lo = agg.pivot_table(index=KEY, columns="variant", values="lo")
+    hi = agg.pivot_table(index=KEY, columns="variant", values="hi")
+    nrep = agg.pivot_table(index=KEY, columns="variant", values="n")
+    C = med.reset_index().merge(T, on=KEY, how="left", suffixes=("", "_tab"))
+    for v in ["default"] + tables:
+        C["m_" + v] = med[v].to_numpy()
+        C["lo_" + v] = lo[v].to_numpy()
+        C["hi_" + v] = hi[v].to_numpy()
+    say("Task A step 6: measured validation of the tuned rules tables (analysis/p6_validate.py)")
+    say("Source: data/p6val_{ib,ipoib}.csv, %d rows, %d launches; jobs %s"
+        % (len(raw), raw.groupby(["job_id", "transport", "collective", "algorithm_id", "nodes",
+                                  "ppn", "repeat_id"]).ngroups,
+           ", ".join(str(j) for j in sorted(raw.job_id.unique()))))
+    say("Hosts: " + "; ".join("%s %d node(s): %s" % (tr, n, ", ".join(sorted(g.hosts.unique())))
+                              for (tr, n), g in raw.groupby(["transport", "nodes"])))
+    say("Repeats per (config, variant): min %d, max %d; iters values %s"
+        % (np.nanmin(nrep.to_numpy()), np.nanmax(nrep.to_numpy()),
+           sorted(raw.iters.unique().tolist())))
+    say("Tables: " + "; ".join("%s %s" % (t, LABEL[t]) for t in tables))
+    say()
+
+    # ---- default now vs Phase 3 ------------------------------------------------
+    say("== 0. The default measured now vs in the Phase 3 sweep (same layouts) ==")
+    for tr in ["ib", "ipoib"]:
+        for coll in A.COLLS:
+            g = C[(C.transport == tr) & (C.collective == coll)]
+            r = g.m_default / g.t_default
+            say("  %-5s %-9s t(default now)/t(default Phase 3): median %.3f, IQR %.3f-%.3f, "
+                "min %.3f, max %.3f (n=%d)"
+                % (tr, coll, r.median(), r.quantile(.25), r.quantile(.75), r.min(), r.max(), len(g)))
+            for n, gn in g.groupby("nodes"):
+                rn = gn.m_default / gn.t_default
+                say("        %d node(s): median %.3f" % (n, rn.median()))
+    say()
+
+    # ---- main metrics -------------------------------------------------------------
+    say("== 1. Measured speedup of each table over the library default ==")
+    say("   spd = mean over configs of t(default)/t(table) - 1; geo = geometric mean - 1;")
+    say("   slower = t(table) > t(default); 'beyond noise' = every repeat of the table slower than")
+    say("   every repeat of the default; same-alg = table picks the default's fixed-rule algorithm;")
+    say("   pred = the same mean computed from the Phase 3 sweep medians for the same configs.")
+    summ = {}
+    for tr in ["ib", "ipoib"]:
+        for coll in A.COLLS:
+            g0 = C[(C.transport == tr) & (C.collective == coll)]
+            for tb in tables:
+                g = g0[g0["m_" + tb].notna()]
+                if g.empty:
+                    continue
+                r = g.m_default / g["m_" + tb]
+                pr = g.t_default / g["tpred_" + tb]
+                slow = r < 1
+                slow_noise = g["lo_" + tb] > g["hi_default"]
+                same = np.array([a == d for a, d in zip(g[tb], g.default_rule)])
+                inval = np.array([not valid(c, a, n) for c, a, n in zip(g.collective, g[tb],
+                                                                        g.nprocs)])
+                s = dict(n=len(g), spd=100 * (r.mean() - 1), geo=100 * (np.exp(np.log(r).mean()) - 1),
+                         maxf=r.max(), max_at=g.loc[r.idxmax(), ["nodes", "ppn", "msg_bytes"]].tolist(),
+                         nslow=int(slow.sum()), slow5=int((r < 1 / 1.05).sum()),
+                         slow_noise=int(slow_noise.sum()),
+                         worst=100 * (1 / r.min() - 1),
+                         worst_at=g.loc[r.idxmin(), ["nodes", "ppn", "msg_bytes"]].tolist(),
+                         mean_slow=100 * (1 / r[slow]).sub(1).mean() if slow.any() else 0.0,
+                         same=int(same.sum()), inval=int(inval.sum()),
+                         pred=100 * (pr.mean() - 1), pred_geo=100 * (np.exp(np.log(pr).mean()) - 1))
+                g416 = g[(g.nodes == 4) & (g.ppn == 16)]
+                if len(g416):
+                    r4 = g416.m_default / g416["m_" + tb]
+                    p4 = g416.t_default / g416["tpred_" + tb]
+                    s.update(spd416=100 * (r4.mean() - 1), geo416=100 * (np.exp(np.log(r4).mean()) - 1),
+                             pred416=100 * (p4.mean() - 1))
+                # rank agreement of measured vs predicted per-config ratio
+                s["corr"] = np.corrcoef(np.log(r), np.log(pr))[0, 1] if len(g) > 2 else np.nan
+                summ[(tr, coll, tb)] = s
+            say("[%s %s]" % (A.TR_LABEL[tr], coll))
+            for tb in tables:
+                if (tr, coll, tb) not in summ:
+                    continue
+                s = summ[(tr, coll, tb)]
+                say("  %-4s n=%3d  spd %+8.2f%% (pred %+8.2f%%)  geo %+7.2f%% (pred %+7.2f%%)  "
+                    "max x%.2f at %dn x %d, %d B"
+                    % (SHORT[tb], s["n"], s["spd"], s["pred"], s["geo"], s["pred_geo"], s["maxf"],
+                       *s["max_at"]))
+                say("        slower than default in %d of %d (by >5%%: %d; beyond noise: %d); worst "
+                    "%+.1f%% at %dn x %d, %d B; mean slowdown where slower %.2f%%"
+                    % (s["nslow"], s["n"], s["slow5"], s["slow_noise"], s["worst"], *s["worst_at"],
+                       s["mean_slow"]))
+                say("        same algorithm as the default's rule in %d configs; invalid choices "
+                    "(run as default) %d; corr(log measured ratio, log predicted ratio) %.3f"
+                    % (s["same"], s["inval"], s["corr"]))
+                if "spd416" in s:
+                    say("        at 4n x 16: spd %+.2f%% (pred %+.2f%%), geo %+.2f%%"
+                        % (s["spd416"], s["pred416"], s["geo416"]))
+    say()
+
+    # ---- per layout -----------------------------------------------------------------
+    say("== 2. Per layout: measured mean speedup over the default (pred in brackets), % ==")
+    for tr in ["ib", "ipoib"]:
+        for coll in A.COLLS:
+            g0 = C[(C.transport == tr) & (C.collective == coll)]
+            say("[%s %s]" % (A.TR_LABEL[tr], coll))
+            for (n, p), g in g0.groupby(["nodes", "ppn"]):
+                parts = []
+                for tb in tables:
+                    if g["m_" + tb].notna().all():
+                        r = g.m_default / g["m_" + tb]
+                        pr = g.t_default / g["tpred_" + tb]
+                        parts.append("%s %+7.2f (%+7.2f)" % (SHORT[tb], 100 * (r.mean() - 1),
+                                                             100 * (pr.mean() - 1)))
+                say("  %dn x %2d: %s" % (n, p, "  ".join(parts)))
+    say()
+
+    # ---- the 4x16 per-size view (figure data) ---------------------------------------
+    say("== 3. 4 nodes x 16 PPN, per size: t(table)/t(default) measured ==")
+    for tr in ["ib", "ipoib"]:
+        for coll in A.COLLS:
+            g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == 4) &
+                  (C.ppn == 16)].sort_values("msg_bytes")
+            if g.empty:
+                continue
+            say("[%s %s]  %8s %10s  %s" % (A.TR_LABEL[tr], coll, "bytes", "default us",
+                                           "  ".join("%-22s" % SHORT[t] for t in tables)))
+            for _, c in g.iterrows():
+                say("  %8d %10.2f  %s" % (c.msg_bytes, c.m_default, "  ".join(
+                    "%-14s %7.3f" % (str(c[t])[:14], c["m_" + t] / c.m_default)
+                    if pd.notna(c["m_" + t]) else "%-22s" % "-" for t in tables)))
+    say()
+    C.to_csv(ROOT / "data" / "p6_validation_configs.csv", index=False)
+    (ROOT / "data" / "p6_validation_report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    figure(C, tables)
+    latex(summ, tables)
+
+
+def figure(C, tables):
+    import matplotlib.pyplot as plt
+    A.setup_mpl()
+    fig, axes = plt.subplots(1, 4, figsize=(7.16, 2.1), sharex=True)
+    style = {t: (A.SLOTS[i], A.MARKERS[i]) for i, t in enumerate(TABLES)}
+    panels = [("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
+    for ax, (tr, coll) in zip(axes, panels):
+        g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == 4) &
+              (C.ppn == 16)].sort_values("msg_bytes")
+        ax.axhline(1.0, color="#777777", lw=0.8, zorder=1)
+        for tb in tables:
+            if g["m_" + tb].isna().all():
+                continue
+            col, mk = style[tb]
+            ax.plot(g.msg_bytes, g["m_" + tb] / g.m_default, color=col, lw=1.2, marker=mk, ms=3,
+                    label=SHORT[tb] + " " + LABEL[tb].split(") ", 1)[1], zorder=3)
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
+        ax.set_title("%s %s" % (A.TR_LABEL[tr], coll.capitalize()), fontsize=8)
+        A.size_axis(ax)
+        ax.grid(True, which="major", color="#e6e6e6", lw=0.5)
+    axes[0].set_ylabel("measured time / default")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels), fontsize=6.5, frameon=False,
+               bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    out = ROOT / "paper" / "figs" / "fig_p6_validation"
+    A.save_fig(fig, out.with_suffix(".pdf"))
+    fig.savefig(out.with_suffix(".png"), dpi=200)
+    plt.close(fig)
+
+
+def latex(summ, tables):
+    cols = [("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
+    L = [r"\begin{tabular}{l" + "r" * 4 + "}", r"\hline",
+         r"Table & IB AG & IB A2A & IPoIB AG & IPoIB A2A \\", r"\hline"]
+    for tb in tables:
+        cells = []
+        for k in cols:
+            s = summ.get((k[0], k[1], tb))
+            cells.append("--" if s is None else r"%+.1f / %+.1f (%d/%d)"
+                         % (s["spd"], s["geo"], s["nslow"], s["n"]))
+        L.append(SHORT[tb] + " & " + " & ".join(cells) + r" \\")
+    L += [r"\hline", r"\end{tabular}"]
+    note = ("% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean "
+            "(configs slower than default / configs). Source: data/p6_validation_report.txt")
+    (ROOT / "paper" / "tables" / "table_p6_validation.tex").write_text(
+        note + "\n" + "\n".join(L) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

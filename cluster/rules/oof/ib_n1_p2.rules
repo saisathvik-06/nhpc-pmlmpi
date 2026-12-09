@@ -1,0 +1,25 @@
+# Task A rules table 'oof': (a) RF out-of-fold (10-fold, seed 0)
+# Layout: ib, 1 node(s) x 2 PPN = 2 ranks. Written by analysis/make_rules.py.
+# Rule sizes are msg_bytes * nprocs (data/ompi_dynamic_rules.txt).
+2            # collectives in this file
+0            # ALLGATHER
+1            # comm sizes
+2           # comm size (nprocs)
+6            # message rules
+0 3 0 0      # recursive_doubling from msg 1 B
+4 6 0 0      # two_proc from msg 2 B
+8 3 0 0      # recursive_doubling from msg 4 B
+64 6 0 0      # two_proc from msg 32 B
+8192 5 0 0      # neighbor from msg 4096 B
+16384 6 0 0      # two_proc from msg 8192 B
+3            # ALLTOALL
+1            # comm sizes
+2           # comm size (nprocs)
+7            # message rules
+0 5 0 0      # two_proc from msg 1 B
+1024 2 0 0      # pairwise from msg 512 B
+2048 5 0 0      # two_proc from msg 1024 B
+4096 2 0 0      # pairwise from msg 2048 B
+262144 5 0 0      # two_proc from msg 131072 B
+524288 2 0 0      # pairwise from msg 262144 B
+1048576 5 0 0      # two_proc from msg 524288 B

@@ -1,0 +1,54 @@
+Task A step 2: node-split features (analysis/node_split_features.py, 2026-12-10 01:40)
+Data: data/p4a_configs_{ib,ipoib}.csv (Phase 3 sweep medians, oracle labels).
+Feature sets:
+  F0: log2 msg, nodes, PPN, nprocs (Phase 4a)
+  F1: log2 msg, log2 nprocs, log2 PPN
+  F2: F1 + log2(msg*nprocs)
+  F3: F1 + log2(msg*nprocs) + log2(msg*PPN)
+  F4: log2(msg*nprocs), log2(msg*PPN), log2 nprocs
+  F5: F0 + log2(msg*nprocs) + log2(msg*PPN)
+
+== 1. Selection: train on 1-node configs, validate on 2-node configs (mean over seeds 0-4) ==
+   IPoIB validation trains on the shared 1-node (intra-node) runs.
+[allgather] n_train = 84 (1 node), n_val = 84 per transport (2 nodes)
+  set  model      IB acc% / regret%   IPoIB acc% / regret% avg regret
+  -    Dflt        71.4 /     4.64       78.6 /     4.96       4.80
+  F0   RF          64.3 /    10.39       63.1 /    10.18      10.29
+  F1   RF          65.5 /    10.86       62.9 /    10.55      10.70
+  F2   RF          68.3 /     8.24       66.2 /     8.84       8.54
+  F3   RF          65.2 /    10.06       64.0 /    10.61      10.34
+  F4   RF          71.2 /    10.45       65.5 /    10.91      10.68
+  F5   RF          65.7 /    10.36       63.8 /    10.92      10.64
+  CHOSEN for allgather (lowest RF avg validation regret): F2 = F1 + log2(msg*nprocs)
+[alltoall] n_train = 84 (1 node), n_val = 84 per transport (2 nodes)
+  set  model      IB acc% / regret%   IPoIB acc% / regret% avg regret
+  -    Dflt        32.1 /    13.18       38.1 /    47.25      30.22
+  F0   RF          59.0 /     2.44       18.1 /    76.40      39.42
+  F1   RF          58.1 /     3.16       17.6 /    77.87      40.51
+  F2   RF          57.9 /     2.73       18.1 /    77.05      39.89
+  F3   RF          60.7 /     2.37       19.0 /    76.33      39.35
+  F4   RF          57.1 /     3.20       17.9 /    76.14      39.67
+  F5   RF          58.8 /     2.72       18.1 /    77.18      39.95
+  CHOSEN for alltoall (lowest RF avg validation regret): F3 = F1 + log2(msg*nprocs) + log2(msg*PPN)
+
+== 2. Test (once): train on 1-2 nodes, test on 4 nodes, seeds 0-9 ==
+   IPoIB '1-2 nodes' = shared 1-node runs + IPoIB 2-node runs. 'F0, 2n only' is the
+   Phase 4a IPoIB protocol (train on IPoIB 2 nodes only), recomputed for reference.
+[allgather] chosen set F2; n_test = 84 per transport (4 nodes)
+  IB     Default        acc  79.8%  regret mean    3.50%  median  0.36%  >10% slow   9.5%
+  IB     RF  F0          acc  82.3% +- 1.4  regret mean    3.46% +- 0.97  median  0.00%  >10% slow   7.6%  spd vs def  +0.70%
+  IB     RF  F2          acc  80.8% +- 1.6  regret mean    2.75% +- 0.60  median  0.00%  >10% slow   7.4%  spd vs def  +1.22%
+  IPoIB  Default        acc  81.0%  regret mean    5.32%  median  0.98%  >10% slow  13.1%
+  IPoIB  RF  F0          acc  78.8% +- 1.5  regret mean    3.51% +- 0.88  median  0.00%  >10% slow  11.2%  spd vs def  +2.29%
+  IPoIB  RF  F0, 2n only acc  83.1% +- 1.8  regret mean    2.35% +- 0.74  median  0.00%  >10% slow   8.2%  spd vs def  +3.21%
+  IPoIB  RF  F2          acc  79.4% +- 0.6  regret mean    4.75% +- 0.19  median  0.00%  >10% slow  11.1%  spd vs def  +0.85%
+[alltoall] chosen set F3; n_test = 84 per transport (4 nodes)
+  IB     Default        acc  48.8%  regret mean    9.00%  median  2.00%  >10% slow  28.6%
+  IB     RF  F0          acc  76.9% +- 0.8  regret mean    9.47% +- 0.37  median  0.00%  >10% slow  13.9%  spd vs def  +3.70%
+  IB     RF  F3          acc  80.1% +- 1.9  regret mean    8.92% +- 0.52  median  0.00%  >10% slow  12.4%  spd vs def  +4.08%
+  IPoIB  Default        acc  45.2%  regret mean 2383.60%  median  5.49%  >10% slow  46.4%
+  IPoIB  RF  F0          acc  73.3% +- 0.8  regret mean  302.20% +-51.21  median  0.00%  >10% slow   8.0%  spd vs def +2375.55%
+  IPoIB  RF  F0, 2n only acc  72.0% +- 2.5  regret mean  323.71% +- 8.51  median  0.00%  >10% slow   8.5%  spd vs def +2374.42%
+  IPoIB  RF  F3          acc  71.1% +- 0.8  regret mean  311.31% +- 5.07  median  0.00%  >10% slow   8.7%  spd vs def +2375.56%
+
+Run time 947 s. Models: RF.

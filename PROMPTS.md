@@ -141,4 +141,4 @@ Produced:
 >
 > Rules: never invent or round numbers in a misleading way; if the tuned table loses somewhere, say so plainly. Log this prompt in PROMPTS.md, update STATUS.md, commit and push at the end of each step that changes files.
 
-Produced: (filled in as the steps finish)
+Produced (steps 1-5): `data/ompi_dynamic_rules.txt`; `cluster/bench_lib.sh` rules-table launches; proof job (`cluster/rules/proof*`, `cluster/plans/p6_proof.txt`, `cluster/jobs/p6_proof.pbs`, `data/p6_proof*`); `analysis/node_split_features.py` (`data/p6_node_*`); `analysis/make_rules.py` (`cluster/rules/{oof,node,nodefx,exh}/`, `data/p6_tables.csv`, `data/p6_rules_report.txt`); `cluster/make_validation.py` (plans, jobs `p6_v*.pbs`, `data/p6_estimate.txt`); `analysis/p6_validate.py` (step 6, not yet run); `data/p6_submissions.csv`; STATUS task A section.

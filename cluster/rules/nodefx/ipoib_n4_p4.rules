@@ -1,0 +1,16 @@
+# Task A rules table 'nodefx': (b') RF node split, trained on 1-2 nodes, step-2 feature set (seed 0)
+# Layout: ipoib, 4 node(s) x 4 PPN = 16 ranks. Written by analysis/make_rules.py.
+# Rule sizes are msg_bytes * nprocs (data/ompi_dynamic_rules.txt).
+2            # collectives in this file
+0            # ALLGATHER
+1            # comm sizes
+16           # comm size (nprocs)
+2            # message rules
+0 3 0 0      # recursive_doubling from msg 1 B
+131072 5 0 0      # neighbor from msg 8192 B
+3            # ALLTOALL
+1            # comm sizes
+16           # comm size (nprocs)
+2            # message rules
+0 3 0 0      # modified_bruck from msg 1 B
+16384 4 0 0      # linear_sync from msg 1024 B

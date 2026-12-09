@@ -1,0 +1,11 @@
+Task A step 5: time estimate for the validation sweep (cluster/make_validation.py estimate)
+ib: secs = 0.68 + 1.081 * busy (fit over 402 Phase 3 launches)
+ipoib: secs = -1.67 + 1.458 * busy (fit over 440 Phase 3 launches)
+Total launches 584, estimated launch time 1.72 h
+  ib    1 node(s): 0.03 h
+  ib    2 node(s): 0.11 h
+  ib    4 node(s): 0.43 h
+  ipoib 2 node(s): 0.32 h
+  ipoib 4 node(s): 0.83 h
+Priority subset (4 nodes PPN 8/16, 2 nodes PPN 16): 1.38 h
+Decision rule (task A): cut to the priority subset only if the total is over ~2.5 h.

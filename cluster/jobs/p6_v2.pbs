@@ -1,0 +1,21 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=01:30:00
+# Task A validation job V2: p6_v2_ib, p6_v2_ipoib.
+# Written by: py cluster/make_validation.py job V2
+# Resumable: launches already ok in results/p6val_<tr>_ledger.csv are skipped.
+JOBNAME=p6_v2
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+SWEEP_PREFIX=p6val
+log_rules() {
+    echo "### RULES_FILES dir=$RULES_DIR" >> "$LOG"
+    for f in $RULES_DIR/oof/*.rules $RULES_DIR/node*/*.rules $RULES_DIR/exh/*.rules; do
+        echo "### RULE $f sha256=$(sha256sum < $f | cut -c1-16)" >> "$LOG"
+    done
+}
+job_begin
+log_rules
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep p6_v2_ib $B/cluster/plans/p6_v2_ib.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep p6_v2_ipoib $B/cluster/plans/p6_v2_ipoib.txt
+job_end

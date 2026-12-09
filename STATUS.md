@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-11-30 (Phase 5 closed: 2-page paper in `paper/main.pdf`, every number traced by `paper/check_numbers.py`; next is Phase 6 review and Phase 7 slides)_
+_Last updated: 2026-12-10 02:05 (final-day task A: steps 1-5 done, validation chain 35586-35589 running; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -317,8 +317,42 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - At the 6 sizes per collective where a per-rank reading would pick another algorithm, the rules launch is 0.34–0.79× or 1.66–2.09× that algorithm. So the `× nprocs` unit is confirmed.
   - The deliberately broken file (first rule not at 0) gives the default's time at every size (ratio 0.978–1.014): silent fallback, as the source says.
   - `cluster/bench_lib.sh`: the plan `alg` field may now name a rules table (`cluster/README.md`). A missing file is a SKIP, never a silent default.
+- **Step 2: node-split features, mostly a negative result** (`analysis/node_split_features.py`; `data/p6_node_features_report_rf.txt`, per seed `data/p6_node_features_runs_rf.csv`).
+  - Candidates F0 (Phase 4a: log2 msg, nodes, PPN, nprocs) and F1–F5, built from log2 nprocs, log2 PPN, log2(msg×nprocs) and log2(msg×PPN).
+  - Selection never touched 4-node data: train on 1 node, validate on 2 nodes, RF, 5 seeds, lowest validation regret averaged over both transports, per collective. IPoIB has no 1-node runs, so its selection trains on the shared intra-node runs.
+  - Chosen: **Allgather F2** (F1 + total volume; 8.54% vs F0 10.29%). **Alltoall F3** (F1 + both volumes) by a negligible margin: 39.35% vs F0 39.42%, just past the 0.05-point tie rule.
+  - **One test on 4 nodes, RF, 10 seeds, mean regret (F0 → chosen; default):**
+    - IB Allgather: 3.46 → 2.75% (default 3.50).
+    - IB Alltoall: 9.47 → 8.92% (default 9.00). So it's now level with the default, not better.
+    - IPoIB Allgather: 3.51 → 4.75% (default 5.32). Worse.
+    - IPoIB Alltoall: 302 → 311% (default 2384). Worse.
+  - IPoIB here trains on the shared 1-node runs + IPoIB 2-node. The Phase 4a protocol (IPoIB 2 nodes only, F0) gives 2.35 / 324%.
+  - **Conclusion: the scale features do not fix the node split.** They help IB Allgather a little and hurt IPoIB. Since the result is mixed, table (b) is kept in both versions.
+  - The GB numbers and the random-split check are in a slower full run (`py analysis/node_split_features.py` → `data/p6_node_features_report.txt`), running on the laptop. Its seed-0 choices go to `data/p6_node_choices_fullrun.csv` and must be identical to the quick run's.
+- **Step 3: rules tables** (`analysis/make_rules.py`; `data/p6_rules_report.txt`, `data/p6_tables.csv`; files in `cluster/rules/<table>/<tr>_n<N>_p<P>.rules`).
+  - Tables: **oof** (a) = RF out-of-fold, seed 0, 20 layouts. **node** (b) = RF trained on 1–2 nodes, F0, 8 four-node layouts; for IB it is identical to Phase 4a's `rf_node_choice_seed0`. **nodefx** (b') = the same with F2/F3, 8 layouts. **exh** (c) = Phase 3 oracle, 20 layouts.
+  - 56 files, 0 invalid choices. Read back with a Python copy of Open MPI's parser and matching: 0 mismatches over all 21 sizes × 2 collectives.
+  - **Predicted from the Phase 3 sweep** (mean / geo speedup over default): IB Allgather oof +2.03 / +1.55%, exh +3.53 / +3.06%; IB Alltoall oof +12.76 / +11.29%, exh +13.57 / +12.23%. IPoIB numbers are in the report; the IPoIB Alltoall means are dominated by the 4×16 stall.
+  - **Conflicts in a comm-size-keyed table:** IB has 210 configs per collective in layouts that share a process count with another layout. Of these, 68 / 59 (oof, Allgather / Alltoall) and 72 / 71 (exh) have differing choices. IPoIB: 2 / 42 (oof) and 2 / 44 (exh) of 126.
+  - For the exhaustive table, one compromise choice per (nprocs, size) costs 2.37% / 3.60% mean (max 14.2% / 14.8%) on IB. Our runs avoid the conflict by passing one file per layout.
+- **Step 5: validation sweep submitted 2026-12-10 01:58 (master clock), as a PBS dependency chain.**
+  - Time estimate (`cluster/make_validation.py estimate`, `data/p6_estimate.txt`): 584 launches, **1.72 h** of launch time (IB 0.57 h, IPoIB 1.15 h), plus about 3 min per chain link. That's under 2.5 h, so the full grid runs, with no cuts.
+  - Design: default + (a) + (c) for every layout, plus (b) and (b') at 4 nodes. Same OMB settings and repeats as Phase 3 (IB 3, IPoIB 5); `-i 10 -x 2` only for IPoIB 4×16 Alltoall, as S6b. Shuffled rounds per plan (`cluster/plans/p6_v*.txt`). Results go to `results/p6val_{ib,ipoib}.csv`. Each job logs the sha256 of all 56 rules files.
+
+    | Order | Job | What | Hosts |
+    |---|---|---|---|
+    | 1 | 35586 | V2: 2 nodes, IB then IPoIB (192 launches, est. 0.43 h) | compute01+02 |
+    | 2 | 35587 | V4: 4 nodes, IB, IPoIB, IPoIB a2a 4×16 `-i 10` (320 launches, est. 1.26 h), afterany 35586 | compute01/02/03/06 |
+    | 3 | 35588 | V1: 1 node IB (72 launches, est. 2 min), afterany 35587 | compute06 |
+    | 4 | 35589 | catch-up over all six plans (only missing launches), afterany 35588 | compute01/02/03/06 |
+
+  - **Host deviation (4 nodes):** Phase 3 used compute00/01/02/06. compute00 was held by student2 jobs with an 8 h walltime (started 00:52 and 01:13, so possibly until 09:13), and two queued 7-node student4 jobs (35465 with a 12 h walltime, and 35505) also wait for it. So **compute03** (HT off, same CPU) replaces compute00. 1- and 2-node hosts are the same as Phase 3. The tuned-vs-default comparison is unaffected, because every variant runs in the same job on the same hosts. The measured-vs-predicted comparison includes this host change, and the report shows the default now vs in Phase 3.
+  - **Expected finish:** V2 started 01:58 and should end about 02:25. compute06 is busy (student2, until ≤ 02:22). Queued job 35540 (compute04+06 exclusive, 30 min) may take it first. So V4 runs about 02:25–03:00 → 03:45–04:30, and **the whole chain should be done by about 04:00–05:00 (master clock)**.
+  - Cluster time used so far by task A: the proof job (1 min). The chain is estimated at about 1.8 h, so the total stays under the 3 h approval unless the catch-up has a lot to redo.
+  - Submissions are logged in `data/p6_submissions.csv`.
 
 ## Next (Phase 6: review, Phase 7: slides)
+0. **Task A step 6** when chain 35586–35589 has finished: copy `results/p6val_*` and the logs and .out/.err files to `data/` and `data/raw/`, run `analysis/check_sweep.py` per plan, then `py analysis/p6_validate.py` (→ `data/p6_validation_report.txt`, `paper/figs/fig_p6_validation.pdf`, `paper/tables/table_p6_validation.tex`). Check that `data/p6_node_choices_fullrun.csv` equals `data/p6_node_choices.csv`.
 1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
 2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.
 3. README for the repository and final tidy-up (Phase 7 / buffer day).

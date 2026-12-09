@@ -1,2 +1,6 @@
 job_id,what,job_file_stem,hosts,submitted_master_clock,wrapper_tag
 35580,p6 proof (task A step 4),p6_proof,compute01+compute02,2026-12-10T01:34:25,student4_20261210_013425_525020288
+35586,V2 validation 2 nodes IB+IPoIB (task A step 5),p6_v2,compute01+compute02,2026-12-10T01:57:47,student4_20261210_015747_454835919
+35587,V4 validation 4 nodes IB+IPoIB (afterany 35586),p6_v4,compute01+compute02+compute03+compute06,2026-12-10T01:57:58,student4_20261210_015758_324896547
+35588,V1 validation 1 node IB (afterany 35587),p6_v1,compute06,2026-12-10T01:58:09,student4_20261210_015809_529840606
+35589,VC validation catch-up (afterany 35588),p6_vc,compute01+compute02+compute03+compute06,2026-12-10T01:58:12,student4_20261210_015812_489731879

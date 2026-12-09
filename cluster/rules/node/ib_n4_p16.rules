@@ -1,0 +1,20 @@
+# Task A rules table 'node': (b) RF node split, trained on 1-2 nodes, features F0 (seed 0)
+# Layout: ib, 4 node(s) x 16 PPN = 64 ranks. Written by analysis/make_rules.py.
+# Rule sizes are msg_bytes * nprocs (data/ompi_dynamic_rules.txt).
+2            # collectives in this file
+0            # ALLGATHER
+1            # comm sizes
+64           # comm size (nprocs)
+3            # message rules
+0 3 0 0      # recursive_doubling from msg 1 B
+65536 5 0 0      # neighbor from msg 1024 B
+8388608 4 0 0      # ring from msg 131072 B
+3            # ALLTOALL
+1            # comm sizes
+64           # comm size (nprocs)
+5            # message rules
+0 3 0 0      # modified_bruck from msg 1 B
+2048 4 0 0      # linear_sync from msg 32 B
+2097152 1 0 0      # linear from msg 32768 B
+4194304 4 0 0      # linear_sync from msg 65536 B
+16777216 2 0 0      # pairwise from msg 262144 B

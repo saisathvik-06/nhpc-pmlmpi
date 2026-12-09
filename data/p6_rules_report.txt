@@ -1,0 +1,50 @@
+Task A step 3: rules tables (analysis/make_rules.py)
+Step-2 feature set chosen per collective: allgather F2, alltoall F3
+  oof     (a) RF out-of-fold (10-fold, seed 0)
+  node    (b) RF node split, trained on 1-2 nodes, features F0 (seed 0)
+  nodefx  (b') RF node split, trained on 1-2 nodes, step-2 feature set (seed 0)
+  exh     (c) exhaustive best from the Phase 3 sweep
+Check: table 'node' (IB) equals Phase 4a rf_node_choice_seed0 in 100.0% of 4-node configs
+
+== 1. Files written (cluster/rules/<table>/<transport>_n<nodes>_p<ppn>.rules) ==
+  oof     20 files; invalid choices written as 0 (default): 0
+  node     8 files; invalid choices written as 0 (default): 0
+  nodefx   8 files; invalid choices written as 0 (default): 0
+  exh     20 files; invalid choices written as 0 (default): 0
+  read-back check (Python copy of Open MPI's parser + matching, all 21 sizes, both collectives): 0 mismatches in 56 files
+
+== 2. Predicted speedup over the default, from the Phase 3 sweep medians ==
+   mean over configs of t(default)/t(table) - 1; geo = geometric mean of the ratio - 1
+  ib    allgather oof     n=252  mean    +2.03%  geo   +1.55%  slower than default in  94 (by >5%: 14)
+  ib    allgather node    n= 84  mean    +0.00%  geo   -0.52%  slower than default in  38 (by >5%: 6)
+  ib    allgather nodefx  n= 84  mean    +1.02%  geo   +0.63%  slower than default in  37 (by >5%: 3)
+  ib    allgather exh     n=252  mean    +3.53%  geo   +3.06%  slower than default in  73 (by >5%: 1)
+  ib    alltoall  oof     n=252  mean   +12.76%  geo  +11.29%  slower than default in  57 (by >5%: 6)
+  ib    alltoall  node    n= 84  mean    +3.57%  geo   +0.75%  slower than default in  30 (by >5%: 13)
+  ib    alltoall  nodefx  n= 84  mean    +3.55%  geo   +0.73%  slower than default in  30 (by >5%: 13)
+  ib    alltoall  exh     n=252  mean   +13.57%  geo  +12.23%  slower than default in  45 (by >5%: 1)
+  ipoib allgather oof     n=168  mean    +4.46%  geo   +3.83%  slower than default in  56 (by >5%: 8)
+  ipoib allgather node    n= 84  mean    +2.84%  geo   +1.97%  slower than default in  24 (by >5%: 7)
+  ipoib allgather nodefx  n= 84  mean    +0.82%  geo   +0.54%  slower than default in  22 (by >5%: 5)
+  ipoib allgather exh     n=168  mean    +5.14%  geo   +4.43%  slower than default in  51 (by >5%: 6)
+  ipoib alltoall  oof     n=168  mean +1213.52%  geo  +50.81%  slower than default in  31 (by >5%: 5)
+  ipoib alltoall  node    n= 84  mean +2374.91%  geo  +37.15%  slower than default in  26 (by >5%: 5)
+  ipoib alltoall  nodefx  n= 84  mean +2375.98%  geo  +41.03%  slower than default in  25 (by >5%: 4)
+  ipoib alltoall  exh     n=168  mean +1215.42%  geo  +54.45%  slower than default in  28 (by >5%: 1)
+
+== 3. Conflicts if one table keyed by comm size had to serve every nodes x PPN layout ==
+   group = (transport, collective, nprocs, msg_bytes) with >1 layout; a group conflicts
+   if its layouts' choices differ. 'cost' = mean over the group's configs of
+   t(compromise)/t(layout's own choice) - 1, where the compromise is the one choice among
+   the group's that minimises this (sweep times). For exh (own choice = fastest) it is >= 0;
+   for oof it can be negative: the compromise can beat the RF's own choice.
+  oof  ib    allgather  84 groups (210 configs) share a process count;  26 groups ( 68 configs) conflict; compromise cost mean -1.90%, max 14.22%
+  oof  ib    alltoall   84 groups (210 configs) share a process count;  22 groups ( 59 configs) conflict; compromise cost mean 2.81%, max 14.56%
+  oof  ipoib allgather  63 groups (126 configs) share a process count;   1 groups (  2 configs) conflict; compromise cost mean -2.38%, max -2.38%
+  oof  ipoib alltoall   63 groups (126 configs) share a process count;  21 groups ( 42 configs) conflict; compromise cost mean -2.57%, max 1.80%
+  exh  ib    allgather  84 groups (210 configs) share a process count;  27 groups ( 72 configs) conflict; compromise cost mean 2.37%, max 14.22%
+  exh  ib    alltoall   84 groups (210 configs) share a process count;  28 groups ( 71 configs) conflict; compromise cost mean 3.60%, max 14.76%
+  exh  ipoib allgather  63 groups (126 configs) share a process count;   1 groups (  2 configs) conflict; compromise cost mean 2.24%, max 2.24%
+  exh  ipoib alltoall   63 groups (126 configs) share a process count;  22 groups ( 44 configs) conflict; compromise cost mean 0.87%, max 3.98%
+   Layouts sharing a process count: IB 4 = 1x4, 2x2; 8 = 1x8, 2x4, 4x2; 16 = 1x16, 2x8, 4x4; 32 = 2x16, 4x8. IPoIB 8 = 2x4, 4x2; 16 = 2x8, 4x4; 32 = 2x16, 4x8.
+   Our validation avoids the conflict by passing one file per layout.

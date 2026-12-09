@@ -190,9 +190,11 @@ def load_tables():
     nc = pd.read_csv(ROOT / "data" / "p6_node_choices.csv")
     key = ["transport", "collective", "nodes", "ppn", "msg_bytes"]
     chosen = {}
-    for fs, g in nc.groupby("fset"):
-        col = "node" if fs == "F0" else "nodefx"
-        T = T.merge(g[key + ["choice"]].rename(columns={"choice": col}), on=key, how="left")
+    f0 = nc[nc.fset == "F0"][key + ["choice"]].rename(columns={"choice": "node"})
+    fx = nc[nc.fset != "F0"][key + ["choice"]].rename(columns={"choice": "nodefx"})
+    T = T.merge(f0, on=key, how="left")
+    if len(fx):
+        T = T.merge(fx, on=key, how="left")
     for coll, g in nc.groupby("collective"):
         sets = sorted(set(g.fset) - {"F0"})
         chosen[coll] = sets[0] if sets else "F0"
@@ -303,8 +305,10 @@ def main():
     # ---- conflicts in a comm-size-keyed table ---------------------------------
     say("== 3. Conflicts if one table keyed by comm size had to serve every nodes x PPN layout ==")
     say("   group = (transport, collective, nprocs, msg_bytes) with >1 layout; a group conflicts")
-    say("   if its layouts' choices differ. 'cost' = mean regret vs each layout's own choice")
-    say("   when the group uses the single best compromise choice (sweep times).")
+    say("   if its layouts' choices differ. 'cost' = mean over the group's configs of")
+    say("   t(compromise)/t(layout's own choice) - 1, where the compromise is the one choice among")
+    say("   the group's that minimises this (sweep times). For exh (own choice = fastest) it is >= 0;")
+    say("   for oof it can be negative: the compromise can beat the RF's own choice.")
     for tb in ["oof", "exh"]:
         for tr in ["ib", "ipoib"]:
             for coll in ["allgather", "alltoall"]:
