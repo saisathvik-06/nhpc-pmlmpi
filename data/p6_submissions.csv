@@ -27,3 +27,5 @@ job_id,what,job_file_stem,hosts,submitted_master_clock,wrapper_tag
 35603,CANCELLED by qdel 02:31 (dependency link on 35597 not registered; replaced by 35613),p6_v4a,compute01+compute02+compute03+compute04,2026-12-10T02:18:11,student4_20261210_021811_365243415
 35613,V4A validation 4 nodes PPN 2/4/8 IB+IPoIB; no dependency (pinned hosts); in-job catch-up pass,p6_v4a,compute01+compute02+compute03+compute04,2026-12-10T02:31:42,student4_20261210_023142_814578279
 35614,V4B validation 4x16 with clean_gate + deadline; no dependency (pinned hosts); in-job catch-up pass,p6_v4b,compute00+compute04+compute05+compute06,2026-12-10T02:31:45,student4_20261210_023145_114926067
+35614,CANCELLED by qdel 02:40 (replaced by 35619 with the 11:30 cutoff),p6_v4b,compute00+compute04+compute05+compute06,2026-12-10T02:31:45,student4_20261210_023145_114926067
+35619,V4B validation 4x16 with clean_gate + deadline 11:30 compute clock; no dependency; in-job catch-up pass,p6_v4b,compute00+compute04+compute05+compute06,2026-12-10T02:40:30,student4_20261210_024030_842068208

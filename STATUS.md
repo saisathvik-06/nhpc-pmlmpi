@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 02:30 (final-day task A: steps 1-4 done; V21 35597 running, V4A 35613 queued (01/02/03/04); 4x16 = job 35614 on compute00/04/05/06 with a clean-host gate, deadline ~09:00; strays proven not ours, untouched; step 6 analysis pending)_
+_Last updated: 2026-12-10 02:42 (final-day task A: steps 1-4 done; V21 35597 running, V4A 35613 queued (01/02/03/04); 4x16 = job 35619 on compute00/04/05/06 with a clean-host gate, cutoff 11:30; step 6 report by 09:00, rerun if 4x16 finishes; strays proven not ours, untouched; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -313,7 +313,7 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
 
 **Overnight rules from Sai (prompt P15, 02:30):**
 - 1- and 2-node runs go on compute04+05. 4-node runs at PPN 2/4/8 may use the current hosts (01/02/03 + 04). 4×16 runs only on 4 clean nodes.
-- Check every ~30 min for 4 clean nodes (load ~0, no strays). If none by about 09:00, skip 4×16, record why, and analyse the rest.
+- Check every ~30 min for 4 clean nodes (load ~0, no strays). ~~If none by about 09:00, skip 4×16~~ **Changed by P16 (02:40): cutoff 11:30, step 6 report by 09:00 on finished data, rerun if 4×16 finishes later.**
 - The stray processes may be paused or killed **only if proven ours**: their cmdline or cwd points to `~/BT2024209`, or they come from one of our finished job ids, and no live PBS job is on the node. Otherwise don't touch them and avoid those nodes.
 - Budget: 3 h of cluster time on at most 4 nodes. Record every decision in STATUS.md (decision log below), and commit and push after each step. Do step 6 when everything is finished.
 
@@ -337,6 +337,9 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - **Decision: no more dependency chains.** 35603 was cancelled. V4A and V4B were resubmitted **without dependencies**, pinned to their hosts with `place=excl`, so PBS starts each one only when all its hosts are free. Each job does its own catch-up: a second `run_sweep` pass over the same plans runs only launches missing from the ledger (`make_validation.py --repass`).
   - V4A = **35613** (01/02/03/04). It can't start before V21 (35597) releases compute04, and it was submitted before V4B, so it goes first when 04 frees. V4B = **35614** (00/04/05/06, gate + 09:00 deadline).
   - If V21 has missing launches when it ends, its catch-up is submitted by hand. I check the queue every few minutes and resubmit anything that disappears.
+- 02:40: **4×16 cutoff moved from 09:00 to 11:30 (Sai, prompt P16); the clean-node gate stays.** A queued job's script is fixed at submission, so 35614 was cancelled and resubmitted as **35619**. Same hosts compute00/04/05/06, `GATE_DEADLINE=1796882400` = 11:30 IST by the compute-node clock (about 11:43 master), in-job catch-up pass.
+  - **Reporting plan (P16):** step 6 runs on everything finished as soon as V21 and V4A are done (expected ~03:40), and again at 09:00 if anything changed. 4×16 rows are left out until job 35619 has completed. So `data/p6_validation_report.txt`, the figure and the table are ready by 09:00 for the paper.
+  - If 35619 finishes later (by about 12:15 at the latest), step 6 is rerun including 4×16, and the report, figure and table are updated. If 4×16 never gets clean nodes before 11:30, that is recorded and the 09:00 report is final. Without 4×16, the figure uses 4 nodes × 8 PPN and says so.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.

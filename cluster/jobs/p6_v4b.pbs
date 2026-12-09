@@ -3,7 +3,7 @@
 #PBS -l place=excl
 #PBS -l walltime=02:00:00
 # Task A validation job V4B: 4-node IB + IPoIB, PPN 16 (p6_v4b_ib, p6_v4b_ipoib_ag, p6_v4b_ipoib_a2a).
-# Written by: py cluster/make_validation.py job V4B --hosts compute00 compute04 compute05 compute06 --gate 1796873400 --repass
+# Written by: py cluster/make_validation.py job V4B --hosts compute00 compute04 compute05 compute06 --gate 1796882400 --repass
 # Resumable: launches already ok in results/p6v_<tr>_ledger.csv are skipped.
 # A catch-up job runs the same plans; only launches still missing run.
 JOBNAME=p6_v4b
@@ -17,7 +17,7 @@ log_rules() {
 }
 job_begin
 log_rules
-GATE_DEADLINE=1796873400
+GATE_DEADLINE=1796882400
 clean_gate
 if [ "$GATE_OK" = 1 ]; then
     OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep p6_v4b_ib $B/cluster/plans/p6_v4b_ib.txt
