@@ -26,7 +26,7 @@ Also: the default measured now vs in Phase 3 (run-to-run and host drift).
 Outputs: data/p6_validation_report.txt, data/p6_validation_configs.csv,
 paper/figs/fig_p6_validation.pdf (+ .png), paper/tables/table_p6_validation.tex.
 
-Run: py analysis/p6_validate.py [--src DIR] [--out DIR] [--fig-layout 4x16]
+Run: py analysis/p6_validate.py [--src DIR] [--out DIR] [--fig-layout 4x16] [--exclude-jobs ID ...]
   --src: where p6v_{ib,ipoib}.csv are (default data/); --out: write all outputs
   into DIR instead of data/, paper/figs/, paper/tables/ (for checks on partial
   data). The figure uses --fig-layout if it was measured for all four panels,
@@ -53,6 +53,7 @@ SHORT = {"oof": "(a)", "node": "(b)", "nodefx": "(b')", "exh": "(c)"}
 
 SRC = ROOT / "data"
 OUT = None  # None = the normal output locations
+EXCLUDE_JOBS = []  # job ids whose rows are ignored (--exclude-jobs)
 
 
 def out_path(kind, name):
@@ -70,6 +71,9 @@ def load():
         if p.exists():
             raws.append(pd.read_csv(p, dtype={"algorithm_id": str}))
     raw = pd.concat(raws, ignore_index=True)
+    if EXCLUDE_JOBS:
+        # e.g. a job still running at report time: its layouts are left out entirely
+        raw = raw[~raw.job_id.astype(str).isin(EXCLUDE_JOBS)]
     raw["variant"] = raw["algorithm_id"].replace({"0": "default"})
     g = raw.groupby(KEY + ["variant"])["avg_us"]
     agg = g.agg(med="median", lo="min", hi="max", n="count").reset_index()
@@ -100,6 +104,8 @@ def main(fig_layout=(4, 16)):
         % (len(raw), raw.groupby(["job_id", "transport", "collective", "algorithm_id", "nodes",
                                   "ppn", "repeat_id"]).ngroups,
            ", ".join(str(j) for j in sorted(raw.job_id.unique()))))
+    if EXCLUDE_JOBS:
+        say("Left out (job not finished at report time): jobs " + ", ".join(EXCLUDE_JOBS))
     say("Hosts: " + "; ".join("%s %d node(s): %s" % (tr, n, ", ".join(sorted(g.hosts.unique())))
                               for (tr, n), g in raw.groupby(["transport", "nodes"])))
     say("Repeats per (config, variant): min %d, max %d; iters values %s"
@@ -323,7 +329,10 @@ if __name__ == "__main__":
     ap.add_argument("--src", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--fig-layout", default="4x16")
+    ap.add_argument("--exclude-jobs", nargs="*", default=[],
+                    help="ignore rows from these job ids (e.g. a job not finished yet)")
     a = ap.parse_args()
+    EXCLUDE_JOBS = [str(j) for j in a.exclude_jobs]
     if a.src:
         SRC = Path(a.src)
     if a.out:
