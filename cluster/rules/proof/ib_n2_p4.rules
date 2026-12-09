@@ -1,0 +1,18 @@
+# Task A step 4 proof table (hand-written), 2 nodes x 4 PPN = 8 ranks.
+# Rule sizes are msg_bytes * nprocs (data/ompi_dynamic_rules.txt, point 5).
+# If Open MPI used the per-rank size instead, every switch would appear 8x later.
+2            # collectives in this file
+0            # ALLGATHER
+1            # comm sizes
+8            # comm size 8
+3            # message rules
+0 4 0 0      # ring           from msg 1 B
+512 2 0 0    # bruck          from msg 64 B   (64 * 8 = 512)
+65536 1 0 0  # linear         from msg 8 KiB  (8192 * 8 = 65536)
+3            # ALLTOALL
+1            # comm sizes
+8            # comm size 8
+3            # message rules
+0 4 0 0      # linear_sync    from msg 1 B
+256 3 0 0    # modified_bruck from msg 32 B   (32 * 8 = 256)
+32768 1 0 0  # linear         from msg 4 KiB  (4096 * 8 = 32768)

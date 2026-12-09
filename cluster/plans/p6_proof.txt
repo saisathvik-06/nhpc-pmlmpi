@@ -1,0 +1,27 @@
+# Task A step 4: does a rules file really get applied? 2 nodes x 4 PPN, IB.
+# default, the forced algorithms the proof table uses, the proof table, a broken table.
+# 2 shuffled rounds. transport bench alg nodes ppn repeat
+ib allgather 4 2 4 1
+ib allgather 2 2 4 1
+ib alltoall 0 2 4 1
+ib allgather proof 2 4 1
+ib allgather proofbad 2 4 1
+ib alltoall proofbad 2 4 1
+ib alltoall 4 2 4 1
+ib allgather 0 2 4 1
+ib alltoall 3 2 4 1
+ib alltoall 1 2 4 1
+ib alltoall proof 2 4 1
+ib allgather 1 2 4 1
+ib allgather 0 2 4 2
+ib allgather 2 2 4 2
+ib allgather 1 2 4 2
+ib allgather proof 2 4 2
+ib allgather 4 2 4 2
+ib alltoall 0 2 4 2
+ib alltoall proof 2 4 2
+ib alltoall proofbad 2 4 2
+ib alltoall 3 2 4 2
+ib alltoall 1 2 4 2
+ib alltoall 4 2 4 2
+ib allgather proofbad 2 4 2

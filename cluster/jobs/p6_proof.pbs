@@ -1,0 +1,21 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02
+#PBS -l place=excl
+#PBS -l walltime=00:20:00
+# Task A step 4: prove that a coll_tuned dynamic rules file is applied.
+# Open MPI 2.1.1 here is a non-debug build (OPAL_ENABLE_DEBUG 0), so
+# coll_base_verbose prints nothing from coll/tuned; the proof is by timing:
+# the rules launch must follow forced ring -> bruck -> linear (Allgather) and
+# linear_sync -> modified_bruck -> linear (Alltoall), switching at the sizes
+# where msg_bytes * nprocs crosses the thresholds. The broken table must fall
+# back to the default silently. Plan: cluster/plans/p6_proof.txt (24 launches).
+JOBNAME=p6_proof
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+SWEEP_PREFIX=p6proof
+job_begin
+echo "### RULES_FILES" >> "$LOG"
+for f in $RULES_DIR/proof/ib_n2_p4.rules $RULES_DIR/proofbad/ib_n2_p4.rules; do
+    echo "### FILE $f sha256=$(sha256sum < $f | cut -c1-16)" >> "$LOG"; cat "$f" >> "$LOG"
+done
+run_sweep p6proof $B/cluster/plans/p6_proof.txt
+job_end

@@ -300,6 +300,24 @@ Mean regret % on the IPoIB test sets (acc %):
 - **Deviations stated in the paper:** Open MPI 2.1.1 instead of MVAPICH2; IB 3 vs IPoIB 5 repeats; 8 nodes never free; compute00 HT on; 29% memory-bandwidth spread between hosts; S6b's 10 iterations. **Not stated (space):** the learning curve's 8- and 17-configuration points use the RF's first grid point instead of a grid search (it's in STATUS Phase 4b and `data/p4b_report.txt`).
 - The author block has no e-mail; add one if the course wants it.
 
+### Final-day task A (2026-12-10): measured validation of the tuned tables
+Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open MPI uses our tables instead of its default (prompt P14). Cluster budget pre-approved: 3 h on at most 4 nodes.
+
+- **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
+  - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.
+  - File format: number of collectives, then per collective its id (Allgather 0, Alltoall 3), number of comm sizes, then per comm size the number of rules and lines `<msg size> <alg id> <fan-in/out> <segsize>`. `#` starts a comment.
+  - The first rule must be at size 0, or the whole file is rejected. The last rule with size ≤ the computed size wins, and comm sizes match the same way.
+  - **The size matched is `type_size × comm_size × count` for both collectives** (`coll_tuned_decision_dynamic.c` 117–119 and 405–407), i.e. `msg_bytes × nprocs` with OMB. Note that the fixed Alltoall rule uses the per-rank block size instead.
+  - Algorithm ids = forced ids; 0 = fixed rule. A file rule beats a forced algorithm.
+  - linear_sync's request limit is 0 ("no limit") on both paths, so the file and forced variants behave the same.
+  - **The library is a non-debug build (`OPAL_ENABLE_DEBUG 0`).** So `coll_base_verbose` prints nothing from coll/tuned, and a bad file is ignored *silently*. Every check is therefore by timing.
+- **Step 4: a rules file is really applied** (job 35580, compute01+02, IB 2×4, 24 launches, all OK, 62 s; `data/p6_proof_report.txt`, check `data/p6_proof_check.txt` RESULT OK).
+  - The hand-written table `cluster/rules/proof/` sets Allgather ring → Bruck at 64 B → linear at 8 KiB, and Alltoall linear_sync → modified Bruck at 32 B → linear at 4 KiB, with thresholds in `msg × nprocs` units.
+  - The rules launch is within 0.981–1.050× (Allgather) and 0.994–1.014× (Alltoall) of the expected forced algorithm at all 21 sizes. It is the nearest forced algorithm at 19/21 and 18/21 sizes; the others are where two forced algorithms are within a few percent of each other.
+  - At the 6 sizes per collective where a per-rank reading would pick another algorithm, the rules launch is 0.34–0.79× or 1.66–2.09× that algorithm. So the `× nprocs` unit is confirmed.
+  - The deliberately broken file (first rule not at 0) gives the default's time at every size (ratio 0.978–1.014): silent fallback, as the source says.
+  - `cluster/bench_lib.sh`: the plan `alg` field may now name a rules table (`cluster/README.md`). A missing file is a SKIP, never a silent default.
+
 ## Next (Phase 6: review, Phase 7: slides)
 1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
 2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.

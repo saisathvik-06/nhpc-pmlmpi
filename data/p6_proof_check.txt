@@ -1,0 +1,23 @@
+plan: 24 launches in cluster/plans/p6_proof.txt
+
+1. plan coverage
+   ok 24, failed 0, missing 0 (of 24)
+
+2. CSV integrity
+   rows for this plan: 504 (expected 504 = 24 ok launches x 21)
+   launches with wrong sizes/row count: 0, duplicated sizes: 0, rows without ok ledger line: 0, ok launches without rows: 0
+
+3. log cross-check (raw OMB output vs CSV)
+   24 launches compared, 0 mismatches (jobs in log: 35580)
+
+4. job end
+   ### JOB job=35580 name=p6_proof start=2026-12-10T01:22:13 hosts=compute01+compute02
+   ### SWEEP_END tag=p6proof launches=24 skipped_done=0 ran=24 ok=24 not_ok=0 secs=62
+   ### JOB_END end=2026-12-10T01:23:15
+   openib start-up retries: 0
+   .err: 0 line(s) after removing known ssh noise
+
+5. hosts
+   compute01+compute02: 24 launches
+
+RESULT: OK

@@ -72,3 +72,26 @@ mkdir lock. Each sweep job first runs `features_all_hosts <transport>`
    `results/sweep_<tr>.csv` plus its ledger into `data/` and `data/raw/`. Then run
    `py analysis/check_sweep.py --plan cluster/plans/s3_ib_n4.txt --csv data/sweep_ib.csv --ledger data/sweep_ib_ledger.csv --log data/raw/<job>_s3_ib_n4.log --out ... --err ...`
 5. Hardware features: `py analysis/build_features.py data/raw/*.log --out data/features.json`
+
+## Final-day task A: rules tables and the validation sweep
+
+A plan line's `alg` field may also name a **rules table** (any name starting
+with a letter). `launch()` then runs OMB with
+`--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename $RULES_DIR/<table>/<transport>_n<nodes>_p<ppn>.rules`
+(`RULES_DIR` defaults to `cluster/rules`). A missing file makes the launch a
+SKIP, never a silent default. The CSV gets `algorithm_id=<table>` and
+`algorithm_name=rules_<table>`; the ledger key is the same as before.
+
+- Format and matching are verified in the Open MPI 2.1.1 source:
+  `data/ompi_dynamic_rules.txt`. Rule sizes are `msg_bytes * nprocs`. The
+  library is a non-debug build, so `coll_base_verbose` prints nothing from
+  coll/tuned and a rejected file is ignored silently. That's why every check
+  is done by timing.
+- `cluster/rules/proof/`, `proofbad/`: hand-written step-4 test tables, used by
+  `jobs/p6_proof.pbs` (job 35580; `data/p6_proof_report.txt`).
+- `cluster/rules/{oof,node,nodefx,exh}/`: written by `analysis/make_rules.py`.
+- `cluster/make_validation.py` writes the validation plans
+  (`plans/p6_v*.txt`), the job files (`jobs/p6_v2.pbs`, `p6_v4.pbs`, `p6_v1.pbs`,
+  `p6_vc.pbs`) and the time estimate (`data/p6_estimate.txt`). Results go to
+  `results/p6val_<tr>.csv` and its ledger (`SWEEP_PREFIX=p6val`). Every job
+  logs the sha256 of every rules file at start.

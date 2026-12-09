@@ -1,0 +1,71 @@
+Task A step 4: is a rules file really applied? (job 35580, compute01+compute02, IB, 2 nodes x 4 PPN = 8 ranks)
+Launches: 24, ok: 24, repeats per variant: 2 (median shown). Open MPI is a non-debug build (OPAL_ENABLE_DEBUG 0),
+so coll_base_verbose prints nothing from coll/tuned; the check is by timing.
+Python copy of the parser on the broken file: rejected: first message rule not at 0: file rejected
+
+[allgather] expected algorithm = lookup(proof file, size * nprocs); 'nearest' = forced algorithm closest in time to the rules launch
+     bytes expected          rules us  expect us nearest            ratio  broken us default us
+         1 ring                  6.83       6.89 ring               0.991       3.04       3.04
+         2 ring                  6.66       6.62 ring               1.005       3.08       3.07
+         4 ring                  6.66       6.65 ring               1.002       3.08       3.08
+         8 ring                  6.77       6.75 ring               1.004       3.15       3.10
+        16 ring                  6.86       6.86 ring               1.001       3.20       3.16
+        32 ring                  6.89       6.83 ring               1.008       3.75       3.75
+        64 bruck                 5.61       5.34 linear             1.050       4.05       4.04
+       128 bruck                 5.87       5.93 bruck              0.990       4.53       4.50
+       256 bruck                 6.66       6.72 bruck              0.990       5.32       5.27
+       512 bruck                 8.30       8.32 bruck              0.997       7.18       7.13
+      1024 bruck                11.43      11.43 bruck              1.000      10.30      10.27
+      2048 bruck                17.70      17.57 bruck              1.007      16.85      16.94
+      4096 bruck                36.59      36.60 bruck              1.000      30.63      30.62
+      8192 linear              118.19     116.72 linear             1.013      41.06      41.00
+     16384 linear              237.55     237.81 linear             0.999      65.70      65.82
+     32768 linear              408.94     409.04 linear             1.000     119.27     118.47
+     65536 linear              513.95     518.39 linear             0.991     220.05     219.42
+    131072 linear             1008.10    1016.71 linear             0.992     427.12     428.86
+    262144 linear             1910.85    1947.87 bruck              0.981     831.86     828.53
+    524288 linear             2784.97    2811.36 linear             0.991    1650.65    1642.12
+   1048576 linear             8657.40    8568.35 linear             1.010    4356.02    4393.35
+  rules launch nearest to the expected forced algorithm at 19 of 21 sizes; t(rules)/t(expected) median 1.000, range 0.981-1.050
+  a per-rank size (no * nprocs) would expect a different algorithm at 6 of 21 sizes; there the rules launch does NOT match that algorithm:
+    64 B: ring 7.05 vs rules 5.61 us (x0.79)
+    128 B: ring 8.46 vs rules 5.87 us (x0.69)
+    256 B: ring 9.21 vs rules 6.66 us (x0.72)
+    8192 B: bruck 63.01 vs rules 118.19 us (x1.88)
+    16384 B: bruck 128.38 vs rules 237.55 us (x1.85)
+    32768 B: bruck 245.87 vs rules 408.94 us (x1.66)
+  broken file / default: median 1.003, range 0.992-1.014 (falls back to the fixed rules silently)
+
+[alltoall] expected algorithm = lookup(proof file, size * nprocs); 'nearest' = forced algorithm closest in time to the rules launch
+     bytes expected          rules us  expect us nearest            ratio  broken us default us
+         1 linear_sync           3.66       3.63 linear_sync        1.007       4.00       4.09
+         2 linear_sync           3.62       3.56 linear_sync        1.014       3.97       3.93
+         4 linear_sync           3.60       3.57 linear_sync        1.010       3.92       3.92
+         8 linear_sync           3.75       3.71 linear_sync        1.009       4.05       4.12
+        16 linear_sync           3.78       3.75 linear_sync        1.009       4.09       4.10
+        32 modified_bruck        7.84       7.79 modified_bruck     1.007       4.12       4.12
+        64 modified_bruck        8.22       8.16 modified_bruck     1.007       4.36       4.37
+       128 modified_bruck        9.01       8.95 modified_bruck     1.007       4.84       4.89
+       256 modified_bruck       10.25      10.26 modified_bruck     1.000       5.35       5.38
+       512 modified_bruck       12.52      12.39 modified_bruck     1.010       6.00       6.04
+      1024 modified_bruck       19.23      19.09 modified_bruck     1.007       8.16       8.17
+      2048 modified_bruck       27.22      27.27 modified_bruck     0.998      11.68      11.73
+      4096 linear               21.52      21.40 linear             1.005      35.29      35.45
+      8192 linear               40.93      40.83 linear             1.003      53.19      52.95
+     16384 linear               92.16      91.90 linear             1.003     118.63     118.44
+     32768 linear              169.52     168.62 linear_sync        1.005     186.39     186.79
+     65536 linear              327.18     325.27 linear             1.006     339.72     339.67
+    131072 linear              631.54     634.73 linear_sync        0.995     614.10     613.51
+    262144 linear             1244.43    1242.72 linear             1.001    1154.85    1153.66
+    524288 linear             2437.10    2402.44 linear_sync        1.014    2272.65    2270.76
+   1048576 linear             5547.43    5578.45 linear             0.994    5444.84    5469.20
+  rules launch nearest to the expected forced algorithm at 18 of 21 sizes; t(rules)/t(expected) median 1.007, range 0.994-1.014
+  a per-rank size (no * nprocs) would expect a different algorithm at 6 of 21 sizes; there the rules launch does NOT match that algorithm:
+    32 B: linear_sync 3.75 vs rules 7.84 us (x2.09)
+    64 B: linear_sync 4.00 vs rules 8.22 us (x2.06)
+    128 B: linear_sync 4.52 vs rules 9.01 us (x1.99)
+    4096 B: modified_bruck 62.57 vs rules 21.52 us (x0.34)
+    8192 B: modified_bruck 110.11 vs rules 40.93 us (x0.37)
+    16384 B: modified_bruck 215.51 vs rules 92.16 us (x0.43)
+  broken file / default: median 0.998, range 0.978-1.011 (falls back to the fixed rules silently)
+

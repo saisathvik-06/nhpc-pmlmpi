@@ -26,6 +26,13 @@
 #   alg        0 = library default (no coll flags at all)
 #              N = forced: --mca coll_tuned_use_dynamic_rules 1
 #                          --mca coll_tuned_<bench>_algorithm N
+#              NAME (starts with a letter) = rules table (final-day task A):
+#                          --mca coll_tuned_use_dynamic_rules 1
+#                          --mca coll_tuned_dynamic_rules_filename
+#                                $RULES_DIR/NAME/<transport>_n<nodes>_p<ppn>.rules
+#                          (files written by analysis/make_rules.py; format and
+#                          matching in data/ompi_dynamic_rules.txt). A missing
+#                          file makes the launch a SKIP, never a silent default.
 #              - = not a collective (pt2pt)
 #   nodes ppn  ranks = nodes*ppn, ppn ranks per node, on the first <nodes>
 #              hosts of the job, each rank bound to its own core
@@ -71,6 +78,7 @@ export PATH LD_LIBRARY_PATH
 : ${LAUNCH_TIMEOUT:=1800}               # seconds; a hung launch is killed, the job goes on
 : ${INITFIX:=1}                         # 1 = preload cluster/initfix/libinitfix.so (see below)
 : ${MAX_ATTEMPTS:=5}                    # retries, only for the openib start-up failure
+: ${RULES_DIR:=$B/cluster/rules}        # rules tables, one folder per table (task A)
 
 MPIRUN_BASE="$O/bin/mpirun --prefix $O -x LD_LIBRARY_PATH \
  --mca plm_rsh_args -oBatchMode=yes \
@@ -93,6 +101,7 @@ alg_name() { # bench alg
     case "$1:$2" in
         *:0) echo default ;;
         *:-) echo - ;;
+        *:[A-Za-z]*) echo "rules_$2" ;;
         allgather:1) echo linear ;;
         allgather:2) echo bruck ;;
         allgather:3) echo recursive_doubling ;;
@@ -178,6 +187,10 @@ launch() {
     esac
     case $l_alg in
         0|-) l_cf="" ;;
+        [A-Za-z]*)
+             l_rf=$RULES_DIR/$l_alg/${l_tr}_n${l_nodes}_p${l_ppn}.rules
+             [ -s "$l_rf" ] || { echo "### SKIP rules file $l_rf missing" >> "$LOG"; return; }
+             l_cf="--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename $l_rf" ;;
         *)   l_cf="--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_${l_bench}_algorithm $l_alg" ;;
     esac
     l_hf=$(hostfile_for "$l_nodes") || { echo "### SKIP nodes=$l_nodes but job has fewer hosts" >> "$LOG"; return; }
