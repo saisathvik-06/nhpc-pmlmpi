@@ -1,0 +1,35 @@
+Task A diag3 (job 35624, compute04+compute05): IPoIB 2 nodes x 16 PPN Alltoall, median of 3 launches, us
+(min-max over the 3 launches in brackets). Phase 3 column: same layout, forced, compute01+compute02.
+
+  16384 B:
+   default           1830 (     1790-     2146)  x  1.00 of default   Phase 3:      2302
+   pairwise          2110 (     1831-     2136)  x  1.15 of default   Phase 3:      2313
+   linear            1424 (     1413-     1446)  x  0.78 of default   Phase 3:      1616
+   linear_sync       1386 (     1355-     1391)  x  0.76 of default   Phase 3:      1762
+   rules oof         1412 (     1410-     1427)  x  0.77 of default
+   rules exh         1379 (     1364-     1401)  x  0.75 of default
+  32768 B:
+   default           2962 (     2882-     3392)  x  1.00 of default   Phase 3:      3623
+   pairwise          3338 (     3008-     3346)  x  1.13 of default   Phase 3:      3778
+   linear            2586 (     2556-     2611)  x  0.87 of default   Phase 3:      2937
+   linear_sync       2491 (     2479-     2498)  x  0.84 of default   Phase 3:      2947
+   rules oof         2536 (     2516-     2587)  x  0.86 of default
+   rules exh         2532 (     2459-     2557)  x  0.85 of default
+  65536 B:
+   default           8659 (     8381-     8841)  x  1.00 of default   Phase 3:      9814
+   pairwise          8561 (     8535-     9488)  x  0.99 of default   Phase 3:     10254
+   linear          118042 (    82581-   150570)  x 13.63 of default   Phase 3:      7375
+   linear_sync      59744 (    54114-    76197)  x  6.90 of default   Phase 3:      7323
+   rules oof       126719 (   115752-   128723)  x 14.63 of default
+   rules exh        82334 (    59796-    89539)  x  9.51 of default
+ 131072 B:
+   default          20164 (    18765-    21129)  x  1.00 of default   Phase 3:     24602
+   pairwise         19306 (    19026-    20693)  x  0.96 of default   Phase 3:     23375
+   linear          178117 (   153339-   186620)  x  8.83 of default   Phase 3:     24641
+   linear_sync     112247 (   107137-   143693)  x  5.57 of default   Phase 3:     27530
+   rules oof       188064 (   181450-   255142)  x  9.33 of default
+   rules exh        19082 (    18919-    21399)  x  0.95 of default
+
+Reading: on these hosts the forced linear and linear_sync are as slow as the rules-file
+runs that select them (64 and 128 KiB), so the loss is a host effect, not a rules-path
+effect; on Phase 3's hosts the same forced algorithms were the fastest at 64 KiB.

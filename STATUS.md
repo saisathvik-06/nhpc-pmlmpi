@@ -344,6 +344,12 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - Note: compute05 has hyperthreading on (40 ncpus). Phase 3's 2-node pair 01+02 had it off. All variants ran on the same pair, so tuned vs default is unaffected.
   - An interim step-6 report on V21 alone was written (`data/p6_validation_report.txt`, no figure yet) and will be replaced once V4A is in.
 - 02:49: V4A (35613) didn't start when compute04 freed. Another student4 user's job 35622 (40 min walltime, non-exclusive, 4 cores each on 01/02/03/06) started at 02:44 on its hosts, so V4A waits until about 03:25 at the latest. compute04/05 are free and clean, but there's no free exclusive 4-node set without 01/02/03.
+- 02:50–03:05: **diag3 (job 35624, compute04+05, 14 min; `analysis/p6_diag3.py` → `data/p6_diag3_report.txt`).** Why was the biggest V21 loss (IPoIB 2×16 Alltoall at 64 KiB: tables 8–15× slower than the default) so large?
+  - On compute04+05, **forced** linear and linear_sync are just as slow as the rules runs that select them. At 64 KiB: linear 13.6×, linear_sync 6.9× the default. At 128 KiB: 8.8× and 5.6×. Pairwise (the default's choice) is fine.
+  - On Phase 3's compute01+02, the same forced algorithms were the *fastest* at 64 KiB (linear 7375 µs vs default 9814 µs).
+  - ib0 is identical on 04 and 05 (connected mode, MTU 65520, same kernel and TCP buffers). compute05 has HT on.
+  - **Conclusion: a host effect, not a rules-file effect.** The best IPoIB algorithm at ≥ 64 KiB changes between two node pairs whose extracted hardware features are identical. That is the same "hidden network behaviour" point as Part B, now seen between node pairs on one transport.
+  - The job took 14 min, not the ~3 I estimated, because linear stalls at 64–128 KiB. Cluster time for task A so far is about 1.0 h.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.

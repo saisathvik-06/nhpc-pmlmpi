@@ -1,0 +1,22 @@
+# Task A diag3: IPoIB 2x16 Alltoall 16-128 KiB on compute04+05: forced linear (1),
+# pairwise (2), linear_sync (4), default (0) vs the rules tables oof/exh. Is the slow
+# linear/linear_sync at 64 KiB in V21 a rules-path effect or a host effect?
+# transport bench alg nodes ppn repeat
+ipoib alltoall 2 2 16 1
+ipoib alltoall oof 2 16 1
+ipoib alltoall 4 2 16 2
+ipoib alltoall 2 2 16 3
+ipoib alltoall exh 2 16 2
+ipoib alltoall 1 2 16 2
+ipoib alltoall 4 2 16 1
+ipoib alltoall 2 2 16 2
+ipoib alltoall 0 2 16 3
+ipoib alltoall 1 2 16 1
+ipoib alltoall oof 2 16 3
+ipoib alltoall oof 2 16 2
+ipoib alltoall exh 2 16 1
+ipoib alltoall 0 2 16 1
+ipoib alltoall 1 2 16 3
+ipoib alltoall exh 2 16 3
+ipoib alltoall 4 2 16 3
+ipoib alltoall 0 2 16 2

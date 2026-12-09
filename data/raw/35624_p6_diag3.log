@@ -1,0 +1,230 @@
+### JOB job=35624 name=p6_diag3 start=2026-12-10T02:36:54 hosts=compute04+compute05
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### HOSTDIAG_BEGIN ts=2026-12-10T02:36:55 hosts=2
+### HOSTDIAG host=compute04 load average: 0.08, 3.87, 7.57
+### HOSTDIAG host=compute05 load average: 0.02, 3.09, 6.91
+### HOSTDIAG host=compute04 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute04 ps: root           1428  0.1  19 124-09:55:43 puppet
+### HOSTDIAG host=compute04 ps: root              1  0.0  17 124-09:56:14 systemd
+### HOSTDIAG host=compute04 ps: root              2  0.0   0 124-09:56:14 kthreadd
+### HOSTDIAG host=compute04 ps: root              3  0.0   0 124-09:56:14 ksoftirqd/0
+### HOSTDIAG host=compute04 ps: root              5  0.0   0 124-09:56:14 kworker/0:0H
+### HOSTDIAG host=compute04 ps: root              8  0.0   0 124-09:56:14 migration/0
+### HOSTDIAG host=compute04 ps: root              9  0.0   0 124-09:56:14 rcu_bh
+### HOSTDIAG host=compute04 ps: root             10  0.0   4 124-09:56:14 rcu_sched
+### HOSTDIAG host=compute05 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute05 ps: root           1634  0.2  38 124-09:47:45 puppet
+### HOSTDIAG host=compute05 ps: root              1  0.0  17 124-09:48:17 systemd
+### HOSTDIAG host=compute05 ps: root              2  0.0  29 124-09:48:17 kthreadd
+### HOSTDIAG host=compute05 ps: root              3  0.0   0 124-09:48:17 ksoftirqd/0
+### HOSTDIAG host=compute05 ps: root              5  0.0   0 124-09:48:17 kworker/0:0H
+### HOSTDIAG host=compute05 ps: root              8  0.0   0 124-09:48:17 migration/0
+### HOSTDIAG host=compute05 ps: root              9  0.0   0 124-09:48:17 rcu_bh
+### HOSTDIAG host=compute05 ps: root             10  0.0   4 124-09:48:17 rcu_sched
+### HOSTDIAG_END rc=0
+Option "-br" is unknown, try "ip -help".
+### IB0 host=compute04 mode=connected mtu=65520  rmem_max=212992 wmem_max=212992 tcp_rmem=4096,87380,6291456 kernel=3.10.0-693.el7.x86_64
+/bin/sh: ip: command not found
+### IB0 host=compute05 mode=connected mtu=65520  rmem_max=212992 wmem_max=212992 tcp_rmem=4096,87380,6291456 kernel=3.10.0-693.el7.x86_64
+### SWEEP tag=p6_diag3 plan=/home/student4/BT2024209/pmlmpi/cluster/plans/p6_diag3.txt launches=18 prefix=p6diag3 start=2026-12-10T02:36:56 initfix=1 max_attempts=5 max_fails=2 expect_rows=21
+### BEGIN ts=2026-12-10T02:36:56 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=2 alg_name=pairwise nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                2135.83           1993.44           2191.89         100
+32768                3338.28           3267.21           3404.51         100
+65536                8560.81           8392.70           8843.41         100
+131072              19306.34          19046.45          19714.64         100
+### END rc=0 secs=5.35
+### RECORD key=ipoib:alltoall:2:2:16:1 status=short rows=4
+### BEGIN ts=2026-12-10T02:37:02 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=oof alg_name=rules_oof nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1409.77           1127.93           1621.85         100
+32768                2586.64           2191.90           2949.73         100
+65536              128723.09          30032.76         230707.78         100
+131072             255142.05          71632.06         484974.61         100
+### END rc=0 secs=100.75
+### RECORD key=ipoib:alltoall:oof:2:16:1 status=short rows=4
+### BEGIN ts=2026-12-10T02:38:43 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=4 alg_name=linear_sync nodes=2 ppn=16 nprocs=32 repeat=2 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1390.62           1120.15           1570.96         100
+32768                2491.35           2035.61           2885.00         100
+65536               76196.74          23098.75         126025.42         100
+131072             143693.43          39940.97         263000.29         100
+### END rc=0 secs=70.31
+### RECORD key=ipoib:alltoall:4:2:16:2 status=short rows=4
+### BEGIN ts=2026-12-10T02:39:53 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=2 alg_name=pairwise nodes=2 ppn=16 nprocs=32 repeat=3 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                2110.15           2028.24           2152.19         100
+32768                3346.15           3290.17           3418.07         100
+65536                9487.87           9320.79           9766.54         100
+131072              19026.32          18436.23          19440.03         100
+### END rc=0 secs=4.49
+### RECORD key=ipoib:alltoall:2:2:16:3 status=short rows=4
+### BEGIN ts=2026-12-10T02:39:57 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=exh alg_name=rules_exh nodes=2 ppn=16 nprocs=32 repeat=2 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1379.46           1184.03           1515.06         100
+32768                2459.06           2082.46           2721.99         100
+65536               59795.63          28956.73          97593.21         100
+131072              18918.59          18184.29          19766.61         100
+### END rc=0 secs=24.19
+### RECORD key=ipoib:alltoall:exh:2:16:2 status=short rows=4
+### BEGIN ts=2026-12-10T02:40:22 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=1 alg_name=linear nodes=2 ppn=16 nprocs=32 repeat=2 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1412.95           1049.68           1611.20         100
+32768                2610.52           2280.13           2982.67         100
+65536               82581.37          25517.49         140997.67         100
+131072             153338.82          42367.15         297047.27         100
+### END rc=0 secs=75.38
+### RECORD key=ipoib:alltoall:1:2:16:2 status=short rows=4
+### BEGIN ts=2026-12-10T02:41:38 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=4 alg_name=linear_sync nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1354.95           1109.75           1536.94         100
+32768                2479.06           2208.75           2758.10         100
+65536               54113.86          26522.04          82396.60         100
+131072             112246.56          31415.27         205003.79         100
+### END rc=0 secs=62.42
+### RECORD key=ipoib:alltoall:4:2:16:1 status=short rows=4
+### BEGIN ts=2026-12-10T02:42:40 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=2 alg_name=pairwise nodes=2 ppn=16 nprocs=32 repeat=2 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1830.58           1781.69           1872.13         100
+32768                3007.62           2929.74           3068.93         100
+65536                8535.11           8333.70           8856.90         100
+131072              20692.97          19939.55          21364.02         100
+### END rc=0 secs=4.42
+### RECORD key=ipoib:alltoall:2:2:16:2 status=short rows=4
+### BEGIN ts=2026-12-10T02:42:45 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=16 nprocs=32 repeat=3 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1789.87           1734.76           1822.63         100
+32768                2882.24           2809.52           2941.00         100
+65536                8381.03           8176.29           8747.67         100
+131072              18765.19          17979.51          19559.67         100
+### END rc=0 secs=4.27
+### RECORD key=ipoib:alltoall:0:2:16:3 status=short rows=4
+### BEGIN ts=2026-12-10T02:42:49 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=1 alg_name=linear nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1423.87           1150.97           1641.35         100
+32768                2555.97           1951.33           3012.58         100
+65536              118041.73          27624.92         199885.67         100
+131072             186620.42          39663.28         366452.84         100
+### END rc=0 secs=87.37
+### RECORD key=ipoib:alltoall:1:2:16:1 status=short rows=4
+### BEGIN ts=2026-12-10T02:44:16 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=oof alg_name=rules_oof nodes=2 ppn=16 nprocs=32 repeat=3 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1412.09           1120.50           1604.10         100
+32768                2515.55           2009.76           2960.01         100
+65536              126719.03          34725.81         214656.49         100
+131072             181449.65          47511.70         343451.15         100
+### END rc=0 secs=88.25
+### RECORD key=ipoib:alltoall:oof:2:16:3 status=short rows=4
+### BEGIN ts=2026-12-10T02:45:45 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=oof alg_name=rules_oof nodes=2 ppn=16 nprocs=32 repeat=2 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1427.44           1176.01           1612.62         100
+32768                2535.85           1897.56           2962.33         100
+65536              115751.80          28837.49         189058.03         100
+131072             188063.59          43041.03         361268.96         100
+### END rc=0 secs=87.61
+### RECORD key=ipoib:alltoall:oof:2:16:2 status=short rows=4
+### BEGIN ts=2026-12-10T02:47:12 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=exh alg_name=rules_exh nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1363.63            915.60           1556.72         100
+32768                2532.07           2285.60           2842.01         100
+65536               89538.94          32698.18         153960.70         100
+131072              21398.56          21050.71          22142.82         100
+### END rc=0 secs=32.95
+### RECORD key=ipoib:alltoall:exh:2:16:1 status=short rows=4
+### BEGIN ts=2026-12-10T02:47:45 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=16 nprocs=32 repeat=1 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                2145.70           2078.60           2189.72         100
+32768                3392.33           3348.70           3453.95         100
+65536                8659.38           8506.40           8970.76         100
+131072              20164.42          19916.20          20581.93         100
+### END rc=0 secs=6.95
+### RECORD key=ipoib:alltoall:0:2:16:1 status=short rows=4
+### BEGIN ts=2026-12-10T02:47:53 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=1 alg_name=linear nodes=2 ppn=16 nprocs=32 repeat=3 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1445.88           1176.82           1656.31         100
+32768                2586.50           2156.56           3010.26         100
+65536              150570.28          51565.82         239603.47         100
+131072             178116.82          46105.08         360837.28         100
+### END rc=0 secs=93.56
+### RECORD key=ipoib:alltoall:1:2:16:3 status=short rows=4
+### BEGIN ts=2026-12-10T02:49:26 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=exh alg_name=rules_exh nodes=2 ppn=16 nprocs=32 repeat=3 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1400.53           1071.53           1600.32         100
+32768                2557.19           2284.41           2875.13         100
+65536               82333.63          34475.44         136411.23         100
+131072              19082.46          18769.00          19540.35         100
+### END rc=0 secs=28.92
+### RECORD key=ipoib:alltoall:exh:2:16:3 status=short rows=4
+### BEGIN ts=2026-12-10T02:49:55 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=4 alg_name=linear_sync nodes=2 ppn=16 nprocs=32 repeat=3 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1385.95           1128.92           1548.12         100
+32768                2498.42           2036.44           2845.81         100
+65536               59743.61          19700.21         100708.89         100
+131072             107137.45          36413.67         197239.82         100
+### END rc=0 secs=59.40
+### RECORD key=ipoib:alltoall:4:2:16:3 status=short rows=4
+### BEGIN ts=2026-12-10T02:50:55 job=35624 tag=p6_diag3 hosts=compute04+compute05 transport=ipoib bench=alltoall alg_id=0 alg_name=default nodes=2 ppn=16 nprocs=32 repeat=2 attempt=1 initfix=1 args=-f -m 16384:131072 
+
+# OSU MPI All-to-All Personalized Exchange Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+16384                1830.17           1782.20           1865.94         100
+32768                2961.71           2893.09           3012.60         100
+65536                8841.13           8639.81           9171.32         100
+131072              21128.82          20378.57          22113.17         100
+### END rc=0 secs=4.59
+### RECORD key=ipoib:alltoall:0:2:16:2 status=short rows=4
+### SWEEP_END tag=p6_diag3 launches=18 skipped_done=0 ran=18 ok=0 not_ok=18 secs=843
+### JOB_END end=2026-12-10T02:50:59
