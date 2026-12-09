@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 02:05 (final-day task A: steps 1-5 done, validation chain 35586-35589 running; step 6 analysis pending)_
+_Last updated: 2026-12-10 02:20 (final-day task A: steps 1-4 done; validation chain 35597-35600 running on clean hosts; 4x16 (V4B) held for a decision; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -335,24 +335,32 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - **Predicted from the Phase 3 sweep** (mean / geo speedup over default): IB Allgather oof +2.03 / +1.55%, exh +3.53 / +3.06%; IB Alltoall oof +12.76 / +11.29%, exh +13.57 / +12.23%. IPoIB numbers are in the report; the IPoIB Alltoall means are dominated by the 4×16 stall.
   - **Conflicts in a comm-size-keyed table:** IB has 210 configs per collective in layouts that share a process count with another layout. Of these, 68 / 59 (oof, Allgather / Alltoall) and 72 / 71 (exh) have differing choices. IPoIB: 2 / 42 (oof) and 2 / 44 (exh) of 126.
   - For the exhaustive table, one compromise choice per (nprocs, size) costs 2.37% / 3.60% mean (max 14.2% / 14.8%) on IB. Our runs avoid the conflict by passing one file per layout.
-- **Step 5: validation sweep submitted 2026-12-10 01:58 (master clock), as a PBS dependency chain.**
-  - Time estimate (`cluster/make_validation.py estimate`, `data/p6_estimate.txt`): 584 launches, **1.72 h** of launch time (IB 0.57 h, IPoIB 1.15 h), plus about 3 min per chain link. That's under 2.5 h, so the full grid runs, with no cuts.
-  - Design: default + (a) + (c) for every layout, plus (b) and (b') at 4 nodes. Same OMB settings and repeats as Phase 3 (IB 3, IPoIB 5); `-i 10 -x 2` only for IPoIB 4×16 Alltoall, as S6b. Shuffled rounds per plan (`cluster/plans/p6_v*.txt`). Results go to `results/p6val_{ib,ipoib}.csv`. Each job logs the sha256 of all 56 rules files.
+- **Step 5: validation sweep.** The first chain (35586–35589, prefix `p6val`) was cancelled. A second chain (prefix `p6v`) is running on hosts checked to be clean. 4×16 is held for a decision.
+  - Time estimate (`cluster/make_validation.py estimate`, `data/p6_estimate.txt`): 584 launches, **1.72 h** of launch time, so no cuts were needed (the rule was to cut only above ~2.5 h). Split: V21 (2 nodes IB+IPoIB, 1 node IB) ≈ 0.46 h, V4A (4 nodes, PPN 2/4/8) ≈ 0.59 h, V4B (4×16) ≈ 0.68 h.
+  - Design: default + (a) oof + (c) exh for every layout, plus (b) node and (b') nodefx at 4 nodes. Same OMB settings and repeats as Phase 3 (IB 3, IPoIB 5); `-i 10 -x 2` only for IPoIB 4×16 Alltoall, as S6b. Shuffled rounds per plan (`cluster/plans/p6_v*.txt`). Results go to `results/p6v_{ib,ipoib}.csv`. Each job logs the sha256 of all 56 rules files, plus a `### HOSTDIAG` load and top-process snapshot of every host at the start.
+  - **Why the first chain was cancelled.** In 35586 (compute01+02), PPN ≤ 8 matched Phase 3 within about 1–2%, but the 2×16 launches were 17–21× slower. Diagnostic jobs 35591 and 35594 (`data/raw/35591_p6_diag.log`, `35594_p6_diag2.log`) found **orphaned `pmi_proxy` processes** (MPICH/MVAPICH Hydra, owned by the shared account's `student3` uid), about 7.5 days old, each at ~99% CPU: **7 on compute01 (one of them 37 days old), 6 on compute02, 6 on compute03; none on compute04 or compute05.** They are not ours, so we did not kill them.
+    - 2-node Allgather 1 B–4 KiB, osu default vs the Phase 3 default (median ratio): 01+02 PPN 8 1.00, PPN 16 15.59; 03+04 PPN 8 0.97, PPN 16 1.83; **04+05 PPN 8 0.96, PPN 16 0.95**.
+    - So any layout that uses all 16 cores on 01/02/03 is unusable while these run. PPN ≤ 8 leaves enough free cores and is unaffected.
+    - The 37-day orphan on compute01 was already there during Phase 3. It may have added noise to Phase 3's 16-PPN runs on compute01; one busy core out of 20 is far smaller than today's 6–7.
+    - The 35586 partial rows are kept apart (`data/p6_aborted_35586/`) and never used. The new prefix `p6v` guarantees they can't be resumed into the new CSV.
+  - **New chain (submitted 02:11–02:12 master clock):**
 
     | Order | Job | What | Hosts |
     |---|---|---|---|
-    | 1 | 35586 | V2: 2 nodes, IB then IPoIB (192 launches, est. 0.43 h) | compute01+02 |
-    | 2 | 35587 | V4: 4 nodes, IB, IPoIB, IPoIB a2a 4×16 `-i 10` (320 launches, est. 1.26 h), afterany 35586 | compute01/02/03/06 |
-    | 3 | 35588 | V1: 1 node IB (72 launches, est. 2 min), afterany 35587 | compute06 |
-    | 4 | 35589 | catch-up over all six plans (only missing launches), afterany 35588 | compute01/02/03/06 |
+    | 1 | 35597 | V21: 2 nodes IB+IPoIB, then 1 node IB (264 launches, est. 0.46 h) | compute04+05 (1-node part on compute04) |
+    | 2 | 35598 | V4A: 4 nodes, PPN 2/4/8, IB+IPoIB (240 launches, est. 0.59 h), afterany 35597 | compute01/02/03/06 |
+    | 3 | 35599 | catch-up of V4A (only missing launches), afterany 35598 | compute01/02/03/06 |
+    | 4 | 35600 | catch-up of V21, afterany 35599 | compute04+05 |
 
-  - **Host deviation (4 nodes):** Phase 3 used compute00/01/02/06. compute00 was held by student2 jobs with an 8 h walltime (started 00:52 and 01:13, so possibly until 09:13), and two queued 7-node student4 jobs (35465 with a 12 h walltime, and 35505) also wait for it. So **compute03** (HT off, same CPU) replaces compute00. 1- and 2-node hosts are the same as Phase 3. The tuned-vs-default comparison is unaffected, because every variant runs in the same job on the same hosts. The measured-vs-predicted comparison includes this host change, and the report shows the default now vs in Phase 3.
-  - **Expected finish:** V2 started 01:58 and should end about 02:25. compute06 is busy (student2, until ≤ 02:22). Queued job 35540 (compute04+06 exclusive, 30 min) may take it first. So V4 runs about 02:25–03:00 → 03:45–04:30, and **the whole chain should be done by about 04:00–05:00 (master clock)**.
-  - Cluster time used so far by task A: the proof job (1 min). The chain is estimated at about 1.8 h, so the total stays under the 3 h approval unless the catch-up has a lot to redo.
+  - **Not yet submitted: V4B = 4 nodes × PPN 16** (IB, IPoIB Allgather, IPoIB Alltoall `-i 10`; plans `cluster/plans/p6_v4b_*.txt`, 80 launches, est. 0.68 h). It needs 4 clean nodes. Only 04 and 05 are clean, and 00/06 are busy with other users' jobs; a queued 7-node 12 h job (35465) competes for the same nodes. Options: wait for clean nodes, or pause the orphans with SIGSTOP for the length of our job and resume them with SIGCONT at the end (`strays_signal` in `cluster/bench_lib.sh`, opt-in via `make_validation.py job ... --pause`, logged per pid). **This touches another user's processes, so it waits for Sai's decision.**
+  - **Host deviations from Phase 3:** 2 nodes on compute04+05 (Phase 3: 01+02); 1 node on compute04 (Phase 3: 06); 4 nodes on 01/02/03/06 (Phase 3: 00/01/02/06). All are the same CPU with HT off. Tuned vs default is unaffected, because every variant runs in the same job on the same hosts. The measured-vs-predicted comparison does include the host change, and the report shows the default now vs in Phase 3. The first V21 rows (2 nodes, IB) are 2–7% faster than Phase 3 for every variant (medians 0.93–0.98).
+  - **Expected finish (master clock):** V21 started 02:11:52, ends about 02:40. V4A then needs compute06 (another student's job until ≤ 02:22; queued job 35540 may take it for up to 30 min), so it runs about 02:40–03:10 → 03:20–03:50. With the catch-ups, the chain should be done by **about 03:30–04:15**.
+  - Note: the `### JOB start=` stamps in the logs come from the compute-node clocks, which are about 13.5 min behind the master (35597: master stime 02:11:52, log start 01:58:19).
+  - Cluster time used by task A so far: proof 35580 (1 min), 35586 (about 3.3 min logged before the qdel), diags 35591/35594 (under 1 min each). With V21 + V4A (≈ 1.05 h) the total stays well under the 3 h approval; V4B would add about 0.7 h.
   - Submissions are logged in `data/p6_submissions.csv`.
 
 ## Next (Phase 6: review, Phase 7: slides)
-0. **Task A step 6** when chain 35586–35589 has finished: copy `results/p6val_*` and the logs and .out/.err files to `data/` and `data/raw/`, run `analysis/check_sweep.py` per plan, then `py analysis/p6_validate.py` (→ `data/p6_validation_report.txt`, `paper/figs/fig_p6_validation.pdf`, `paper/tables/table_p6_validation.tex`). Check that `data/p6_node_choices_fullrun.csv` equals `data/p6_node_choices.csv`.
+0. **Task A step 6** when chain 35597–35600 (and V4B, if run) has finished: copy `results/p6v_*` and the logs and .out/.err files to `data/` and `data/raw/`, run `analysis/check_sweep.py` per plan, then `py analysis/p6_validate.py` (→ `data/p6_validation_report.txt`, `paper/figs/fig_p6_validation.pdf`, `paper/tables/table_p6_validation.tex`). Check that `data/p6_node_choices_fullrun.csv` equals `data/p6_node_choices.csv`.
 1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
 2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.
 3. README for the repository and final tidy-up (Phase 7 / buffer day).

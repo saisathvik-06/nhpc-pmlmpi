@@ -1,0 +1,33 @@
+# Task A validation plan p6_v4b_ib (cluster/make_validation.py, seed 644)
+# variants: 0, oof, node, nodefx, exh; OMB args: -f -m 1:1048576; 3 repeats in shuffled rounds
+# transport bench alg nodes ppn repeat
+ib alltoall nodefx 4 16 1
+ib allgather node 4 16 1
+ib alltoall exh 4 16 1
+ib allgather oof 4 16 1
+ib allgather nodefx 4 16 1
+ib allgather exh 4 16 1
+ib allgather 0 4 16 1
+ib alltoall oof 4 16 1
+ib alltoall 0 4 16 1
+ib alltoall node 4 16 1
+ib allgather oof 4 16 2
+ib allgather 0 4 16 2
+ib allgather exh 4 16 2
+ib allgather node 4 16 2
+ib allgather nodefx 4 16 2
+ib alltoall exh 4 16 2
+ib alltoall oof 4 16 2
+ib alltoall node 4 16 2
+ib alltoall nodefx 4 16 2
+ib alltoall 0 4 16 2
+ib alltoall exh 4 16 3
+ib allgather oof 4 16 3
+ib allgather nodefx 4 16 3
+ib allgather 0 4 16 3
+ib alltoall node 4 16 3
+ib alltoall oof 4 16 3
+ib allgather exh 4 16 3
+ib alltoall nodefx 4 16 3
+ib allgather node 4 16 3
+ib alltoall 0 4 16 3

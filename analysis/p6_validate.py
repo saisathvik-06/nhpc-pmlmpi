@@ -1,7 +1,7 @@
 """Final-day task A, step 6: measured speedup of the tuned rules tables over the default.
 
 Input: the validation sweep (cluster/make_validation.py; copied to
-data/p6val_{ib,ipoib}.csv and _ledger.csv) and the table choices with their
+data/p6v_{ib,ipoib}.csv and _ledger.csv) and the table choices with their
 Phase 3 predictions (data/p6_tables.csv, analysis/make_rules.py).
 
 Per configuration (transport, collective, nodes, PPN, size) the time of each
@@ -49,7 +49,7 @@ SHORT = {"oof": "(a)", "node": "(b)", "nodefx": "(b')", "exh": "(c)"}
 def load():
     raws = []
     for tr in ["ib", "ipoib"]:
-        p = ROOT / "data" / f"p6val_{tr}.csv"
+        p = ROOT / "data" / f"p6v_{tr}.csv"
         if p.exists():
             raws.append(pd.read_csv(p, dtype={"algorithm_id": str}))
     raw = pd.concat(raws, ignore_index=True)
@@ -79,7 +79,7 @@ def main():
         C["lo_" + v] = lo[v].to_numpy()
         C["hi_" + v] = hi[v].to_numpy()
     say("Task A step 6: measured validation of the tuned rules tables (analysis/p6_validate.py)")
-    say("Source: data/p6val_{ib,ipoib}.csv, %d rows, %d launches; jobs %s"
+    say("Source: data/p6v_{ib,ipoib}.csv, %d rows, %d launches; jobs %s"
         % (len(raw), raw.groupby(["job_id", "transport", "collective", "algorithm_id", "nodes",
                                   "ppn", "repeat_id"]).ngroups,
            ", ".join(str(j) for j in sorted(raw.job_id.unique()))))

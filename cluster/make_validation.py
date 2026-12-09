@@ -13,20 +13,22 @@ same repeats (IB 3, IPoIB 5) and, for IPoIB 4 nodes x 16 PPN Alltoall only,
 "-i 10 -x 2" as in Phase 3's S6b. Inside each plan the launches are shuffled
 rounds (one round = every launch once, fixed seed), as in Phase 3.
 
-Jobs (a PBS dependency chain, so it runs without the laptop):
-  V2  2 nodes, IB section then IPoIB section          hosts compute01 compute02
-  V4  4 nodes, IB, IPoIB, IPoIB a2a PPN 16 (-i 10)     hosts given with --hosts4
-  V1  1 node, IB                                       host compute06
-  VC  catch-up: re-runs only launches still missing (all plans)
-Results: results/p6val_<transport>.csv and _ledger.csv (run_sweep, resumable),
-raw logs results/<job>_<name>.log. Every job logs the sha256 of every rules file.
+Jobs (PBS dependency chains, so they run without the laptop): see JOBSPEC.
+  V21  2-node IB + IPoIB, then 1-node IB        hosts compute04 compute05 (clean)
+  V4A  4-node IB + IPoIB, PPN 2/4/8              hosts compute01 compute02 compute03 compute06
+  V4B  4-node IB + IPoIB, PPN 16                 hosts decided separately (needs clean nodes)
+  --catchup writes the same job as a catch-up (only missing launches run).
+Results: results/p6v_<transport>.csv and _ledger.csv (run_sweep, resumable),
+raw logs results/<job>_<name>.log. Every job logs the sha256 of every rules file
+and (bench_lib.sh host_diag) the load and busiest processes of every host.
 
 Usage (laptop, repo root):
   py cluster/make_validation.py plans                    write cluster/plans/p6_*.txt
   py cluster/make_validation.py estimate                 time estimate from the Phase 3
                                                          ledgers -> data/p6_estimate.txt
-  py cluster/make_validation.py job V2 [--depend ID ...] write cluster/jobs/p6_v2.pbs
-  (same for V4 --hosts4 h1 h2 h3 h4, V1, VC --hosts4 ...)
+  py cluster/make_validation.py job V21 --hosts compute04 compute05 --one-node compute04
+  py cluster/make_validation.py job V4A --hosts compute01 compute02 compute03 compute06 --depend ID
+  (--catchup for the catch-up version; --pause only with the user's approval)
 """
 import argparse
 import random
@@ -63,24 +65,38 @@ def variants(nodes):
     return v
 
 
-# name -> list of sections (plan stem, transport, nodes, collectives, PPNs, omb args, seed)
+# Plan sections: stem -> (transport, nodes, collectives, PPNs, omb args, seed).
+# 2026-12-10: the first chain (35586-35589) was cancelled after its 2x16 launches
+# ran 17-21x slower than Phase 3. Cause: 6-7 orphaned pmi_proxy processes at
+# ~99% CPU on each of compute01/02/03 (job 35591; compute04/05 clean, job 35594).
+# With PPN <= 8 there are spare cores and times match Phase 3; PPN 16 does not.
+# So: 2-node + 1-node on the clean compute04+05; 4-node PPN 2/4/8 on
+# compute01/02/03/06 (Phase 3 hosts except 00); 4-node PPN 16 separately (V4B).
 SECTIONS = {
-    "V2": [("p6_v2_ib", "ib", 2, COLLS, PPNS, OMB_DEFAULT, 621),
-           ("p6_v2_ipoib", "ipoib", 2, COLLS, PPNS, OMB_DEFAULT, 622)],
-    "V4": [("p6_v4_ib", "ib", 4, COLLS, PPNS, OMB_DEFAULT, 641),
-           ("p6_v4_ipoib", "ipoib", 4, COLLS, PPNS, OMB_DEFAULT, 642),  # minus a2a PPN 16
-           ("p6_v4_ipoib_a2a16", "ipoib", 4, ["alltoall"], [16], OMB_I10, 643)],
-    "V1": [("p6_v1_ib", "ib", 1, COLLS, PPNS, OMB_DEFAULT, 611)],
+    "p6_v2_ib": ("ib", 2, COLLS, PPNS, OMB_DEFAULT, 621),
+    "p6_v2_ipoib": ("ipoib", 2, COLLS, PPNS, OMB_DEFAULT, 622),
+    "p6_v1_ib": ("ib", 1, COLLS, PPNS, OMB_DEFAULT, 611),
+    "p6_v4a_ib": ("ib", 4, COLLS, [2, 4, 8], OMB_DEFAULT, 641),
+    "p6_v4a_ipoib": ("ipoib", 4, COLLS, [2, 4, 8], OMB_DEFAULT, 642),
+    "p6_v4b_ib": ("ib", 4, COLLS, [16], OMB_DEFAULT, 644),
+    "p6_v4b_ipoib_ag": ("ipoib", 4, ["allgather"], [16], OMB_DEFAULT, 645),
+    "p6_v4b_ipoib_a2a": ("ipoib", 4, ["alltoall"], [16], OMB_I10, 643),  # as Phase 3 S6b
 }
-WALL = {"V2": "01:30:00", "V4": "03:00:00", "V1": "00:30:00", "VC": "02:00:00"}
+# Jobs: name -> (sections, walltime, description). Hosts are given at write time.
+JOBSPEC = {
+    "V21": (["p6_v2_ib", "p6_v2_ipoib", "p6_v1_ib"], "01:30:00",
+            "2-node IB + IPoIB, then 1-node IB (1-node launches on HOSTS_FOR_1)"),
+    "V4A": (["p6_v4a_ib", "p6_v4a_ipoib"], "02:00:00", "4-node IB + IPoIB, PPN 2/4/8"),
+    "V4B": (["p6_v4b_ib", "p6_v4b_ipoib_ag", "p6_v4b_ipoib_a2a"], "02:00:00",
+            "4-node IB + IPoIB, PPN 16"),
+}
+PREFIX = "p6v"  # results/p6v_<tr>.csv; the cancelled first chain used p6val
 
 
 def plan_lines(stem, tr, nodes, colls, ppns, seed):
     launches = []
     for coll in colls:
         for p in ppns:
-            if stem == "p6_v4_ipoib" and coll == "alltoall" and p == 16:
-                continue  # its own section with -i 10 -x 2
             for v in variants(nodes):
                 launches.append((tr, coll, v, nodes, p))
     rng = random.Random(seed)
@@ -93,61 +109,63 @@ def plan_lines(stem, tr, nodes, colls, ppns, seed):
 
 
 def write_plans():
-    for name, secs in SECTIONS.items():
-        for stem, tr, nodes, colls, ppns, omb, seed in secs:
-            lines = plan_lines(stem, tr, nodes, colls, ppns, seed)
-            hdr = ["# Task A validation plan %s (cluster/make_validation.py, seed %d)" % (stem, seed),
-                   "# variants: %s; OMB args: %s; %d repeats in shuffled rounds"
-                   % (", ".join(variants(nodes)), omb, REPEATS[tr]),
-                   "# transport bench alg nodes ppn repeat"]
-            (PLANS / f"{stem}.txt").write_text("\n".join(hdr + lines) + "\n", encoding="ascii",
-                                               newline="\n")
-            print("%s: %d launches" % (stem, len(lines)))
+    for stem, (tr, nodes, colls, ppns, omb, seed) in SECTIONS.items():
+        lines = plan_lines(stem, tr, nodes, colls, ppns, seed)
+        hdr = ["# Task A validation plan %s (cluster/make_validation.py, seed %d)" % (stem, seed),
+               "# variants: %s; OMB args: %s; %d repeats in shuffled rounds"
+               % (", ".join(variants(nodes)), omb, REPEATS[tr]),
+               "# transport bench alg nodes ppn repeat"]
+        (PLANS / f"{stem}.txt").write_text("\n".join(hdr + lines) + "\n", encoding="ascii",
+                                           newline="\n")
+        print("%s: %d launches" % (stem, len(lines)))
 
 
 def select_line(hosts):
     return "+".join("1:ncpus=20:mpiprocs=16:host=%s" % h for h in hosts)
 
 
-def write_job(name, hosts4, depend):
-    if name == "VC":
-        hosts = hosts4
-        body = ['HOSTS_FOR_1="compute06"', 'HOSTS_FOR_2="compute01 compute02"', "job_begin",
-                "log_rules"]
-        for n in ["V2", "V4", "V1"]:
-            for stem, tr, nodes, colls, ppns, omb, seed in SECTIONS[n]:
-                body.append('OMB_COLL_ARGS="%s"; run_sweep catchup_%s $B/cluster/plans/%s.txt'
-                            % (omb, stem, stem))
-        desc = ("Task A validation catch-up job: run_sweep over every validation plan; only "
-                "launches still missing run (1-node on compute06, 2-node on compute01+02).")
-    else:
-        hosts = {"V2": ["compute01", "compute02"], "V4": hosts4, "V1": ["compute06"]}[name]
-        body = ["job_begin", "log_rules"]
-        for stem, tr, nodes, colls, ppns, omb, seed in SECTIONS[name]:
-            body.append('OMB_COLL_ARGS="%s"; run_sweep %s $B/cluster/plans/%s.txt'
-                        % (omb, stem, stem))
-        desc = "Task A validation job %s: %s." % (name, ", ".join(s[0] for s in SECTIONS[name]))
+def write_job(name, hosts, depend, catchup=False, one_node=None, pause=False):
+    secs, wall, what = JOBSPEC[name]
+    tag = ("c" if catchup else "") + name.lower()
+    body = []
+    if one_node:
+        body.append('HOSTS_FOR_1="%s"' % one_node)
+    body += ["job_begin", "log_rules"]
+    if pause:
+        body += ["strays_signal STOP",
+                 "trap 'strays_signal CONT' EXIT",
+                 "trap 'strays_signal CONT; exit 1' TERM INT"]
+    for stem in secs:
+        omb = SECTIONS[stem][4]
+        body.append('OMB_COLL_ARGS="%s"; run_sweep %s%s $B/cluster/plans/%s.txt'
+                    % (omb, "catchup_" if catchup else "", stem, stem))
+    if pause:
+        body += ["strays_signal CONT", "trap - EXIT TERM INT"]
+    desc = ("Task A validation %s%s: %s (%s)." % ("catch-up of " if catchup else "job ", name,
+                                                    what, ", ".join(secs)))
     lines = ["#!/bin/sh",
              "#PBS -l select=" + select_line(hosts),
              "#PBS -l place=excl",
-             "#PBS -l walltime=" + WALL[name]]
+             "#PBS -l walltime=" + wall]
     if depend:
         lines.append("#PBS -W depend=afterany:" + ":".join("%s.master.local" % d for d in depend))
     lines += ["# " + desc,
-              "# Written by: py cluster/make_validation.py job %s%s%s" % (
-                  name, (" --hosts4 " + " ".join(hosts4)) if name in ("V4", "VC") else "",
+              "# Written by: py cluster/make_validation.py job %s --hosts %s%s%s%s%s" % (
+                  name, " ".join(hosts), " --catchup" if catchup else "",
+                  (" --one-node " + one_node) if one_node else "", " --pause" if pause else "",
                   (" --depend " + " ".join(depend)) if depend else ""),
-              "# Resumable: launches already ok in results/p6val_<tr>_ledger.csv are skipped.",
-              "JOBNAME=p6_%s" % name.lower(),
+              "# Resumable: launches already ok in results/%s_<tr>_ledger.csv are skipped." % PREFIX,
+              "# A catch-up job runs the same plans; only launches still missing run.",
+              "JOBNAME=p6_%s" % tag,
               ". %s/cluster/bench_lib.sh" % B,
-              "SWEEP_PREFIX=p6val",
+              "SWEEP_PREFIX=%s" % PREFIX,
               "log_rules() {",
               '    echo "### RULES_FILES dir=$RULES_DIR" >> "$LOG"',
               '    for f in $RULES_DIR/oof/*.rules $RULES_DIR/node*/*.rules $RULES_DIR/exh/*.rules; do',
               '        echo "### RULE $f sha256=$(sha256sum < $f | cut -c1-16)" >> "$LOG"',
               "    done",
               "}"] + body + ["job_end"]
-    path = JOBS / f"p6_{name.lower()}.pbs"
+    path = JOBS / f"p6_{tag}.pbs"
     path.write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
     print("wrote", path.relative_to(ROOT))
 
@@ -211,18 +229,24 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["plans", "estimate", "job"])
-    ap.add_argument("name", nargs="?", choices=["V2", "V4", "V1", "VC"])
-    ap.add_argument("--hosts4", nargs=4, default=None)
+    ap.add_argument("name", nargs="?", choices=sorted(JOBSPEC))
+    ap.add_argument("--hosts", nargs="+", default=None)
     ap.add_argument("--depend", nargs="*", default=[])
+    ap.add_argument("--catchup", action="store_true")
+    ap.add_argument("--one-node", default=None, help="host for 1-node launches (HOSTS_FOR_1)")
+    ap.add_argument("--pause", action="store_true",
+                    help="SIGSTOP stray processes on the job's hosts for the job's duration "
+                         "and SIGCONT them at the end (bench_lib.sh strays_signal); only with "
+                         "the user's approval")
     a = ap.parse_args()
     if a.what == "plans":
         write_plans()
     elif a.what == "estimate":
         estimate()
     else:
-        if a.name in ("V4", "VC") and not a.hosts4:
-            sys.exit("--hosts4 needed")
-        write_job(a.name, a.hosts4, a.depend)
+        if not a.hosts:
+            sys.exit("--hosts needed")
+        write_job(a.name, a.hosts, a.depend, a.catchup, a.one_node, a.pause)
 
 
 if __name__ == "__main__":

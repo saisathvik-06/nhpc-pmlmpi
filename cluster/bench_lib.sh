@@ -135,6 +135,24 @@ job_begin() {
         echo "### OMB coll_args=$OMB_COLL_ARGS pt2pt_args=$OMB_PT2PT_ARGS timeout=$LAUNCH_TIMEOUT initfix=$INITFIX max_attempts=$MAX_ATTEMPTS"
     } >> "$LOG"
     echo "log: $LOG"
+    host_diag
+}
+
+# Load and busiest processes on every host of the job (task A, 2026-12-10: the
+# first validation job found 2x16 launches 10-50x slower than in Phase 3 while
+# 2x8 matched, i.e. something else busy on the nodes). One line per host
+# for uptime, then the 8 busiest processes. Non-MPI, so no BTL flags needed.
+host_diag() {
+    hd_n=$(wc -l < "$TMPD/hosts" | tr -d ' ')
+    hd_hf=$TMPD/hf.diag
+    sed 's/$/ slots=20/' "$TMPD/hosts" > "$hd_hf"
+    echo "### HOSTDIAG_BEGIN ts=$(now) hosts=$hd_n" >> "$LOG"
+    if [ -z "$DRYRUN" ]; then
+        timeout -k 5 60 $O/bin/mpirun --prefix $O -x LD_LIBRARY_PATH --mca plm_rsh_args -oBatchMode=yes             --mca hwloc_base_mem_bind_failure_action silent --bind-to none             --hostfile "$hd_hf" -np "$hd_n" --map-by ppr:1:node /bin/sh -c             'h=$(hostname -s); echo "### HOSTDIAG host=$h $(uptime | sed "s/.*load/load/")"; ps -eo user:12,pid,pcpu,psr,etime,comm --sort=-pcpu | head -9 | sed "s/^/### HOSTDIAG host=$h ps: /"'             >> "$LOG" 2>&1 < /dev/null
+        echo "### HOSTDIAG_END rc=$?" >> "$LOG"
+    else
+        echo "### HOSTDIAG_END rc=dryrun" >> "$LOG"
+    fi
 }
 
 # Hostfile with the first $1 hosts of the job (20 slots each). A job may
@@ -371,6 +389,28 @@ features_all_hosts() { # transport...
         fi
         echo "### FEATURES_END rc=$f_rc" >> "$LOG"
     done
+}
+
+# strays_signal STOP|CONT. ONLY in jobs written with make_validation.py --pause,
+# which needs the user's approval. Sends the signal to every pmi_proxy process of
+# the job user (student3) older than one day on each host of the job: orphans of
+# old MPICH/MVAPICH (Hydra) runs found spinning at ~99% CPU on compute01/02/03 on
+# 2026-12-10 (job 35591). Never ours: we run Open MPI (orted). STOP pauses them
+# for the job's duration, CONT resumes them unchanged; every PID is logged.
+strays_signal() {
+    ss_n=$(wc -l < "$TMPD/hosts" | tr -d ' ')
+    ss_hf=$TMPD/hf.diag
+    [ -s "$ss_hf" ] || sed 's/$/ slots=20/' "$TMPD/hosts" > "$ss_hf"
+    echo "### STRAYS_BEGIN signal=$1 ts=$(now)" >> "$LOG"
+    timeout -k 5 60 $O/bin/mpirun --prefix $O -x LD_LIBRARY_PATH --mca plm_rsh_args -oBatchMode=yes \
+        --mca hwloc_base_mem_bind_failure_action silent --bind-to none \
+        --hostfile "$ss_hf" -np "$ss_n" --map-by ppr:1:node /bin/sh -c \
+        'h=$(hostname -s); ps -u $(id -u) -o pid=,etimes=,stat=,comm= | while read pid et st c; do
+             if [ "$c" = pmi_proxy ] && [ "$et" -gt 86400 ]; then
+                 kill -'"$1"' $pid && echo "### STRAY host=$h pid=$pid etimes=$et stat_before=$st signal='"$1"'"
+             fi
+         done' >> "$LOG" 2>&1 < /dev/null
+    echo "### STRAYS_END rc=$?" >> "$LOG"
 }
 
 # Show where ranks land (sanity check for --map-by ppr / --bind-to core).

@@ -1,0 +1,164 @@
+### JOB job=35591 name=p6_diag start=2026-12-10T01:52:49 hosts=compute01+compute02+compute03+compute04
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### HOSTDIAG_BEGIN ts=2026-12-10T01:52:50 hosts=4
+### HOSTDIAG host=compute01 load average: 7.48, 11.18, 9.63
+### HOSTDIAG host=compute02 load average: 6.68, 10.23, 8.68
+### HOSTDIAG host=compute04 load average: 0.00, 0.01, 0.05
+### HOSTDIAG host=compute01 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute01 ps: student3      67784 99.4   1 37-11:29:00 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64325 99.0  10  7-12:36:57 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64361 99.0  12  7-12:35:56 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64217 98.9  11  7-12:39:27 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64289 98.9   2  7-12:37:57 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64253 98.8  13  7-12:38:57 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64397 98.8   0  7-12:34:56 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      37126  8.0   7       00:01 mpirun
+### HOSTDIAG host=compute03 load average: 6.00, 6.01, 6.05
+### HOSTDIAG host=compute02 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute02 ps: student3      75791 98.8  18  7-12:38:57 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75967 98.8   5  7-12:34:57 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75879 98.7  17  7-12:36:57 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75755 98.6  14  7-12:39:27 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75923 98.6   7  7-12:35:57 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75835 98.5   0  7-12:37:57 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      69196  7.0   4       00:01 orted
+### HOSTDIAG host=compute02 ps: root           1453  0.1   2 124-08:58:24 puppet
+### HOSTDIAG host=compute04 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute04 ps: root           1428  0.1  19 124-09:10:17 puppet
+### HOSTDIAG host=compute04 ps: root              1  0.0   7 124-09:10:48 systemd
+### HOSTDIAG host=compute04 ps: root              2  0.0  10 124-09:10:48 kthreadd
+### HOSTDIAG host=compute04 ps: root              3  0.0   0 124-09:10:48 ksoftirqd/0
+### HOSTDIAG host=compute04 ps: root              5  0.0   0 124-09:10:48 kworker/0:0H
+### HOSTDIAG host=compute04 ps: root              8  0.0   0 124-09:10:48 migration/0
+### HOSTDIAG host=compute04 ps: root              9  0.0   0 124-09:10:48 rcu_bh
+### HOSTDIAG host=compute04 ps: root             10  0.0  11 124-09:10:48 rcu_sched
+### HOSTDIAG host=compute03 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute03 ps: student3     159322 98.9   2  7-12:37:55 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159410 98.9   0  7-12:35:55 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159242 98.8  12  7-12:39:25 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159278 98.8   1  7-12:38:55 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159454 98.8  11  7-12:34:55 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159366 98.7  10  7-12:36:55 pmi_proxy
+### HOSTDIAG host=compute03 ps: root          41732  0.3  18    04:36:44 kworker/u384:0
+### HOSTDIAG host=compute03 ps: root          48352  0.2  13    04:29:28 kworker/u384:2
+### HOSTDIAG_END rc=0
+### DIAGRUN pair=compute01+compute02 ppn=8 ts=2026-12-10T01:52:50
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       3.95              3.85              4.04        1000
+2                       3.90              3.71              4.07        1000
+4                       4.03              3.82              4.22        1000
+8                       3.98              3.80              4.17        1000
+16                      4.58              4.51              4.67        1000
+32                      4.97              4.75              5.18        1000
+64                      5.50              5.25              5.76        1000
+128                     6.63              6.32              7.09        1000
+256                     9.37              9.07              9.70        1000
+512                    13.66             12.16             14.40        1000
+1024                   24.14             21.13             25.71        1000
+2048                   51.64             50.54             52.85        1000
+4096                   56.01             54.31             58.69        1000
+### DIAGRUN_END rc=0
+### DIAGRUN pair=compute01+compute02 ppn=16 ts=2026-12-10T01:52:51
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                      30.01             18.52             37.67        1000
+2                     132.90             90.41            154.69        1000
+4                     240.00            157.97            301.54        1000
+8                      22.84             12.12             68.91        1000
+16                     48.41             30.01             72.63        1000
+32                    287.22            239.37            351.89        1000
+64                     85.12             75.12            114.11        1000
+128                   221.41            185.35            282.63        1000
+256                   411.00            312.54            450.30        1000
+512                   952.68            808.74           1078.23        1000
+1024                  920.51            765.74           1085.02        1000
+2048                 1668.29           1135.73           2155.06        1000
+4096                 1660.51           1192.34           2085.91        1000
+### DIAGRUN_END rc=0
+### DIAGRUN pair=compute03+compute04 ppn=8 ts=2026-12-10T01:53:08
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       3.86              3.80              3.92        1000
+2                       3.81              3.67              3.97        1000
+4                       3.85              3.75              3.95        1000
+8                       3.89              3.70              4.07        1000
+16                      4.45              4.15              4.73        1000
+32                      4.72              3.93              5.50        1000
+64                      5.34              4.09              6.56        1000
+128                     6.44              5.01              7.94        1000
+256                     8.86              7.26             10.59        1000
+512                    13.14             11.31             15.40        1000
+1024                   23.33             20.62             27.03        1000
+2048                   51.25             47.99             53.04        1000
+4096                   51.79             48.08             55.60        1000
+### DIAGRUN_END rc=0
+### DIAGRUN pair=compute03+compute04 ppn=16 ts=2026-12-10T01:53:11
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       5.31              5.06              5.58        1000
+2                      17.68              5.15             21.35        1000
+4                       6.75              4.93             19.90        1000
+8                       6.91              5.33             19.43        1000
+16                     13.13              5.06             21.15        1000
+32                     11.18              5.68             26.40        1000
+64                     13.36              6.99             27.46        1000
+128                    31.66             13.97             47.53        1000
+256                    62.80             38.35            100.83        1000
+512                    56.47             38.94             79.87        1000
+1024                  190.13            141.66            251.86        1000
+2048                  197.14            122.78            272.69        1000
+4096                  340.54            200.80            460.84        1000
+### DIAGRUN_END rc=0
+### HOSTDIAG_BEGIN ts=2026-12-10T01:53:15 hosts=4
+### HOSTDIAG host=compute01 load average: 9.95, 11.51, 9.78
+### HOSTDIAG host=compute02 load average: 9.39, 10.63, 8.85
+### HOSTDIAG host=compute03 load average: 6.00, 6.01, 6.05
+### HOSTDIAG host=compute01 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute01 ps: student3      67784 99.4   9 37-11:29:25 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64325 99.0  12  7-12:37:22 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64361 99.0  11  7-12:36:21 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64217 98.9  10  7-12:39:52 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64289 98.9   3  7-12:38:22 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64253 98.8  18  7-12:39:22 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64397 98.8   6  7-12:35:21 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      37370  7.0   4       00:01 mpirun
+### HOSTDIAG host=compute04 load average: 0.64, 0.15, 0.09
+### HOSTDIAG host=compute02 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute02 ps: student3      75791 98.8  12  7-12:39:22 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75967 98.8   0  7-12:35:22 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75879 98.7  18  7-12:37:22 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75755 98.6   7  7-12:39:52 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75923 98.6   1  7-12:36:22 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75835 98.5   3  7-12:38:22 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      69505  7.0  14       00:01 orted
+### HOSTDIAG host=compute02 ps: root           1453  0.1   6 124-08:58:49 puppet
+### HOSTDIAG host=compute03 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute03 ps: student3     159322 98.9   8  7-12:38:20 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159410 98.9   0  7-12:36:20 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159242 98.8  17  7-12:39:50 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159278 98.8   2  7-12:39:20 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159454 98.8  18  7-12:35:20 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159366 98.7  16  7-12:37:20 pmi_proxy
+### HOSTDIAG host=compute03 ps: root          41732  0.3   6    04:37:09 kworker/u384:0
+### HOSTDIAG host=compute03 ps: root          48352  0.2  13    04:29:53 kworker/u384:2
+### HOSTDIAG host=compute04 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute04 ps: root           1428  0.1  19 124-09:10:42 puppet
+### HOSTDIAG host=compute04 ps: root              1  0.0   1 124-09:11:13 systemd
+### HOSTDIAG host=compute04 ps: root              2  0.0  16 124-09:11:13 kthreadd
+### HOSTDIAG host=compute04 ps: root              3  0.0   0 124-09:11:13 ksoftirqd/0
+### HOSTDIAG host=compute04 ps: root              5  0.0   0 124-09:11:13 kworker/0:0H
+### HOSTDIAG host=compute04 ps: root              8  0.0   0 124-09:11:13 migration/0
+### HOSTDIAG host=compute04 ps: root              9  0.0   0 124-09:11:13 rcu_bh
+### HOSTDIAG host=compute04 ps: root             10  0.0   4 124-09:11:13 rcu_sched
+### HOSTDIAG_END rc=0
+### JOB_END end=2026-12-10T01:53:15

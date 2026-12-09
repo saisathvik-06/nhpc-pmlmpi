@@ -1,0 +1,88 @@
+log: /home/student4/BT2024209/pmlmpi/results/35594_p6_diag2.log
+===== full log: /home/student4/BT2024209/pmlmpi/results/35594_p6_diag2.log =====
+### JOB job=35594 name=p6_diag2 start=2026-12-10T01:55:04 hosts=compute04+compute05
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### HOSTDIAG_BEGIN ts=2026-12-10T01:55:04 hosts=2
+### HOSTDIAG host=compute04 load average: 0.03, 0.08, 0.07
+### HOSTDIAG host=compute04 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute04 ps: student3     178954  7.0   9       00:01 mpirun
+### HOSTDIAG host=compute04 ps: root           1428  0.1  19 124-09:13:52 puppet
+### HOSTDIAG host=compute04 ps: root              1  0.0   1 124-09:14:23 systemd
+### HOSTDIAG host=compute04 ps: root              2  0.0  16 124-09:14:23 kthreadd
+### HOSTDIAG host=compute04 ps: root              3  0.0   0 124-09:14:23 ksoftirqd/0
+### HOSTDIAG host=compute04 ps: root              5  0.0   0 124-09:14:23 kworker/0:0H
+### HOSTDIAG host=compute04 ps: root              8  0.0   0 124-09:14:23 migration/0
+### HOSTDIAG host=compute04 ps: root              9  0.0   0 124-09:14:23 rcu_bh
+### HOSTDIAG host=compute05 load average: 0.00, 0.01, 0.05
+### HOSTDIAG host=compute05 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute05 ps: root           1634  0.2  38 124-09:05:54 puppet
+### HOSTDIAG host=compute05 ps: root         165259  0.1   3    05:31:59 kworker/u384:2
+### HOSTDIAG host=compute05 ps: root              1  0.0  13 124-09:06:26 systemd
+### HOSTDIAG host=compute05 ps: root              2  0.0  36 124-09:06:26 kthreadd
+### HOSTDIAG host=compute05 ps: root              3  0.0   0 124-09:06:26 ksoftirqd/0
+### HOSTDIAG host=compute05 ps: root              5  0.0   0 124-09:06:26 kworker/0:0H
+### HOSTDIAG host=compute05 ps: root              8  0.0   0 124-09:06:26 migration/0
+### HOSTDIAG host=compute05 ps: root              9  0.0   0 124-09:06:26 rcu_bh
+### HOSTDIAG_END rc=0
+### DIAGRUN pair=compute04+compute05 ppn=8 ts=2026-12-10T01:55:05
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       3.77              3.70              3.87        1000
+2                       3.75              3.68              3.78        1000
+4                       3.79              3.65              3.93        1000
+8                       3.82              3.75              3.89        1000
+16                      4.37              3.79              5.00        1000
+32                      4.69              3.68              5.70        1000
+64                      5.28              4.11              6.52        1000
+128                     6.39              4.97              7.89        1000
+256                     8.80              7.10             10.94        1000
+512                    13.13              9.82             15.49        1000
+1024                   23.32             18.90             27.28        1000
+2048                   49.83             45.13             51.58        1000
+4096                   51.79             47.93             54.92        1000
+### DIAGRUN_END rc=0
+### DIAGRUN pair=compute04+compute05 ppn=16 ts=2026-12-10T01:55:06
+
+# OSU MPI Allgather Latency Test v7.5.3
+# Datatype: MPI_CHAR.
+# Size       Avg Latency(us)   Min Latency(us)   Max Latency(us)  Iterations
+1                       5.34              5.14              5.54        1000
+2                       5.40              4.71              6.14        1000
+4                       5.48              5.18              5.85        1000
+8                       6.20              5.63              6.89        1000
+16                      6.71              5.46              7.95        1000
+32                      7.75              5.71             10.07        1000
+64                      9.47              6.64             12.65        1000
+128                    13.42              9.16             18.60        1000
+256                    22.23             14.11             28.92        1000
+512                    42.89             23.44             53.79        1000
+1024                   92.15             71.39            101.85        1000
+2048                   87.58             74.65            103.70        1000
+4096                  124.62            107.44            144.21        1000
+### DIAGRUN_END rc=0
+### HOSTDIAG_BEGIN ts=2026-12-10T01:55:09 hosts=2
+### HOSTDIAG host=compute04 load average: 0.02, 0.08, 0.07
+### HOSTDIAG host=compute05 load average: 0.08, 0.03, 0.05
+### HOSTDIAG host=compute04 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute04 ps: student3     179169  6.0   9       00:01 mpirun
+### HOSTDIAG host=compute04 ps: root           1428  0.1  19 124-09:13:57 puppet
+### HOSTDIAG host=compute04 ps: root              1  0.0   1 124-09:14:28 systemd
+### HOSTDIAG host=compute04 ps: root              2  0.0  16 124-09:14:28 kthreadd
+### HOSTDIAG host=compute04 ps: root              3  0.0   0 124-09:14:28 ksoftirqd/0
+### HOSTDIAG host=compute04 ps: root              5  0.0   0 124-09:14:28 kworker/0:0H
+### HOSTDIAG host=compute04 ps: root              8  0.0   0 124-09:14:28 migration/0
+### HOSTDIAG host=compute04 ps: root              9  0.0   0 124-09:14:28 rcu_bh
+### HOSTDIAG host=compute05 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute05 ps: root           1634  0.2  38 124-09:05:59 puppet
+### HOSTDIAG host=compute05 ps: root         165259  0.1   5    05:32:04 kworker/u384:2
+### HOSTDIAG host=compute05 ps: root              1  0.0  15 124-09:06:31 systemd
+### HOSTDIAG host=compute05 ps: root              2  0.0  36 124-09:06:31 kthreadd
+### HOSTDIAG host=compute05 ps: root              3  0.0   0 124-09:06:31 ksoftirqd/0
+### HOSTDIAG host=compute05 ps: root              5  0.0   0 124-09:06:31 kworker/0:0H
+### HOSTDIAG host=compute05 ps: root              8  0.0   0 124-09:06:31 migration/0
+### HOSTDIAG host=compute05 ps: root              9  0.0   0 124-09:06:31 rcu_bh
+### HOSTDIAG_END rc=0
+### JOB_END end=2026-12-10T01:55:10

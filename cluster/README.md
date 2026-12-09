@@ -91,7 +91,20 @@ SKIP, never a silent default. The CSV gets `algorithm_id=<table>` and
   `jobs/p6_proof.pbs` (job 35580; `data/p6_proof_report.txt`).
 - `cluster/rules/{oof,node,nodefx,exh}/`: written by `analysis/make_rules.py`.
 - `cluster/make_validation.py` writes the validation plans
-  (`plans/p6_v*.txt`), the job files (`jobs/p6_v2.pbs`, `p6_v4.pbs`, `p6_v1.pbs`,
-  `p6_vc.pbs`) and the time estimate (`data/p6_estimate.txt`). Results go to
-  `results/p6val_<tr>.csv` and its ledger (`SWEEP_PREFIX=p6val`). Every job
-  logs the sha256 of every rules file at start.
+  (`plans/p6_v2_*`, `p6_v1_ib`, `p6_v4a_*` for 4 nodes PPN 2/4/8, `p6_v4b_*`
+  for 4x16), the job files (`python cluster/make_validation.py job V21|V4A|V4B
+  --hosts ... [--depend ID] [--catchup] [--one-node HOST] [--pause]`, e.g.
+  `jobs/p6_v21.pbs`, `p6_v4a.pbs`, catch-ups `p6_cv4a.pbs`, `p6_cv21.pbs`) and
+  the time estimate (`data/p6_estimate.txt`). Results go to
+  `results/p6v_<tr>.csv` and its ledger (`SWEEP_PREFIX=p6v`). Every job logs
+  the sha256 of every rules file at start.
+- Every job (`job_begin`) also logs a `### HOSTDIAG` snapshot of each host
+  (load average and top processes). That's how the orphaned `pmi_proxy`
+  processes on compute01/02/03 were found (diag jobs `jobs/p6_diag.pbs`,
+  `p6_diag2.pbs`). The first chain (`p6val`, jobs 35586-35589) was cancelled
+  because of them; its partial rows are in `data/p6_aborted_35586/`, unused.
+- `strays_signal STOP|CONT` (opt-in, only in jobs written with `--pause`)
+  sends SIGSTOP to `student3` `pmi_proxy` processes older than one day on
+  the job's hosts at the start, and SIGCONT at the end, on EXIT, and on
+  TERM/INT. Each pid is logged (`### STRAY ...`). Use it only with explicit
+  approval; it touches processes we don't own.

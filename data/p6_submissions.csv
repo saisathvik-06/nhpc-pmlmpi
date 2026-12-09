@@ -4,3 +4,13 @@ job_id,what,job_file_stem,hosts,submitted_master_clock,wrapper_tag
 35587,V4 validation 4 nodes IB+IPoIB (afterany 35586),p6_v4,compute01+compute02+compute03+compute06,2026-12-10T01:57:58,student4_20261210_015758_324896547
 35588,V1 validation 1 node IB (afterany 35587),p6_v1,compute06,2026-12-10T01:58:09,student4_20261210_015809_529840606
 35589,VC validation catch-up (afterany 35588),p6_vc,compute01+compute02+compute03+compute06,2026-12-10T01:58:12,student4_20261210_015812_489731879
+35586,CANCELLED by qdel ~02:05 master: 2x16 launches 17-21x slower than Phase 3 (orphan pmi_proxy on compute01/02),p6_v2,compute01+compute02,2026-12-10T01:57:47,student4_20261210_015747_454835919
+35587,CANCELLED by qdel before start (depended on 35586),p6_v4,compute01+compute02+compute03+compute06,2026-12-10T01:57:58,student4_20261210_015758_324896547
+35588,CANCELLED by qdel before start,p6_v1,compute06,2026-12-10T01:58:09,student4_20261210_015809_529840606
+35589,CANCELLED by qdel before start,p6_vc,compute01+compute02+compute03+compute06,2026-12-10T01:58:12,student4_20261210_015812_489731879
+35591,diag: host_diag + osu_allgather 1B-4KiB at 2x8 and 2x16 per host pair,p6_diag,compute01+compute02+compute03+compute04,2026-12-10T02:02:29,student4_20261210_020229_160383703
+35594,diag2: same on compute04+compute05,p6_diag2,compute04+compute05,2026-12-10T02:06:44,student4_20261210_020644_409123438
+35597,V21 validation: 2 nodes IB+IPoIB then 1 node IB (prefix p6v),p6_v21,compute04+compute05 (1-node part on compute04),2026-12-10T02:11:43,student4_20261210_021143_434768482
+35598,V4A validation: 4 nodes PPN 2/4/8 IB+IPoIB (afterany 35597),p6_v4a,compute01+compute02+compute03+compute06,2026-12-10T02:11:59,pending
+35599,catch-up V4A (afterany 35598),p6_cv4a,compute01+compute02+compute03+compute06,2026-12-10T02:12:06,pending
+35600,catch-up V21 (afterany 35599),p6_cv21,compute04+compute05,2026-12-10T02:12:14,pending

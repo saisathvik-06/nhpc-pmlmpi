@@ -1,0 +1,23 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02+1:ncpus=20:mpiprocs=16:host=compute03+1:ncpus=20:mpiprocs=16:host=compute06
+#PBS -l place=excl
+#PBS -l walltime=02:00:00
+#PBS -W depend=afterany:35597.master.local
+# Task A validation job V4A: 4-node IB + IPoIB, PPN 2/4/8 (p6_v4a_ib, p6_v4a_ipoib).
+# Written by: py cluster/make_validation.py job V4A --hosts compute01 compute02 compute03 compute06 --depend 35597
+# Resumable: launches already ok in results/p6v_<tr>_ledger.csv are skipped.
+# A catch-up job runs the same plans; only launches still missing run.
+JOBNAME=p6_v4a
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+SWEEP_PREFIX=p6v
+log_rules() {
+    echo "### RULES_FILES dir=$RULES_DIR" >> "$LOG"
+    for f in $RULES_DIR/oof/*.rules $RULES_DIR/node*/*.rules $RULES_DIR/exh/*.rules; do
+        echo "### RULE $f sha256=$(sha256sum < $f | cut -c1-16)" >> "$LOG"
+    done
+}
+job_begin
+log_rules
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep p6_v4a_ib $B/cluster/plans/p6_v4a_ib.txt
+OMB_COLL_ARGS="-f -m 1:1048576"; run_sweep p6_v4a_ipoib $B/cluster/plans/p6_v4a_ipoib.txt
+job_end

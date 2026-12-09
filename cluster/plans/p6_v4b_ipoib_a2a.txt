@@ -1,4 +1,4 @@
-# Task A validation plan p6_v4_ipoib_a2a16 (cluster/make_validation.py, seed 643)
+# Task A validation plan p6_v4b_ipoib_a2a (cluster/make_validation.py, seed 643)
 # variants: 0, oof, node, nodefx, exh; OMB args: -f -m 1:1048576 -i 10 -x 2; 5 repeats in shuffled rounds
 # transport bench alg nodes ppn repeat
 ipoib alltoall 0 4 16 1

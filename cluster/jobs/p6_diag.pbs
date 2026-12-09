@@ -1,0 +1,24 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=16:host=compute01+1:ncpus=20:mpiprocs=16:host=compute02+1:ncpus=20:mpiprocs=16:host=compute03+1:ncpus=20:mpiprocs=16:host=compute04
+#PBS -l place=excl
+#PBS -l walltime=00:10:00
+# Task A: why were 2x16 launches on compute01+02 10-50x slower than in Phase 3
+# (job 35586) while 2x8 matched? Host load/processes (host_diag, in job_begin)
+# and a short osu_allgather (default, IB, 1 B..4 KiB) at 2x8 and 2x16 on the
+# pairs compute01+02 and compute03+04.
+JOBNAME=p6_diag
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+for pair in "compute01 compute02" "compute03 compute04"; do
+    hf=$TMPD/hf.pair; : > "$hf"
+    for h in $pair; do echo "$h slots=20" >> "$hf"; done
+    for ppn in 8 16; do
+        echo "### DIAGRUN pair=$(echo $pair | tr ' ' '+') ppn=$ppn ts=$(now)" >> "$LOG"
+        timeout -k 5 120 $MPIRUN_BASE -x LD_PRELOAD=$INITFIX_LIB --hostfile "$hf" -np $((2 * ppn)) \
+            --map-by ppr:$ppn:node --mca pml ob1 --mca btl openib,vader,self \
+            $OMB/collective/osu_allgather -f -m 1:4096 >> "$LOG" 2>&1 < /dev/null
+        echo "### DIAGRUN_END rc=$?" >> "$LOG"
+    done
+done
+host_diag
+job_end
