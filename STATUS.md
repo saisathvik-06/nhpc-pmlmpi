@@ -363,7 +363,10 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
     - IPoIB Alltoall: 302 → 311% (default 2384). Worse.
   - IPoIB here trains on the shared 1-node runs + IPoIB 2-node. The Phase 4a protocol (IPoIB 2 nodes only, F0) gives 2.35 / 324%.
   - **Conclusion: the scale features do not fix the node split.** They help IB Allgather a little and hurt IPoIB. Since the result is mixed, table (b) is kept in both versions.
-  - The GB numbers and the random-split check are in a slower full run (`py analysis/node_split_features.py` → `data/p6_node_features_report.txt`), running on the laptop. Its seed-0 choices go to `data/p6_node_choices_fullrun.csv` and must be identical to the quick run's.
+  - **Full run with GB and the random-split check** (`data/p6_node_features_report.txt`, per seed `data/p6_node_features_runs.csv`; 2006 s on the laptop). Its seed-0 RF choices (`data/p6_node_choices_fullrun.csv`) are identical to the quick run's in all 672 rows.
+    - **GB node split** (mean regret, F0 → chosen; default): IB Allgather 2.22 → 1.91% (3.50); IPoIB Allgather 3.41 → 2.33% (5.32); IB Alltoall 9.85 → 9.38% (9.00), so still worse than the default; IPoIB Alltoall 268 → 333% (2384). GB does a little better than RF on Allgather, but neither model beats the default on 4-node IB Alltoall.
+    - **Random 70/30 split, F0 → chosen (mean regret): the new features make IB worse.** IB Allgather RF 1.99 → 2.50%, GB 2.16 → 2.48%. IB Alltoall RF 1.28 → 2.96%, GB 1.53 → 2.12%. On IPoIB, Allgather improves (RF 1.02 → 0.67%, GB 1.01 → 0.46%) and Alltoall is mixed (RF 6.10 → 4.69%, GB 6.17 → 8.47%).
+    - So the scale features are not a free improvement, and F0 stays the main feature set. Table (a) oof uses F0, as before.
 - **Step 3: rules tables** (`analysis/make_rules.py`; `data/p6_rules_report.txt`, `data/p6_tables.csv`; files in `cluster/rules/<table>/<tr>_n<N>_p<P>.rules`).
   - Tables: **oof** (a) = RF out-of-fold, seed 0, 20 layouts. **node** (b) = RF trained on 1–2 nodes, F0, 8 four-node layouts; for IB it is identical to Phase 4a's `rf_node_choice_seed0`. **nodefx** (b') = the same with F2/F3, 8 layouts. **exh** (c) = Phase 3 oracle, 20 layouts.
   - 56 files, 0 invalid choices. Read back with a Python copy of Open MPI's parser and matching: 0 mismatches over all 21 sizes × 2 collectives.
