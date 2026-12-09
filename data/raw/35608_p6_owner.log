@@ -1,0 +1,100 @@
+### JOB job=35608 name=p6_owner start=2026-12-10T02:09:11 hosts=compute01+compute02+compute03
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### HOSTDIAG_BEGIN ts=2026-12-10T02:09:11 hosts=3
+### HOSTDIAG host=compute01 load average: 7.00, 7.17, 7.98
+### HOSTDIAG host=compute02 load average: 6.00, 6.19, 7.02
+### HOSTDIAG host=compute03 load average: 6.08, 6.03, 6.05
+### HOSTDIAG host=compute01 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute01 ps: student3      67784 99.4   9 37-11:45:21 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64325 99.0  12  7-12:53:18 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64361 99.0  11  7-12:52:17 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64217 98.9  10  7-12:55:48 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64289 98.9   0  7-12:54:18 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64253 98.8  13  7-12:55:18 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64397 98.8   6  7-12:51:17 pmi_proxy
+### HOSTDIAG host=compute01 ps: root           1337  0.1   4 124-09:13:14 puppet
+### HOSTDIAG host=compute03 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute03 ps: student3     159322 98.9   8  7-12:54:17 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159410 98.9   0  7-12:52:17 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159242 98.8  17  7-12:55:47 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159278 98.8   2  7-12:55:17 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159454 98.8  11  7-12:51:17 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159366 98.7  10  7-12:53:17 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     107770  6.0   7       00:01 orted
+### HOSTDIAG host=compute03 ps: root          41732  0.2  18    04:53:06 kworker/u384:0
+### HOSTDIAG host=compute02 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute02 ps: student3      75791 98.8  12  7-12:55:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75967 98.8   0  7-12:51:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75879 98.7  11  7-12:53:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75755 98.6  10  7-12:55:48 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75923 98.6   1  7-12:52:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75835 98.5   3  7-12:54:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: root           1453  0.1   6 124-09:14:45 puppet
+### HOSTDIAG host=compute02 ps: root          38703  0.1   4    03:59:17 kworker/u384:3
+### HOSTDIAG_END rc=0
+### OWNER host=compute01 me_uid=1004 me_user=student3 loadavg=7.00 7.17 7.98 8/316 37544
+### OWNER host=compute02 me_uid=1004 me_user=student3 loadavg=6.00 6.19 7.02 7/325 69763
+### OWNER host=compute03 me_uid=1004 me_user=student3 loadavg=6.08 6.03 6.05 7/324 107828
+### OWNER host=compute01 pid=64217 ppid=1 user=student3 etimes=651349 pcpu=98.9 start="Wed Dec  2 13:13:23 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=64217 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:33822 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1165749902 --usize -2 --proxy-id 1 
+### OWNER host=compute01 pid=64217 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75755 ppid=1 user=student3 etimes=651349 pcpu=98.6 start="Wed Dec  2 13:32:52 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159242 ppid=1 user=student3 etimes=651347 pcpu=98.8 start="Wed Dec  2 13:22:17 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute02 pid=75755 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:33822 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1165749902 --usize -2 --proxy-id 2 
+### OWNER host=compute03 pid=159242 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:33822 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1165749902 --usize -2 --proxy-id 3 
+### OWNER host=compute02 pid=75755 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute03 pid=159242 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute01 pid=64253 ppid=1 user=student3 etimes=651319 pcpu=98.8 start="Wed Dec  2 13:13:53 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=64253 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:42074 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1713763542 --usize -2 --proxy-id 1 
+### OWNER host=compute01 pid=64253 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute03 pid=159278 ppid=1 user=student3 etimes=651317 pcpu=98.8 start="Wed Dec  2 13:22:47 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute02 pid=75791 ppid=1 user=student3 etimes=651319 pcpu=98.8 start="Wed Dec  2 13:33:22 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159278 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:42074 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1713763542 --usize -2 --proxy-id 3 
+### OWNER host=compute02 pid=75791 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:42074 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1713763542 --usize -2 --proxy-id 2 
+### OWNER host=compute03 pid=159278 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75791 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute01 pid=64289 ppid=1 user=student3 etimes=651259 pcpu=98.9 start="Wed Dec  2 13:14:53 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=64289 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:38386 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1410409375 --usize -2 --proxy-id 1 
+### OWNER host=compute01 pid=64289 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75835 ppid=1 user=student3 etimes=651259 pcpu=98.5 start="Wed Dec  2 13:34:22 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159322 ppid=1 user=student3 etimes=651257 pcpu=98.9 start="Wed Dec  2 13:23:47 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute02 pid=75835 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:38386 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1410409375 --usize -2 --proxy-id 2 
+### OWNER host=compute03 pid=159322 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:38386 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1410409375 --usize -2 --proxy-id 3 
+### OWNER host=compute02 pid=75835 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute03 pid=159322 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute01 pid=64325 ppid=1 user=student3 etimes=651199 pcpu=99.0 start="Wed Dec  2 13:15:53 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=64325 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:35105 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1417507453 --usize -2 --proxy-id 1 
+### OWNER host=compute01 pid=64325 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute03 pid=159366 ppid=1 user=student3 etimes=651197 pcpu=98.7 start="Wed Dec  2 13:24:47 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute02 pid=75879 ppid=1 user=student3 etimes=651199 pcpu=98.7 start="Wed Dec  2 13:35:22 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159366 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:35105 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1417507453 --usize -2 --proxy-id 3 
+### OWNER host=compute02 pid=75879 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:35105 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1417507453 --usize -2 --proxy-id 2 
+### OWNER host=compute03 pid=159366 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75879 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute01 pid=64361 ppid=1 user=student3 etimes=651138 pcpu=99.0 start="Wed Dec  2 13:16:54 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=64361 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:42034 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1421827764 --usize -2 --proxy-id 1 
+### OWNER host=compute03 pid=159410 ppid=1 user=student3 etimes=651137 pcpu=98.9 start="Wed Dec  2 13:25:47 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute02 pid=75923 ppid=1 user=student3 etimes=651139 pcpu=98.6 start="Wed Dec  2 13:36:22 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159410 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:42034 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1421827764 --usize -2 --proxy-id 3 
+### OWNER host=compute01 pid=64361 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75923 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:42034 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1421827764 --usize -2 --proxy-id 2 
+### OWNER host=compute03 pid=159410 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75923 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute01 pid=64397 ppid=1 user=student3 etimes=651078 pcpu=98.8 start="Wed Dec  2 13:17:54 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159454 ppid=1 user=student3 etimes=651077 pcpu=98.8 start="Wed Dec  2 13:26:47 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=64397 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:38655 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 349933092 --usize -2 --proxy-id 1 
+### OWNER host=compute02 pid=75967 ppid=1 user=student3 etimes=651079 pcpu=98.8 start="Wed Dec  2 13:37:22 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute03 pid=159454 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:38655 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 349933092 --usize -2 --proxy-id 3 
+### OWNER host=compute02 pid=75967 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:38655 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk pbs --launcher ssh --launcher-exec-args -o StrictHostKeyChecking=no -o BatchMode=yes --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 349933092 --usize -2 --proxy-id 2 
+### OWNER host=compute01 pid=64397 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute03 pid=159454 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER host=compute02 pid=75967 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER_END host=compute03 n=6
+### OWNER_END host=compute02 n=6
+### OWNER host=compute01 pid=67784 ppid=1 user=student3 etimes=3239122 pcpu=99.4 start="Mon Nov  2 14:23:50 2026" cwd=/home/student3 exe=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy
+### OWNER host=compute01 pid=67784 cmd=/opt/apps/intel/compilers_and_libraries_2018.2.199/linux/mpi/intel64/bin/pmi_proxy --control-port compute00.local:46860 --pmi-connect alltoall --pmi-aggregate -s 0 --rmk user --launcher ssh --launcher-exec-args -i /home/student4/.ssh/id_rsa -o StrictHostKeyChecking=no --demux poll --pgid 0 --enable-stdin 1 --retries 10 --control-code 1981769129 --usize -2 --proxy-id 1 
+### OWNER host=compute01 pid=67784 env=USER=student3 PWD=/home/student3 HOME=/home/student3 LOGNAME=student3 
+### OWNER_END host=compute01 n=7
+### OWNER_PROBE_END rc=0
+### JOB_END end=2026-12-10T02:09:13

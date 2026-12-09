@@ -1,0 +1,42 @@
+### JOB job=35609 name=p6_gatetest start=2026-12-10T02:12:22 hosts=compute01+compute02+compute03
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:1048576 pt2pt_args=-m 1:4194304 timeout=1800 initfix=1 max_attempts=5
+### HOSTDIAG_BEGIN ts=2026-12-10T02:12:22 hosts=3
+### HOSTDIAG host=compute01 load average: 6.57, 6.87, 7.71
+### HOSTDIAG host=compute02 load average: 5.98, 6.09, 6.83
+### HOSTDIAG host=compute03 load average: 6.00, 6.01, 6.05
+### HOSTDIAG host=compute01 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute01 ps: student3      67784 99.4   9 37-11:48:32 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64325 99.0  11  7-12:56:29 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64361 99.0   2  7-12:55:28 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64217 98.9  14  7-12:58:59 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64289 98.9   0  7-12:57:29 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64253 98.8  12  7-12:58:29 pmi_proxy
+### HOSTDIAG host=compute01 ps: student3      64397 98.8   1  7-12:54:28 pmi_proxy
+### HOSTDIAG host=compute01 ps: root           1337  0.1   4 124-09:16:25 puppet
+### HOSTDIAG host=compute02 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute02 ps: student3      75791 98.8  12  7-12:58:29 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75967 98.8   0  7-12:54:29 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75879 98.7  11  7-12:56:29 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75755 98.6  10  7-12:58:59 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75923 98.6   7  7-12:55:29 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75835 98.5   3  7-12:57:29 pmi_proxy
+### HOSTDIAG host=compute02 ps: root           1453  0.1   6 124-09:17:56 puppet
+### HOSTDIAG host=compute02 ps: root          38703  0.1   4    04:02:28 kworker/u384:3
+### HOSTDIAG host=compute03 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute03 ps: student3     159322 98.9   8  7-12:57:28 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159410 98.9   0  7-12:55:28 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159242 98.8  17  7-12:58:58 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159278 98.8   2  7-12:58:28 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159454 98.8  11  7-12:54:28 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159366 98.7  10  7-12:56:28 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     108049  7.0   6       00:01 orted
+### HOSTDIAG host=compute03 ps: root          41732  0.2  19    04:56:17 kworker/u384:0
+### HOSTDIAG_END rc=0
+### GATE_BEGIN ts=2026-12-10T02:12:23 hosts=3 deadline=1796873400 now_epoch=1796848943
+### GATE host=compute01 pmi_proxy=7 busy_procs=0 loadavg=6.57 6.87 7.71 8/318 37852
+### GATE host=compute02 pmi_proxy=6 busy_procs=0 loadavg=5.98 6.09 6.82 7/327 70048
+### GATE host=compute03 pmi_proxy=6 busy_procs=0 loadavg=6.00 6.01 6.05 7/326 108114
+### GATE_RESULT ok=0 rc=0
+### GATETEST GATE_OK=0
+### JOB_END end=2026-12-10T02:12:23

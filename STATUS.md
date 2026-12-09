@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 02:30 (final-day task A: steps 1-4 done; validation chain 35597/35603/35605/35606 running on clean hosts; 4x16 (V4B) held for a decision; step 6 analysis pending)_
+_Last updated: 2026-12-10 02:30 (final-day task A: steps 1-4 done; validation chain 35597/35603/35605/35606 running; 4x16 = job 35611 on compute00/04/05/06 with a clean-host gate, deadline ~09:00; strays proven not ours, untouched; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -303,7 +303,7 @@ Mean regret % on the IPoIB test sets (acc %):
 ### Final-day task A (2026-12-10): measured validation of the tuned tables
 Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open MPI uses our tables instead of its default (prompt P14). Cluster budget pre-approved: 3 h on at most 4 nodes.
 
-**Key findings so far (snapshot 2026-12-10 02:30, details in the steps below):**
+**Key findings so far (snapshot 2026-12-10 02:20 master clock, details in the steps below):**
 - *Rules files:* the size Open MPI 2.1.1 matches is `msg_bytes × nprocs` for both Allgather and Alltoall. The first rule must be at size 0 or the whole file is silently ignored. The library is a non-debug build, so `coll_base_verbose` shows nothing and every check is by timing. Proof job 35580 showed that a rules file is applied (within 0.98–1.05× of the forced algorithm) and that a broken file falls back silently to the default.
 - *Node split:* scale features (log2 nprocs, total volume) do **not** fix the 1–2 → 4 node generalisation. They help IB Allgather a little and make IPoIB worse. Both versions are kept as tables (b) node and (b') nodefx.
 - *Tables:* 56 rules files (oof 20, node 8, nodefx 8, exh 20), 0 invalid choices, 0 read-back mismatches. A table keyed only by comm size would conflict in 59–72 of the 210 IB configs per collective. We pass one file per layout instead.
@@ -319,6 +319,18 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
 
 **Decision log (task A, overnight):**
 - 02:17: V4A moved from 01/02/03/06 to 01/02/03/04. compute06 kept picking up another user's 2 h jobs, and PPN ≤ 8 is unaffected on 01/02/03.
+- 02:21: **ownership probe of the strays** (job 35608, read-only, `cluster/owner_probe.sh`, log `data/raw/35608_p6_owner.log`). We can't ssh to compute nodes outside a job, so this ran as a 3-node PBS job.
+  - All 19 processes are **Intel MPI 2018 Hydra `pmi_proxy`** (`/opt/apps/intel/compilers_and_libraries_2018.2.199/.../pmi_proxy`), ppid 1, cwd `/home/student3`, no PBS variables in their environment. Their control port is on **compute00**.
+  - 18 belong to 6 four-node launches (proxy ids 1–3 on 01/02/03) started **2026-12-02 13:13–13:37**. One on compute01 was started **2026-11-02 14:23** (`--rmk user`, ssh key of the shared account).
+  - **Not ours:** we only ever launch Open MPI 2.1.1 by full path (`orted`), always from `~/BT2024209/pmlmpi`. Our cluster jobs were 32801–33183 (Nov 27–28) and 35580+ (Dec 10). No file in the project directory is dated Nov 30–Dec 9. Nov 2 is before the project began (first commit Nov 27). The shared `~/.pbs_route/output` has other users' jobs from Dec 2 around those times (34048–34068).
+  - **Decision: not touched in any way. compute01/02/03 are avoided for PPN 16.** The opt-in SIGSTOP/SIGCONT helper (`strays_signal`, `--pause`) was removed from `bench_lib.sh` and `make_validation.py`, never used.
+- 02:23–02:26: **clean-host gate** added (`clean_gate` in `bench_lib.sh`, `make_validation.py job ... --gate DEADLINE_EPOCH`). It is read-only. On every host it counts `pmi_proxy` processes and processes averaging ≥ 50% CPU for ≥ 10 min, and runs only if all are 0 and the start is before the deadline.
+  - Tested on the dirty hosts (jobs 35609, 35610): GATE_RESULT ok=0. 35610 counted pmi_proxy 7/6/6 and busy_procs 7/6/6.
+  - 35609 exposed a bug (`ps -eo pcpu=,etimes=` makes `,etimes=` a header, so busy_procs read 0). Fixed before 35610.
+- 02:28: **4×16 (V4B) submitted as job 35611**, pinned to **compute00/04/05/06**, afterany 35606, with the gate and deadline 1796873400 = 09:00 IST by the compute-node clock (about 09:13 master).
+  - These are the only possible clean hosts: 04/05 are clean, 00/06 currently run other users' jobs, 01/02/03 have the strays, and compute07 doesn't run jobs. compute00 was also one of Phase 3's 4-node hosts.
+  - PBS starts it only when all four are free. If any host is dirty at start, or it starts after the deadline, it makes no launches. If it hasn't started by about 09:15 master, it is cancelled and 4×16 is skipped.
+  - Node availability is checked every ~30 min and logged in `data/p6_node_checks.txt`.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.
@@ -370,7 +382,7 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
     | 4 | 35606 | catch-up of V21, afterany 35605 | compute04+05 |
 
     V4A was first submitted on 01/02/03/06 (35598, with catch-ups 35599/35600). Those were cancelled at 02:17, before they started, because compute06 had picked up three 2 h jobs from another user and more kept arriving. PPN ≤ 8 on 01/02/03 is unaffected by the orphans (diag: PPN 8 ratio 0.97–1.00), and compute04 is clean.
-  - **Not yet submitted: V4B = 4 nodes × PPN 16** (IB, IPoIB Allgather, IPoIB Alltoall `-i 10`; plans `cluster/plans/p6_v4b_*.txt`, 80 launches, est. 0.68 h). It needs 4 clean nodes. Only 04 and 05 are clean, and 00/06 are busy with other users' jobs; a queued 7-node 12 h job (35465) competes for the same nodes. Options: wait for clean nodes, or pause the orphans with SIGSTOP for the length of our job and resume them with SIGCONT at the end (`strays_signal` in `cluster/bench_lib.sh`, opt-in via `make_validation.py job ... --pause`, logged per pid). **This touches another user's processes, so it waits for Sai's decision.**
+  - **V4B = 4 nodes × PPN 16** (IB, IPoIB Allgather, IPoIB Alltoall `-i 10`; plans `cluster/plans/p6_v4b_*.txt`, 80 launches, est. 0.68 h): job 35611, see the decision log above.
   - **Host deviations from Phase 3:** 2 nodes on compute04+05 (Phase 3: 01+02); 1 node on compute04 (Phase 3: 06); 4 nodes on 01/02/03/04 (Phase 3: 00/01/02/06). All are the same CPU with HT off. Tuned vs default is unaffected, because every variant runs in the same job on the same hosts. The measured-vs-predicted comparison does include the host change, and the report shows the default now vs in Phase 3. The first V21 rows (2 nodes, IB) are 2–7% faster than Phase 3 for every variant (medians 0.93–0.98).
   - **Expected finish (master clock):** V21 ends about 02:40. V4A then runs about 02:40 → 03:20, and the catch-ups add a few minutes, so the chain should be done by **about 03:30**. One risk: queued job 35540 (another student4 user, compute04+06, 30 min) may be given compute04 first, but it also needs compute06, which is busy.
   - Note: the `### JOB start=` stamps in the logs come from the compute-node clocks, which are about 13.5 min behind the master (35597: master stime 02:11:52, log start 01:58:19).

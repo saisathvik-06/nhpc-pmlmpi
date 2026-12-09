@@ -26,8 +26,13 @@ Also: the default measured now vs in Phase 3 (run-to-run and host drift).
 Outputs: data/p6_validation_report.txt, data/p6_validation_configs.csv,
 paper/figs/fig_p6_validation.pdf (+ .png), paper/tables/table_p6_validation.tex.
 
-Run: py analysis/p6_validate.py
+Run: py analysis/p6_validate.py [--src DIR] [--out DIR] [--fig-layout 4x16]
+  --src: where p6v_{ib,ipoib}.csv are (default data/); --out: write all outputs
+  into DIR instead of data/, paper/figs/, paper/tables/ (for checks on partial
+  data). The figure uses --fig-layout if it was measured for all four panels,
+  otherwise the 4-node layout with the most PPN that was, and says so.
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -46,10 +51,22 @@ LABEL = {"oof": "(a) RF out-of-fold", "node": "(b) RF node split, F0",
 SHORT = {"oof": "(a)", "node": "(b)", "nodefx": "(b')", "exh": "(c)"}
 
 
+SRC = ROOT / "data"
+OUT = None  # None = the normal output locations
+
+
+def out_path(kind, name):
+    """kind: data | figs | tables."""
+    if OUT is not None:
+        return OUT / name
+    return {"data": ROOT / "data", "figs": ROOT / "paper" / "figs",
+            "tables": ROOT / "paper" / "tables"}[kind] / name
+
+
 def load():
     raws = []
     for tr in ["ib", "ipoib"]:
-        p = ROOT / "data" / f"p6v_{tr}.csv"
+        p = SRC / f"p6v_{tr}.csv"
         if p.exists():
             raws.append(pd.read_csv(p, dtype={"algorithm_id": str}))
     raw = pd.concat(raws, ignore_index=True)
@@ -59,7 +76,7 @@ def load():
     return raw, agg
 
 
-def main():
+def main(fig_layout=(4, 16)):
     rep = []
 
     def say(s=""):
@@ -73,7 +90,7 @@ def main():
     lo = agg.pivot_table(index=KEY, columns="variant", values="lo")
     hi = agg.pivot_table(index=KEY, columns="variant", values="hi")
     nrep = agg.pivot_table(index=KEY, columns="variant", values="n")
-    C = med.reset_index().merge(T, on=KEY, how="left", suffixes=("", "_tab"))
+    C = med.reset_index()[KEY].merge(T, on=KEY, how="left", validate="one_to_one")
     for v in ["default"] + tables:
         C["m_" + v] = med[v].to_numpy()
         C["lo_" + v] = lo[v].to_numpy()
@@ -197,21 +214,48 @@ def main():
                     "%-14s %7.3f" % (str(c[t])[:14], c["m_" + t] / c.m_default)
                     if pd.notna(c["m_" + t]) else "%-22s" % "-" for t in tables)))
     say()
-    C.to_csv(ROOT / "data" / "p6_validation_configs.csv", index=False)
-    (ROOT / "data" / "p6_validation_report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
-    figure(C, tables)
+    lay = pick_layout(C, tables, fig_layout)
+    if lay is None:
+        say("Figure: no 4-node layout measured for all four panels; no figure written.")
+    else:
+        say("Figure: %d nodes x %d PPN%s" % (lay[0], lay[1], "" if lay == tuple(fig_layout) else
+            " (the requested %dx%d was not measured for all four panels)" % tuple(fig_layout)))
+    C.to_csv(out_path("data", "p6_validation_configs.csv"), index=False)
+    out_path("data", "p6_validation_report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    if lay is not None:
+        figure(C, tables, lay)
     latex(summ, tables)
 
 
-def figure(C, tables):
+PANELS = [("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
+
+
+def pick_layout(C, tables, want):
+    """The requested layout if every panel has the default and at least one table
+    measured at all its sizes, else the 4-node layout with the most PPN that has."""
+    def ok(n, p):
+        for tr, coll in PANELS:
+            g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == n) & (C.ppn == p)]
+            if g.empty or g.m_default.isna().any() or \
+                    not any(g["m_" + t].notna().all() for t in tables):
+                return False
+        return True
+    if ok(*want):
+        return tuple(want)
+    for p in sorted(C[C.nodes == 4].ppn.unique(), reverse=True):
+        if ok(4, p):
+            return (4, int(p))
+    return None
+
+
+def figure(C, tables, lay):
     import matplotlib.pyplot as plt
     A.setup_mpl()
     fig, axes = plt.subplots(1, 4, figsize=(7.16, 2.1), sharex=True)
     style = {t: (A.SLOTS[i], A.MARKERS[i]) for i, t in enumerate(TABLES)}
-    panels = [("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
-    for ax, (tr, coll) in zip(axes, panels):
-        g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == 4) &
-              (C.ppn == 16)].sort_values("msg_bytes")
+    for ax, (tr, coll) in zip(axes, PANELS):
+        g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == lay[0]) &
+              (C.ppn == lay[1])].sort_values("msg_bytes")
         ax.axhline(1.0, color="#777777", lw=0.8, zorder=1)
         for tb in tables:
             if g["m_" + tb].isna().all():
@@ -221,7 +265,7 @@ def figure(C, tables):
                     label=SHORT[tb] + " " + LABEL[tb].split(") ", 1)[1], zorder=3)
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
-        ax.set_title("%s %s" % (A.TR_LABEL[tr], coll.capitalize()), fontsize=8)
+        ax.set_title("%s %s, %dn x %d" % (A.TR_LABEL[tr], coll.capitalize(), *lay), fontsize=8)
         A.size_axis(ax)
         ax.grid(True, which="major", color="#e6e6e6", lw=0.5)
     axes[0].set_ylabel("measured time / default")
@@ -229,7 +273,7 @@ def figure(C, tables):
     fig.legend(handles, labels, loc="lower center", ncol=len(labels), fontsize=6.5, frameon=False,
                bbox_to_anchor=(0.5, -0.04))
     fig.tight_layout(rect=(0, 0.08, 1, 1))
-    out = ROOT / "paper" / "figs" / "fig_p6_validation"
+    out = out_path("figs", "fig_p6_validation")
     A.save_fig(fig, out.with_suffix(".pdf"))
     fig.savefig(out.with_suffix(".png"), dpi=200)
     plt.close(fig)
@@ -249,9 +293,19 @@ def latex(summ, tables):
     L += [r"\hline", r"\end{tabular}"]
     note = ("% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean "
             "(configs slower than default / configs). Source: data/p6_validation_report.txt")
-    (ROOT / "paper" / "tables" / "table_p6_validation.tex").write_text(
+    out_path("tables", "table_p6_validation.tex").write_text(
         note + "\n" + "\n".join(L) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default=None)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--fig-layout", default="4x16")
+    a = ap.parse_args()
+    if a.src:
+        SRC = Path(a.src)
+    if a.out:
+        OUT = Path(a.out)
+        OUT.mkdir(parents=True, exist_ok=True)
+    main(tuple(int(x) for x in a.fig_layout.split("x")))

@@ -28,7 +28,7 @@ Usage (laptop, repo root):
                                                          ledgers -> data/p6_estimate.txt
   py cluster/make_validation.py job V21 --hosts compute04 compute05 --one-node compute04
   py cluster/make_validation.py job V4A --hosts compute01 compute02 compute03 compute06 --depend ID
-  (--catchup for the catch-up version; --pause only with the user's approval)
+  (--catchup for the catch-up version; --gate DEADLINE_EPOCH runs only on clean hosts before the deadline)
 """
 import argparse
 import random
@@ -124,23 +124,28 @@ def select_line(hosts):
     return "+".join("1:ncpus=20:mpiprocs=16:host=%s" % h for h in hosts)
 
 
-def write_job(name, hosts, depend, catchup=False, one_node=None, pause=False):
+def write_job(name, hosts, depend, catchup=False, one_node=None, gate=None):
     secs, wall, what = JOBSPEC[name]
     tag = ("c" if catchup else "") + name.lower()
     body = []
     if one_node:
         body.append('HOSTS_FOR_1="%s"' % one_node)
     body += ["job_begin", "log_rules"]
-    if pause:
-        body += ["strays_signal STOP",
-                 "trap 'strays_signal CONT' EXIT",
-                 "trap 'strays_signal CONT; exit 1' TERM INT"]
+    runs = []
     for stem in secs:
         omb = SECTIONS[stem][4]
-        body.append('OMB_COLL_ARGS="%s"; run_sweep %s%s $B/cluster/plans/%s.txt'
+        runs.append('OMB_COLL_ARGS="%s"; run_sweep %s%s $B/cluster/plans/%s.txt'
                     % (omb, "catchup_" if catchup else "", stem, stem))
-    if pause:
-        body += ["strays_signal CONT", "trap - EXIT TERM INT"]
+    if gate:
+        # clean-host gate (bench_lib.sh clean_gate); gate = deadline epoch (compute clock)
+        body += ["GATE_DEADLINE=%d" % gate, "clean_gate",
+                 'if [ "$GATE_OK" = 1 ]; then']
+        body += ["    " + r for r in runs]
+        body += ["else",
+                 '    echo "### GATE FAIL: hosts not clean or past deadline; no launches" >> "$LOG"',
+                 "fi"]
+    else:
+        body += runs
     desc = ("Task A validation %s%s: %s (%s)." % ("catch-up of " if catchup else "job ", name,
                                                     what, ", ".join(secs)))
     lines = ["#!/bin/sh",
@@ -152,7 +157,7 @@ def write_job(name, hosts, depend, catchup=False, one_node=None, pause=False):
     lines += ["# " + desc,
               "# Written by: py cluster/make_validation.py job %s --hosts %s%s%s%s%s" % (
                   name, " ".join(hosts), " --catchup" if catchup else "",
-                  (" --one-node " + one_node) if one_node else "", " --pause" if pause else "",
+                  (" --one-node " + one_node) if one_node else "", (" --gate %d" % gate) if gate else "",
                   (" --depend " + " ".join(depend)) if depend else ""),
               "# Resumable: launches already ok in results/%s_<tr>_ledger.csv are skipped." % PREFIX,
               "# A catch-up job runs the same plans; only launches still missing run.",
@@ -234,10 +239,10 @@ def main():
     ap.add_argument("--depend", nargs="*", default=[])
     ap.add_argument("--catchup", action="store_true")
     ap.add_argument("--one-node", default=None, help="host for 1-node launches (HOSTS_FOR_1)")
-    ap.add_argument("--pause", action="store_true",
-                    help="SIGSTOP stray processes on the job's hosts for the job's duration "
-                         "and SIGCONT them at the end (bench_lib.sh strays_signal); only with "
-                         "the user's approval")
+    ap.add_argument("--gate", type=int, default=None, metavar="DEADLINE_EPOCH",
+                    help="run only if every host is clean (no pmi_proxy, no process at >= 50%% "
+                         "CPU for >= 10 min) and the job starts before this epoch "
+                         "(bench_lib.sh clean_gate)")
     a = ap.parse_args()
     if a.what == "plans":
         write_plans()
@@ -246,7 +251,7 @@ def main():
     else:
         if not a.hosts:
             sys.exit("--hosts needed")
-        write_job(a.name, a.hosts, a.depend, a.catchup, a.one_node, a.pause)
+        write_job(a.name, a.hosts, a.depend, a.catchup, a.one_node, a.gate)
 
 
 if __name__ == "__main__":

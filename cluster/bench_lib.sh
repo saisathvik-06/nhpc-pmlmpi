@@ -391,26 +391,37 @@ features_all_hosts() { # transport...
     done
 }
 
-# strays_signal STOP|CONT. ONLY in jobs written with make_validation.py --pause,
-# which needs the user's approval. Sends the signal to every pmi_proxy process of
-# the job user (student3) older than one day on each host of the job: orphans of
-# old MPICH/MVAPICH (Hydra) runs found spinning at ~99% CPU on compute01/02/03 on
-# 2026-12-10 (job 35591). Never ours: we run Open MPI (orted). STOP pauses them
-# for the job's duration, CONT resumes them unchanged; every PID is logged.
-strays_signal() {
-    ss_n=$(wc -l < "$TMPD/hosts" | tr -d ' ')
-    ss_hf=$TMPD/hf.diag
-    [ -s "$ss_hf" ] || sed 's/$/ slots=20/' "$TMPD/hosts" > "$ss_hf"
-    echo "### STRAYS_BEGIN signal=$1 ts=$(now)" >> "$LOG"
+# clean_gate: task A (prompt P15) allows 4x16 runs only on clean hosts. Before
+# any launch, check every host of the job, read-only: count pmi_proxy processes
+# and processes that have averaged >= 50% CPU for >= 10 min (strays; our own job
+# is seconds old). Optional GATE_DEADLINE (epoch seconds, compute-node clock):
+# the gate also fails if the job starts after it. Sets GATE_OK=1 only if every
+# host reports pmi_proxy=0 busy_procs=0. Never signals anything.
+# (An earlier opt-in strays_signal SIGSTOP/SIGCONT helper was removed unused:
+# job 35608 showed the strays on compute01/02/03 are not ours, see STATUS.)
+clean_gate() {
+    cg_n=$(wc -l < "$TMPD/hosts" | tr -d ' ')
+    cg_hf=$TMPD/hf.diag
+    [ -s "$cg_hf" ] || sed 's/$/ slots=20/' "$TMPD/hosts" > "$cg_hf"
+    cg_out=$TMPD/gate.out
+    echo "### GATE_BEGIN ts=$(now) hosts=$cg_n deadline=${GATE_DEADLINE:-none} now_epoch=$(date +%s)" >> "$LOG"
+    if [ -n "$DRYRUN" ]; then GATE_OK=1; echo "### GATE_RESULT ok=1 dryrun" >> "$LOG"; return; fi
     timeout -k 5 60 $O/bin/mpirun --prefix $O -x LD_LIBRARY_PATH --mca plm_rsh_args -oBatchMode=yes \
         --mca hwloc_base_mem_bind_failure_action silent --bind-to none \
-        --hostfile "$ss_hf" -np "$ss_n" --map-by ppr:1:node /bin/sh -c \
-        'h=$(hostname -s); ps -u $(id -u) -o pid=,etimes=,stat=,comm= | while read pid et st c; do
-             if [ "$c" = pmi_proxy ] && [ "$et" -gt 86400 ]; then
-                 kill -'"$1"' $pid && echo "### STRAY host=$h pid=$pid etimes=$et stat_before=$st signal='"$1"'"
-             fi
-         done' >> "$LOG" 2>&1 < /dev/null
-    echo "### STRAYS_END rc=$?" >> "$LOG"
+        --hostfile "$cg_hf" -np "$cg_n" --map-by ppr:1:node /bin/sh -c \
+        'h=$(hostname -s); np=$(pgrep -x pmi_proxy | wc -l); nb=$(ps -e -o pcpu= -o etimes= | awk "\$1>=50 && \$2>=600" | wc -l); la=$(cat /proc/loadavg); echo "### GATE host=$h pmi_proxy=$np busy_procs=$nb loadavg=$la"' \
+        > "$cg_out" 2>&1 < /dev/null
+    cg_rc=$?
+    cat "$cg_out" >> "$LOG"
+    GATE_OK=0
+    if [ $cg_rc -eq 0 ] && [ "$(grep -c '^### GATE host=' "$cg_out")" -eq "$cg_n" ] \
+        && ! grep '^### GATE host=' "$cg_out" | grep -qv 'pmi_proxy=0 busy_procs=0 '; then
+        GATE_OK=1
+    fi
+    if [ -n "$GATE_DEADLINE" ] && [ "$(date +%s)" -gt "$GATE_DEADLINE" ]; then
+        GATE_OK=0; echo "### GATE past deadline" >> "$LOG"
+    fi
+    echo "### GATE_RESULT ok=$GATE_OK rc=$cg_rc" >> "$LOG"
 }
 
 # Show where ranks land (sanity check for --map-by ppr / --bind-to core).

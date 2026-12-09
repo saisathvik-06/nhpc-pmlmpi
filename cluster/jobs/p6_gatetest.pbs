@@ -1,0 +1,13 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=1:host=compute01+1:ncpus=20:mpiprocs=1:host=compute02+1:ncpus=20:mpiprocs=1:host=compute03
+#PBS -l place=excl
+#PBS -l walltime=00:05:00
+# Task A: test clean_gate (bench_lib.sh) on the known-dirty hosts compute01/02/03.
+# Expected: three "### GATE host=" lines with pmi_proxy > 0 and GATE_RESULT ok=0.
+JOBNAME=p6_gatetest
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+GATE_DEADLINE=1796873400
+clean_gate
+echo "### GATETEST GATE_OK=$GATE_OK" >> "$LOG"
+job_end

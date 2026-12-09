@@ -17,3 +17,7 @@ job_id,what,job_file_stem,hosts,submitted_master_clock,wrapper_tag
 35603,V4A validation: 4 nodes PPN 2/4/8 IB+IPoIB (afterany 35597),p6_v4a,compute01+compute02+compute03+compute04,2026-12-10T02:18:11,student4_20261210_021811_365243415
 35605,catch-up V4A (afterany 35603),p6_cv4a,compute01+compute02+compute03+compute04,2026-12-10T02:18:23,student4_20261210_021823_521311150
 35606,catch-up V21 (afterany 35605),p6_cv21,compute04+compute05 (1-node part on compute04),2026-12-10T02:18:34,student4_20261210_021834_090554216
+35608,ownership probe of stray pmi_proxy (read-only; cluster/owner_probe.sh),p6_owner,compute01+compute02+compute03,2026-12-10T02:21:23,student4_20261210_022123_719336866
+35609,clean_gate test on dirty hosts (found ps column bug),p6_gatetest,compute01+compute02+compute03,2026-12-10T02:23:51,student4_20261210_022351_813088130
+35610,clean_gate test after fix (ok=0 as expected),p6_gatetest,compute01+compute02+compute03,2026-12-10T02:25:29,student4_20261210_022529_838388907
+35611,V4B validation 4x16 IB+IPoIB with clean_gate + deadline 09:00 compute clock (afterany 35606),p6_v4b,compute00+compute04+compute05+compute06,2026-12-10T02:28:08,student4_20261210_022808_821699244

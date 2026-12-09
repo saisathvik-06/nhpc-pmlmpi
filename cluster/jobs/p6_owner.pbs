@@ -1,0 +1,15 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=1:host=compute01+1:ncpus=20:mpiprocs=1:host=compute02+1:ncpus=20:mpiprocs=1:host=compute03
+#PBS -l place=excl
+#PBS -l walltime=00:05:00
+# Task A (overnight, prompt P15): are the stray pmi_proxy processes on
+# compute01/02/03 ours? Read-only probe (cluster/owner_probe.sh) on each host:
+# cmdline, cwd, exe, PBS_* environment, start time, children. Signals nothing.
+JOBNAME=p6_owner
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+job_begin
+timeout -k 5 60 $O/bin/mpirun --prefix $O -x LD_LIBRARY_PATH --mca plm_rsh_args -oBatchMode=yes \
+    --mca hwloc_base_mem_bind_failure_action silent --bind-to none \
+    --hostfile "$TMPD/hf.diag" -np 3 --map-by ppr:1:node /bin/sh $B/cluster/owner_probe.sh >> "$LOG" 2>&1 < /dev/null
+echo "### OWNER_PROBE_END rc=$?" >> "$LOG"
+job_end
