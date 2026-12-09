@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 02:30 (final-day task A: steps 1-4 done; validation chain 35597/35603/35605/35606 running; 4x16 = job 35611 on compute00/04/05/06 with a clean-host gate, deadline ~09:00; strays proven not ours, untouched; step 6 analysis pending)_
+_Last updated: 2026-12-10 02:30 (final-day task A: steps 1-4 done; V21 35597 running, V4A 35613 queued (01/02/03/04); 4x16 = job 35614 on compute00/04/05/06 with a clean-host gate, deadline ~09:00; strays proven not ours, untouched; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -331,6 +331,12 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - These are the only possible clean hosts: 04/05 are clean, 00/06 currently run other users' jobs, 01/02/03 have the strays, and compute07 doesn't run jobs. compute00 was also one of Phase 3's 4-node hosts.
   - PBS starts it only when all four are free. If any host is dirty at start, or it starts after the deadline, it makes no launches. If it hasn't started by about 09:15 master, it is cancelled and 4×16 is skipped.
   - Node availability is checked every ~30 min and logged in `data/p6_node_checks.txt`.
+- 02:29: **dependency chain broke.** Jobs 35605 and 35606 (catch-ups) and 35611 (V4B), all held on a dependency, **vanished from the queue** between 02:23:52 and 02:29:30. PBS here keeps no job history and `tracejob` shows nothing, so the cause is unknown.
+  - What we saw: 35597 still listed `beforeany:35598`, a job deleted at 02:17 with the site wrapper's `qdel -W force`, and **no** link to its new dependent 35603. So 35603 might never have been released either.
+  - Note also that the shared-account `qdel` wrapper lets any student4 user delete any `student4_*` job.
+  - **Decision: no more dependency chains.** 35603 was cancelled. V4A and V4B were resubmitted **without dependencies**, pinned to their hosts with `place=excl`, so PBS starts each one only when all its hosts are free. Each job does its own catch-up: a second `run_sweep` pass over the same plans runs only launches missing from the ledger (`make_validation.py --repass`).
+  - V4A = **35613** (01/02/03/04). It can't start before V21 (35597) releases compute04, and it was submitted before V4B, so it goes first when 04 frees. V4B = **35614** (00/04/05/06, gate + 09:00 deadline).
+  - If V21 has missing launches when it ends, its catch-up is submitted by hand. I check the queue every few minutes and resubmit anything that disappears.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.

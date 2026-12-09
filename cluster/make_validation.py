@@ -124,7 +124,7 @@ def select_line(hosts):
     return "+".join("1:ncpus=20:mpiprocs=16:host=%s" % h for h in hosts)
 
 
-def write_job(name, hosts, depend, catchup=False, one_node=None, gate=None):
+def write_job(name, hosts, depend, catchup=False, one_node=None, gate=None, repass=False):
     secs, wall, what = JOBSPEC[name]
     tag = ("c" if catchup else "") + name.lower()
     body = []
@@ -136,6 +136,11 @@ def write_job(name, hosts, depend, catchup=False, one_node=None, gate=None):
         omb = SECTIONS[stem][4]
         runs.append('OMB_COLL_ARGS="%s"; run_sweep %s%s $B/cluster/plans/%s.txt'
                     % (omb, "catchup_" if catchup else "", stem, stem))
+    if repass:
+        # second pass in the same job: run_sweep skips launches already ok in the
+        # ledger, so only failed/missing launches run again (in-job catch-up)
+        runs += [r.replace("run_sweep ", "run_sweep catchup_") for r in runs
+                 if "run_sweep catchup_" not in r]
     if gate:
         # clean-host gate (bench_lib.sh clean_gate); gate = deadline epoch (compute clock)
         body += ["GATE_DEADLINE=%d" % gate, "clean_gate",
@@ -155,9 +160,10 @@ def write_job(name, hosts, depend, catchup=False, one_node=None, gate=None):
     if depend:
         lines.append("#PBS -W depend=afterany:" + ":".join("%s.master.local" % d for d in depend))
     lines += ["# " + desc,
-              "# Written by: py cluster/make_validation.py job %s --hosts %s%s%s%s%s" % (
+              "# Written by: py cluster/make_validation.py job %s --hosts %s%s%s%s%s%s" % (
                   name, " ".join(hosts), " --catchup" if catchup else "",
                   (" --one-node " + one_node) if one_node else "", (" --gate %d" % gate) if gate else "",
+                  " --repass" if repass else "",
                   (" --depend " + " ".join(depend)) if depend else ""),
               "# Resumable: launches already ok in results/%s_<tr>_ledger.csv are skipped." % PREFIX,
               "# A catch-up job runs the same plans; only launches still missing run.",
@@ -239,6 +245,8 @@ def main():
     ap.add_argument("--depend", nargs="*", default=[])
     ap.add_argument("--catchup", action="store_true")
     ap.add_argument("--one-node", default=None, help="host for 1-node launches (HOSTS_FOR_1)")
+    ap.add_argument("--repass", action="store_true",
+                    help="run every plan a second time in the same job (only missing launches)")
     ap.add_argument("--gate", type=int, default=None, metavar="DEADLINE_EPOCH",
                     help="run only if every host is clean (no pmi_proxy, no process at >= 50%% "
                          "CPU for >= 10 min) and the job starts before this epoch "
@@ -251,7 +259,7 @@ def main():
     else:
         if not a.hosts:
             sys.exit("--hosts needed")
-        write_job(a.name, a.hosts, a.depend, a.catchup, a.one_node, a.gate)
+        write_job(a.name, a.hosts, a.depend, a.catchup, a.one_node, a.gate, a.repass)
 
 
 if __name__ == "__main__":
