@@ -152,6 +152,18 @@ def main(fig_layout=(4, 16)):
                          mean_slow=100 * (1 / r[slow]).sub(1).mean() if slow.any() else 0.0,
                          same=int(same.sum()), inval=int(inval.sum()),
                          pred=100 * (pr.mean() - 1), pred_geo=100 * (np.exp(np.log(pr).mean()) - 1))
+                # only the configs where the table runs a different algorithm than the
+                # default's fixed rule (elsewhere the two runs are the same algorithm)
+                diff = ~same
+                rd = r[diff]
+                s.update(ndiff=int(diff.sum()),
+                         spd_diff=100 * (rd.mean() - 1) if diff.any() else np.nan,
+                         geo_diff=100 * (np.exp(np.log(rd).mean()) - 1) if diff.any() else np.nan,
+                         nslow_diff=int((slow & diff).sum()),
+                         slow5_diff=int(((r < 1 / 1.05) & diff).sum()),
+                         slow_noise_diff=int((slow_noise & diff).sum()),
+                         slow_noise_same=int((slow_noise & same).sum()),
+                         fast_noise_diff=int(((g["hi_" + tb] < g["lo_default"]) & diff).sum()))
                 g416 = g[(g.nodes == 4) & (g.ppn == 16)]
                 if len(g416):
                     r4 = g416.m_default / g416["m_" + tb]
@@ -174,6 +186,14 @@ def main(fig_layout=(4, 16)):
                     "%+.1f%% at %dn x %d, %d B; mean slowdown where slower %.2f%%"
                     % (s["nslow"], s["n"], s["slow5"], s["slow_noise"], s["worst"], *s["worst_at"],
                        s["mean_slow"]))
+                say("        where the table runs a DIFFERENT algorithm than the default (%d configs): "
+                    "spd %+.2f%%, geo %+.2f%%; slower in %d (by >5%%: %d; beyond noise: %d); "
+                    "faster beyond noise: %d"
+                    % (s["ndiff"], s["spd_diff"], s["geo_diff"], s["nslow_diff"], s["slow5_diff"],
+                       s["slow_noise_diff"], s["fast_noise_diff"]))
+                say("        where it runs the SAME algorithm: 'slower beyond noise' in %d of %d "
+                    "(a measure of run-to-run noise between launches)"
+                    % (s["slow_noise_same"], s["n"] - s["ndiff"]))
                 say("        same algorithm as the default's rule in %d configs; invalid choices "
                     "(run as default) %d; corr(log measured ratio, log predicted ratio) %.3f"
                     % (s["same"], s["inval"], s["corr"]))
@@ -287,12 +307,13 @@ def latex(summ, tables):
         cells = []
         for k in cols:
             s = summ.get((k[0], k[1], tb))
-            cells.append("--" if s is None else r"%+.1f / %+.1f (%d/%d)"
-                         % (s["spd"], s["geo"], s["nslow"], s["n"]))
+            cells.append("--" if s is None else r"%+.1f / %+.1f [%d]"
+                         % (s["spd"], s["geo"], s["slow_noise_diff"]))
         L.append(SHORT[tb] + " & " + " & ".join(cells) + r" \\")
     L += [r"\hline", r"\end{tabular}"]
-    note = ("% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean "
-            "(configs slower than default / configs). Source: data/p6_validation_report.txt")
+    note = ("% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean over all "
+            "measured configs [configs where the table's algorithm differs from the default's and was "
+            "slower in every repeat]. Source: data/p6_validation_report.txt")
     out_path("tables", "table_p6_validation.tex").write_text(
         note + "\n" + "\n".join(L) + "\n", encoding="utf-8")
 
