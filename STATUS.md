@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 02:20 (final-day task A: steps 1-4 done; validation chain 35597/35603/35605/35606 running on clean hosts; 4x16 (V4B) held for a decision; step 6 analysis pending)_
+_Last updated: 2026-12-10 02:30 (final-day task A: steps 1-4 done; validation chain 35597/35603/35605/35606 running on clean hosts; 4x16 (V4B) held for a decision; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -302,6 +302,23 @@ Mean regret % on the IPoIB test sets (acc %):
 
 ### Final-day task A (2026-12-10): measured validation of the tuned tables
 Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open MPI uses our tables instead of its default (prompt P14). Cluster budget pre-approved: 3 h on at most 4 nodes.
+
+**Key findings so far (snapshot 2026-12-10 02:30, details in the steps below):**
+- *Rules files:* the size Open MPI 2.1.1 matches is `msg_bytes × nprocs` for both Allgather and Alltoall. The first rule must be at size 0 or the whole file is silently ignored. The library is a non-debug build, so `coll_base_verbose` shows nothing and every check is by timing. Proof job 35580 showed that a rules file is applied (within 0.98–1.05× of the forced algorithm) and that a broken file falls back silently to the default.
+- *Node split:* scale features (log2 nprocs, total volume) do **not** fix the 1–2 → 4 node generalisation. They help IB Allgather a little and make IPoIB worse. Both versions are kept as tables (b) node and (b') nodefx.
+- *Tables:* 56 rules files (oof 20, node 8, nodefx 8, exh 20), 0 invalid choices, 0 read-back mismatches. A table keyed only by comm size would conflict in 59–72 of the 210 IB configs per collective. We pass one file per layout instead.
+- *Stuck processes:* orphaned `pmi_proxy` processes (MPICH/MVAPICH Hydra launcher, uid `student3` = the shared account's job uid), about 7.5 days old, each at ~99% CPU: **7 on compute01 (one 37 days old), 6 on compute02, 6 on compute03.** **compute04 and compute05 are clean** (load 0.00, no strays, job 35597 HOSTDIAG). compute00 and compute06 are busy with other users' jobs and have not been inspected.
+- *Effect (diag jobs 35591/35594, 2-node Allgather 1 B–4 KiB vs the Phase 3 default, median):* 01+02: PPN 8 1.00, PPN 16 15.59. 03+04: PPN 8 0.97, PPN 16 1.83. 04+05: PPN 8 0.96, PPN 16 0.95. So **PPN ≤ 8 is unaffected and PPN 16 is unusable on 01/02/03.**
+- *Clean-node check:* the first V21 rows (compute04+05, 2 nodes IB) are 0.93–0.98× the Phase 3 times (medians) for every variant.
+
+**Overnight rules from Sai (prompt P15, 02:30):**
+- 1- and 2-node runs go on compute04+05. 4-node runs at PPN 2/4/8 may use the current hosts (01/02/03 + 04). 4×16 runs only on 4 clean nodes.
+- Check every ~30 min for 4 clean nodes (load ~0, no strays). If none by about 09:00, skip 4×16, record why, and analyse the rest.
+- The stray processes may be paused or killed **only if proven ours**: their cmdline or cwd points to `~/BT2024209`, or they come from one of our finished job ids, and no live PBS job is on the node. Otherwise don't touch them and avoid those nodes.
+- Budget: 3 h of cluster time on at most 4 nodes. Record every decision in STATUS.md (decision log below), and commit and push after each step. Do step 6 when everything is finished.
+
+**Decision log (task A, overnight):**
+- 02:17: V4A moved from 01/02/03/06 to 01/02/03/04. compute06 kept picking up another user's 2 h jobs, and PPN ≤ 8 is unaffected on 01/02/03.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.
