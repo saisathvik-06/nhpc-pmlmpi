@@ -1,1 +1,2 @@
 master_time	node states (00,04,05,06)	our jobs
+2026-12-10 02:32:21	compute00:free[35568+35595+35612] compute04:job-exclusive[35597] compute05:job-exclusive[35597] compute06:free[35601+35602+35592+35583] 	35597.master:R 35613.master:Q 35614.master:Q 

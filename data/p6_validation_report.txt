@@ -1,0 +1,101 @@
+Task A step 6: measured validation of the tuned rules tables (analysis/p6_validate.py)
+Source: data/p6v_{ib,ipoib}.csv, 5544 rows, 264 launches; jobs 35597
+Hosts: ib 1 node(s): compute04; ib 2 node(s): compute04+compute05; ipoib 2 node(s): compute04+compute05
+Repeats per (config, variant): min 3, max 5; iters values [100, 1000]
+Tables: oof (a) RF out-of-fold; exh (c) exhaustive best
+
+== 0. The default measured now vs in the Phase 3 sweep (same layouts) ==
+  ib    allgather t(default now)/t(default Phase 3): median 0.977, IQR 0.956-0.996, min 0.860, max 1.074 (n=168)
+        1 node(s): median 0.994
+        2 node(s): median 0.957
+  ib    alltoall  t(default now)/t(default Phase 3): median 0.983, IQR 0.965-0.997, min 0.755, max 1.305 (n=168)
+        1 node(s): median 0.996
+        2 node(s): median 0.970
+  ipoib allgather t(default now)/t(default Phase 3): median 0.932, IQR 0.902-0.974, min 0.709, max 1.102 (n=84)
+        2 node(s): median 0.932
+  ipoib alltoall  t(default now)/t(default Phase 3): median 0.922, IQR 0.875-0.963, min 0.743, max 1.033 (n=84)
+        2 node(s): median 0.922
+
+== 1. Measured speedup of each table over the library default ==
+   spd = mean over configs of t(default)/t(table) - 1; geo = geometric mean - 1;
+   slower = t(table) > t(default); 'beyond noise' = every repeat of the table slower than
+   every repeat of the default; same-alg = table picks the default's fixed-rule algorithm;
+   pred = the same mean computed from the Phase 3 sweep medians for the same configs.
+[IB allgather]
+  (a)  n=168  spd    +0.99% (pred    +1.72%)  geo   +0.38% (pred   +1.25%)  max x2.39 at 2n x 16, 1024 B
+        slower than default in 103 of 168 (by >5%: 16; beyond noise: 42); worst +45.9% at 1n x 4, 4096 B; mean slowdown where slower 3.15%
+        where the table runs a DIFFERENT algorithm than the default (48 configs): spd +5.32%, geo +3.29%; slower in 22 (by >5%: 12; beyond noise: 14); faster beyond noise: 18
+        where it runs the SAME algorithm: 'slower beyond noise' in 28 of 120 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 120 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.949
+  (c)  n=168  spd    +2.22% (pred    +3.55%)  geo   +1.61% (pred   +3.10%)  max x2.41 at 2n x 16, 1024 B
+        slower than default in 105 of 168 (by >5%: 13; beyond noise: 31); worst +9.3% at 1n x 8, 65536 B; mean slowdown where slower 2.09%
+        where the table runs a DIFFERENT algorithm than the default (50 configs): spd +10.28%, geo +8.62%; slower in 11 (by >5%: 6; beyond noise: 4); faster beyond noise: 30
+        where it runs the SAME algorithm: 'slower beyond noise' in 27 of 118 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 118 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.931
+[IB alltoall]
+  (a)  n=168  spd   +14.55% (pred   +15.31%)  geo  +12.92% (pred  +13.80%)  max x1.80 at 2n x 2, 4096 B
+        slower than default in 52 of 168 (by >5%: 5; beyond noise: 13); worst +17.9% at 2n x 8, 16384 B; mean slowdown where slower 2.24%
+        where the table runs a DIFFERENT algorithm than the default (114 configs): spd +21.88%, geo +20.15%; slower in 14 (by >5%: 3; beyond noise: 5); faster beyond noise: 98
+        where it runs the SAME algorithm: 'slower beyond noise' in 8 of 54 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 54 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.943
+  (c)  n=168  spd   +14.73% (pred   +15.85%)  geo  +13.07% (pred  +14.36%)  max x1.80 at 2n x 2, 4096 B
+        slower than default in 48 of 168 (by >5%: 4; beyond noise: 11); worst +27.4% at 2n x 8, 32768 B; mean slowdown where slower 2.47%
+        where the table runs a DIFFERENT algorithm than the default (120 configs): spd +20.87%, geo +19.06%; slower in 15 (by >5%: 4; beyond noise: 6); faster beyond noise: 101
+        where it runs the SAME algorithm: 'slower beyond noise' in 5 of 48 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 48 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.939
+[IPoIB allgather]
+  (a)  n= 84  spd    +0.70% (pred    +4.17%)  geo   +0.33% (pred   +3.60%)  max x1.52 at 2n x 16, 32768 B
+        slower than default in 49 of 84 (by >5%: 14; beyond noise: 0); worst +16.0% at 2n x 8, 2 B; mean slowdown where slower 4.01%
+        where the table runs a DIFFERENT algorithm than the default (12 configs): spd +14.95%, geo +13.81%; slower in 2 (by >5%: 0; beyond noise: 0); faster beyond noise: 4
+        where it runs the SAME algorithm: 'slower beyond noise' in 0 of 72 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 72 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.621
+  (c)  n= 84  spd    +2.91% (pred    +4.96%)  geo   +2.43% (pred   +4.20%)  max x1.52 at 2n x 16, 32768 B
+        slower than default in 36 of 84 (by >5%: 10; beyond noise: 0); worst +14.6% at 2n x 4, 8 B; mean slowdown where slower 4.64%
+        where the table runs a DIFFERENT algorithm than the default (18 configs): spd +11.89%, geo +10.79%; slower in 3 (by >5%: 1; beyond noise: 0); faster beyond noise: 7
+        where it runs the SAME algorithm: 'slower beyond noise' in 0 of 66 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 66 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.680
+[IPoIB alltoall]
+  (a)  n= 84  spd   +41.04% (pred   +46.37%)  geo  +29.05% (pred  +37.54%)  max x3.65 at 2n x 16, 256 B
+        slower than default in 18 of 84 (by >5%: 4; beyond noise: 2); worst +742.7% at 2n x 16, 65536 B; mean slowdown where slower 77.38%
+        where the table runs a DIFFERENT algorithm than the default (53 configs): spd +63.79%, geo +48.15%; slower in 2 (by >5%: 2; beyond noise: 2); faster beyond noise: 44
+        where it runs the SAME algorithm: 'slower beyond noise' in 0 of 31 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 31 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.705
+  (c)  n= 84  spd   +47.11% (pred   +47.25%)  geo  +36.52% (pred  +38.51%)  max x3.84 at 2n x 16, 256 B
+        slower than default in 15 of 84 (by >5%: 6; beyond noise: 1); worst +673.4% at 2n x 16, 65536 B; mean slowdown where slower 49.18%
+        where the table runs a DIFFERENT algorithm than the default (52 configs): spd +73.83%, geo +62.04%; slower in 1 (by >5%: 1; beyond noise: 1); faster beyond noise: 38
+        where it runs the SAME algorithm: 'slower beyond noise' in 0 of 32 (a measure of run-to-run noise between launches)
+        same algorithm as the default's rule in 32 configs; invalid choices (run as default) 0; corr(log measured ratio, log predicted ratio) 0.756
+
+== 2. Per layout: measured mean speedup over the default (pred in brackets), % ==
+[IB allgather]
+  1n x  2: (a)   -3.35 (  -1.65)  (c)   -2.89 (  -0.36)
+  1n x  4: (a)   -2.12 (  +1.02)  (c)   -1.06 (  +3.57)
+  1n x  8: (a)   -0.16 (  +2.57)  (c)   +1.37 (  +4.53)
+  1n x 16: (a)   -0.63 (  -0.60)  (c)   +1.51 (  +2.14)
+  2n x  2: (a)   +1.55 (  +0.54)  (c)   +2.99 (  +2.23)
+  2n x  4: (a)   +1.03 (  +0.86)  (c)   +1.48 (  +1.60)
+  2n x  8: (a)   +4.78 (  +4.54)  (c)   +4.71 (  +5.02)
+  2n x 16: (a)   +6.83 (  +6.47)  (c)   +9.61 (  +9.69)
+[IB alltoall]
+  1n x  2: (a)   -2.53 (  +0.21)  (c)   -1.73 (  +0.84)
+  1n x  4: (a)   +9.81 (  +9.13)  (c)   +9.91 (  +9.20)
+  1n x  8: (a)  +25.25 ( +24.80)  (c)  +25.33 ( +25.04)
+  1n x 16: (a)  +37.01 ( +37.86)  (c)  +38.05 ( +39.01)
+  2n x  2: (a)  +10.74 ( +11.58)  (c)  +10.73 ( +11.74)
+  2n x  4: (a)   +8.81 (  +9.81)  (c)   +9.02 ( +10.40)
+  2n x  8: (a)  +20.53 ( +20.28)  (c)  +19.56 ( +20.57)
+  2n x 16: (a)   +6.78 (  +8.79)  (c)   +6.95 ( +10.01)
+[IPoIB allgather]
+  2n x  2: (a)   -0.64 (  +8.41)  (c)   +2.33 ( +10.77)
+  2n x  4: (a)   +1.21 (  +0.63)  (c)   -3.01 (  +0.99)
+  2n x  8: (a)   -1.99 (  +4.48)  (c)   +4.34 (  +4.72)
+  2n x 16: (a)   +4.21 (  +3.16)  (c)   +7.96 (  +3.35)
+[IPoIB alltoall]
+  2n x  2: (a)  +47.53 ( +52.98)  (c)  +45.73 ( +53.16)
+  2n x  4: (a)  +51.19 ( +46.93)  (c)  +56.52 ( +47.66)
+  2n x  8: (a)  +32.60 ( +40.00)  (c)  +41.70 ( +40.32)
+  2n x 16: (a)  +32.84 ( +45.57)  (c)  +44.51 ( +47.87)
+
+== 3. 4 nodes x 16 PPN, per size: t(table)/t(default) measured ==
+
+Figure: no 4-node layout measured for all four panels; no figure written.

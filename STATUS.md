@@ -340,6 +340,10 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
 - 02:40: **4×16 cutoff moved from 09:00 to 11:30 (Sai, prompt P16); the clean-node gate stays.** A queued job's script is fixed at submission, so 35614 was cancelled and resubmitted as **35619**. Same hosts compute00/04/05/06, `GATE_DEADLINE=1796882400` = 11:30 IST by the compute-node clock (about 11:43 master), in-job catch-up pass.
   - **Reporting plan (P16):** step 6 runs on everything finished as soon as V21 and V4A are done (expected ~03:40), and again at 09:00 if anything changed. 4×16 rows are left out until job 35619 has completed. So `data/p6_validation_report.txt`, the figure and the table are ready by 09:00 for the paper.
   - If 35619 finishes later (by about 12:15 at the latest), step 6 is rerun including 4×16, and the report, figure and table are updated. If 4×16 never gets clean nodes before 11:30, that is recorded and the 09:00 report is final. Without 4×16, the figure uses 4 nodes × 8 PPN and says so.
+- 02:48: **V21 (35597) finished: 264/264 launches OK** (`analysis/check_sweep.py`: 5544 rows, 0 log mismatches, RESULT OK; `data/p6v_check_35597.txt`). No V21 catch-up needed. Data in `data/p6v_{ib,ipoib}.csv` + ledgers, log `data/raw/35597_p6_v21.log`.
+  - Note: compute05 has hyperthreading on (40 ncpus). Phase 3's 2-node pair 01+02 had it off. All variants ran on the same pair, so tuned vs default is unaffected.
+  - An interim step-6 report on V21 alone was written (`data/p6_validation_report.txt`, no figure yet) and will be replaced once V4A is in.
+- 02:49: V4A (35613) didn't start when compute04 freed. Another student4 user's job 35622 (40 min walltime, non-exclusive, 4 cores each on 01/02/03/06) started at 02:44 on its hosts, so V4A waits until about 03:25 at the latest. compute04/05 are free and clean, but there's no free exclusive 4-node set without 01/02/03.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.
