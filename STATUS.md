@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 02:42 (final-day task A: steps 1-4 done; V21 35597 running, V4A 35613 queued (01/02/03/04); 4x16 = job 35619 on compute00/04/05/06 with a clean-host gate, cutoff 11:30; step 6 report by 09:00, rerun if 4x16 finishes; strays proven not ours, untouched; step 6 analysis pending)_
+_Last updated: 2026-12-10 04:15 (final-day task A: steps 1-4 done; V21 35597 + V4A 35613 done (504/504 OK), step 6 report v1 written; 4x16 = job 35619 on compute00/04/05/06 with a clean-host gate, cutoff 11:30; step 6 report by 09:00, rerun if 4x16 finishes; strays proven not ours, untouched; step 6 analysis pending)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -410,6 +410,29 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - Note: the `### JOB start=` stamps in the logs come from the compute-node clocks, which are about 13.5 min behind the master (35597: master stime 02:11:52, log start 01:58:19).
   - Cluster time used by task A so far: proof 35580 (1 min), 35586 (about 3.3 min logged before the qdel), diags 35591/35594 (under 1 min each). With V21 + V4A (≈ 1.05 h) the total stays well under the 3 h approval; V4B would add about 0.7 h.
   - Submissions are logged in `data/p6_submissions.csv`.
+
+- **Step 6, report v1 (04:10, everything except 4×16).** Jobs 35597 + 35613: 504/504 launches OK (`check_sweep.py` RESULT OK, 10584 rows; `data/p6v_check_35613.txt`). V4A started 03:24 master and ran 38 min; its in-job catch-up pass found nothing to redo. Report `data/p6_validation_report.txt`, per config `data/p6_validation_configs.csv`, figure `paper/figs/fig_p6_validation.pdf/.png` (4 nodes × **8** PPN, since 4×16 isn't measured yet; the titles say so), table `paper/tables/table_p6_validation.tex`.
+  - **Measured mean / geometric-mean speedup over the Open MPI default** (all layouts 1×2 … 4×8; (b) and (b') are 4-node only):
+
+    | | (a) RF oof | (b) node, F0 | (b') node, new feat. | (c) exhaustive |
+    |---|---|---|---|---|
+    | IB Allgather | +1.04 / +0.51% | −0.26 / −0.68% | +0.97 / +0.64% | +2.08 / +1.57% |
+    | IB Alltoall | +13.28 / +11.70% | +7.85 / +5.92% | +8.03 / +6.11% | +13.67 / +12.15% |
+    | IPoIB Allgather | +1.96 / +1.39% | +2.83 / +1.79% | +1.15 / +0.61% | +3.41 / +2.83% |
+    | IPoIB Alltoall | +40.58 / +28.81% | +41.45 / +32.14% | +42.28 / +33.54% | +45.41 / +35.51% |
+
+  - **Maximum speedups:** IB Allgather ×2.39 ((a), 2n×16, 1 KiB). IB Alltoall ×1.92 (4n×2, 4 KiB). IPoIB Allgather ×1.62 (4n×8, 32 KiB). IPoIB Alltoall ×3.65 (a) and ×3.84 (c) (2n×16, 256 B).
+  - **Where the tuned table loses** (it runs a different algorithm and every repeat is slower than every repeat of the default):
+    - IB Allgather (a) 19 of 231 configs, (c) 7. IB Alltoall (a) 10, (c) 6. IPoIB Allgather 0 and 0. IPoIB Alltoall (a) 4, (c) 1. (b)/(b') of 63: IB AG 8/5, IB A2A 7/7, IPoIB AG 5/5, IPoIB A2A 0/0.
+    - **Worst cases:**
+      - IPoIB Alltoall 2n×16 at 64 KiB: (a) **8.4× slower** (+742.7%), (c) 7.7× (+673.4%). This is a host effect (diag3 above).
+      - IPoIB Alltoall 4n×8 at 256 KiB: (a) 7.6× slower. Here the RF's out-of-fold choice (linear) was a misprediction that the Phase 3 sweep already showed to be 8.6× slower.
+      - IB Allgather (a) +45.9% at 1n×4, 4 KiB. IB Alltoall (b) +68.4% at 4n×8, 64 KiB.
+  - **Measured vs predicted (from the Phase 3 sweep):** measured is at or slightly below predicted in every cell, e.g. IB Alltoall (a) 13.28 vs 13.76%, IPoIB Allgather (a) 1.96 vs 4.21%. Correlation of per-config log ratios is 0.72–0.99.
+  - **IB Allgather gains are small.** At 1 node the tables are 0.2–3.4% *slower* than the default. Most of those configs run the same algorithm as the default, and section 4 of the report shows why: **the dynamic-rules path itself costs a median +0.02–0.03 µs per call** (table slower in 94–97% of same-algorithm configs under 2 µs, i.e. about 3% of a 0.6 µs intra-node call, and nothing measurable above 20 µs).
+  - Default now vs Phase 3 (median ratio): IB 0.99/0.99, IPoIB 0.97/0.97. The 2-node runs on 04+05 are 3–8% faster than on 01+02, and the 4-node runs are within 2%.
+  - **4×16 (job 35619) is still queued.** If it runs before 11:30, step 6 is rerun and the report, figure (switching to 4×16) and table are updated.
+  - Cluster time for task A so far: about 1.65 h (V21 37 min, V4A 38 min, diag3 14 min, small jobs about 6 min). 4×16 would add about 0.7 h, for about 2.35 h in total.
 
 ## Next (Phase 6: review, Phase 7: slides)
 0. **Task A step 6** when chain 35597 → 35603 → 35605 → 35606 (and V4B, if run) has finished: copy `results/p6v_*` and the logs and .out/.err files to `data/` and `data/raw/`, run `analysis/check_sweep.py` per plan, then `py analysis/p6_validate.py` (→ `data/p6_validation_report.txt`, `paper/figs/fig_p6_validation.pdf`, `paper/tables/table_p6_validation.tex`). Check that `data/p6_node_choices_fullrun.csv` equals `data/p6_node_choices.csv`.

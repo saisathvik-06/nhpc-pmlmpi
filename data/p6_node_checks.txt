@@ -1,2 +1,5 @@
 master_time	node states (00,04,05,06)	our jobs
 2026-12-10 02:32:21	compute00:free[35568+35595+35612] compute04:job-exclusive[35597] compute05:job-exclusive[35597] compute06:free[35601+35602+35592+35583] 	35597.master:R 35613.master:Q 35614.master:Q 
+2026-12-10 02:49:40	compute00:free[35618+35595+35620] compute04:free[] compute05:free[] compute06:free[35601+35602+35592+35622] 	35613.master:Q 35619.master:Q 
+2026-12-10 03:19:55	compute00:free[35618+35595+35632] compute04:free[] compute05:free[] compute06:job-busy[35629+35630+35631+35626+35633] 	35613.master:Q 35619.master:Q 
+2026-12-10 03:50:09	compute00:free[35618+35634] compute04:job-exclusive[35613] compute05:free[] compute06:free[35637] 	35613.master:R 35619.master:Q 

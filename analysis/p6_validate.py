@@ -240,6 +240,38 @@ def main(fig_layout=(4, 16)):
                     "%-14s %7.3f" % (str(c[t])[:14], c["m_" + t] / c.m_default)
                     if pd.notna(c["m_" + t]) else "%-22s" % "-" for t in tables)))
     say()
+
+    # ---- cost of the dynamic-rules path itself --------------------------------------
+    say("== 4. Cost of the dynamic-rules path: configs where the table picks the SAME algorithm ==")
+    say("   as the default's fixed rule, so only the decision path differs (t = t(table) - t(default),")
+    say("   medians over repeats; OMB prints 0.01 us resolution)")
+    for tb in [t for t in ("oof", "exh") if t in tables]:
+        g = C[(C[tb] == C.default_rule) & C["m_" + tb].notna()]
+        d = g["m_" + tb] - g.m_default
+        rr = g["m_" + tb] / g.m_default
+        for lab, sel in [("t(default) < 2 us", g.m_default < 2),
+                         ("2-20 us", (g.m_default >= 2) & (g.m_default < 20)),
+                         (">= 20 us", g.m_default >= 20)]:
+            if sel.any():
+                say("  %-4s %-18s n=%3d  median diff %+.3f us  median ratio %.4f  table slower in %.0f%%"
+                    % (SHORT[tb], lab, sel.sum(), d[sel].median(), rr[sel].median(),
+                       100 * (d[sel] > 0).mean()))
+    say()
+
+    # ---- compact summary --------------------------------------------------------------
+    say("== 5. Summary (all measured configs; slower* = table runs a different algorithm and every")
+    say("   repeat was slower than every repeat of the default) ==")
+    say("  %-6s %-9s %-4s %4s %9s %9s %8s %8s %9s %8s" % ("tr", "coll", "tab", "n", "mean%", "geo%",
+                                                         "max x", "slower*", "worst%", "pred%"))
+    for tr in ["ib", "ipoib"]:
+        for coll in A.COLLS:
+            for tb in tables:
+                s = summ.get((tr, coll, tb))
+                if s:
+                    say("  %-6s %-9s %-4s %4d %+9.2f %+9.2f %8.2f %8d %+9.1f %+8.2f"
+                        % (tr, coll, SHORT[tb], s["n"], s["spd"], s["geo"], s["maxf"],
+                           s["slow_noise_diff"], s["worst"], s["pred"]))
+    say()
     lay = pick_layout(C, tables, fig_layout)
     if lay is None:
         say("Figure: no 4-node layout measured for all four panels; no figure written.")
@@ -294,6 +326,17 @@ def figure(C, tables, lay):
         ax.set_title("%s %s, %dn x %d" % (A.TR_LABEL[tr], coll.capitalize(), *lay), fontsize=8)
         A.size_axis(ax)
         ax.grid(True, which="major", color="#e6e6e6", lw=0.5)
+        # plain ratio labels on the log axis (no 9x10^-1 style ticks)
+        from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+        lo_, hi_ = ax.get_ylim()
+        if hi_ / lo_ > 4:   # wide range: coarse, well-spaced ticks
+            cand = [0.1, 0.2, 0.3, 0.5, 1.0, 2, 3, 5, 10, 20]
+        else:
+            cand = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2]
+        tk = [t for t in cand if lo_ <= t <= hi_]
+        ax.yaxis.set_major_locator(FixedLocator(tk))
+        ax.yaxis.set_minor_locator(NullLocator())
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: "%g" % v))
     axes[0].set_ylabel("measured time / default")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=len(labels), fontsize=6.5, frameon=False,
@@ -319,7 +362,8 @@ def latex(summ, tables):
     L += [r"\hline", r"\end{tabular}"]
     note = ("% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean over all "
             "measured configs [configs where the table's algorithm differs from the default's and was "
-            "slower in every repeat]. Source: data/p6_validation_report.txt")
+            "slower in every repeat]. (a) and (c) cover every measured layout, (b) and (b') the 4-node layouts "
+            "only. Source: data/p6_validation_report.txt")
     out_path("tables", "table_p6_validation.tex").write_text(
         note + "\n" + "\n".join(L) + "\n", encoding="utf-8")
 

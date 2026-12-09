@@ -1,9 +1,11 @@
-% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean over all measured configs [configs where the table's algorithm differs from the default's and was slower in every repeat]. Source: data/p6_validation_report.txt
+% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean over all measured configs [configs where the table's algorithm differs from the default's and was slower in every repeat]. (a) and (c) cover every measured layout, (b) and (b') the 4-node layouts only. Source: data/p6_validation_report.txt
 \begin{tabular}{lrrrr}
 \hline
 Table & IB AG & IB A2A & IPoIB AG & IPoIB A2A \\
 \hline
-(a) & +1.0 / +0.4 [14] & +14.5 / +12.9 [5] & +0.7 / +0.3 [0] & +41.0 / +29.1 [2] \\
-(c) & +2.2 / +1.6 [4] & +14.7 / +13.1 [6] & +2.9 / +2.4 [0] & +47.1 / +36.5 [1] \\
+(a) & +1.0 / +0.5 [19] & +13.3 / +11.7 [10] & +2.0 / +1.4 [0] & +40.6 / +28.8 [4] \\
+(b) & -0.3 / -0.7 [8] & +7.8 / +5.9 [7] & +2.8 / +1.8 [5] & +41.4 / +32.1 [0] \\
+(b') & +1.0 / +0.6 [5] & +8.0 / +6.1 [7] & +1.1 / +0.6 [5] & +42.3 / +33.5 [0] \\
+(c) & +2.1 / +1.6 [7] & +13.7 / +12.2 [6] & +3.4 / +2.8 [0] & +45.4 / +35.5 [1] \\
 \hline
 \end{tabular}
