@@ -174,3 +174,10 @@ Produced: job 35619 cancelled (never started); `analysis/p6_validate.py` lists l
 > Log this prompt, update STATUS.md, commit and push. Tell me the PDF path.
 
 Produced: revised `paper/main.tex` / `paper/main.pdf` (2 pages; measured speedups in the abstract, Q1 and conclusion; one merged Table I with a Measured column; 2-panel one-column Fig. 2 at 7 pt; Fig. 1 unscaled at 7 pt; node-split reconciliation, scale-feature sentence, node-pair finding, "what we did" sentence); `analysis/paper_assets.py` (new Fig. 2, `data/p7_paper_numbers.txt`); rebuilt `paper/NUMBERS.tsv` (71 rows, `check_numbers.py` RESULT OK); `paper/README.md` (cut list, "x slower" table, deviations); STATUS task C section with the mismatches fixed.
+
+
+## P19. 2026-12-10 14:07, Fig. 2(a) as a measured-speedup bar chart
+
+> One revision to the paper: replace Fig. 2(a) with a bar chart of the measured mean speedup over the Open MPI default, for the RF held-out table and the exhaustive table, in four groups (IB Allgather, IB Alltoall, IPoIB Allgather, IPoIB Alltoall). Print the value on each bar, and show the per-layout spread with small dots or whiskers so the losing layouts remain visible. Y-axis: "Measured speedup over default (%)". Keep all figure text at 7 pt or larger and the paper at 2 pages. Update the Fig. 2 caption and every text reference to Fig. 2a; reword sentences that relied on the old panel (e.g. "at 4x8 its misses cost 26-68% (Fig. 2a)") so they still make sense. Rerun the number check, compile, render both pages and inspect them, then commit and push.
+
+Produced: `analysis/paper_assets.py` (`panel_bars`, `measured_speedups`, the "Fig. 2a data" section in `data/p7_paper_numbers.txt`, panel widths 1.45:1, panel (b) legend "> 2×"); new `paper/figs/fig2.pdf`; `paper/main.tex` (new caption, node-split sentence without the figure reference, Q1 counts the losing layouts, trims to stay at 2 pages); `paper/NUMBERS.tsv` (71 rows, RESULT OK); `paper/README.md`; STATUS task C revision note.

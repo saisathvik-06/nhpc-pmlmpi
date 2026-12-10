@@ -26,7 +26,8 @@ Built with MiKTeX 25.12 (pdfTeX 4.23) on the laptop. Fig. 1 is TikZ inside `main
 - `data/p7_paper_numbers.txt` (written by `analysis/paper_assets.py` from `data/p6_validation_configs.csv`) holds the measured numbers that no earlier report printed:
   - the measured gap of the RF table to the exhaustive table (1.23/0.48% IB, 1.60/11.17% IPoIB);
   - the two large IPoIB Alltoall losses, measured and as predicted by the sweep;
-  - how often 1-node tables run the default's own algorithm.
+  - how often 1-node tables run the default's own algorithm;
+  - the Fig. 2a data: mean speedup per table, and the per-layout means with the layouts that are slower than the default.
 
 ## The "× slower" numbers
 
@@ -44,8 +45,12 @@ Regrets above 100% are written as "N× the fastest time". For example, the IB-tr
 ## What was cut to fit 2 pages (task C), and why
 
 - **Fig. 2**: the old 4-panel, two-column figure became a 2-panel, one-column figure.
-  - New (a): the *measured* IB Alltoall time of each table over the default's, at 4×8.
-  - Kept (b): where IB's best algorithm loses on IPoIB, simplified (no noise dots, row labels 2n/4n).
+  - New (a), revised after task C: a bar chart of the *measured* mean speedup over Open MPI's default for the RF held-out table and the exhaustive table, in four groups (IB/IPoIB × Allgather/Alltoall).
+    - The value is printed on each bar: rotated, above the bar and its dots; inside the bar for IPoIB Alltoall, where it fits below every dot.
+    - One dot per layout shows the spread. Layouts slower than the default are red (7 of 36 for the RF table, 4 of 36 for the exhaustive one, at most 3.4%), so the losing layouts stay visible.
+    - Panel (a) is 1.45× as wide as (b), so the four two-line group labels don't touch.
+    - This replaced a per-size line plot of IB Alltoall at 4×8 (time over the default for three tables). The text that cited that plot (node-split misses of 26–68% at 4×8) now gives the number without the figure reference; the five sizes are in `data/p6_validation_report.txt` section 3.
+  - Kept (b): where IB's best algorithm loses on IPoIB, simplified (no noise dots, row labels 2n/4n). Its legend says "> 2×"; the 825× maximum is in the caption.
   - Dropped: the old sweep panels (Allgather crossovers at 4×16 and sweep RF-vs-default at 4×16), now replaced by the measured panel; and the Allgather learning curve (old 2d). Its key numbers, 17 and 8 IPoIB configurations, are in Q2, and the panel is still produced by `analysis/analyze.py` as `paper/figs/fig2d.pdf`.
 - **Tables**: the separate Table I (sweep selectors) and Table II (transport split) were merged into one Table I with a "Measured" column.
   - Dropped rows: one size threshold (its numbers are in Q3) and RF trained on both + network features ("within about 1 point" in Q2).

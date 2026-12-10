@@ -8,7 +8,9 @@ Reads only the saved analysis outputs (no model is retrained):
   data/p4b_pairs.csv                                      (Phase 4b)
   data/p6_validation_configs.csv                          (task A: measured validation)
 Writes:
-  paper/figs/fig2.pdf            two panels, one column wide (3.5 in), all text 7 pt
+  paper/figs/fig2.pdf            two panels, one column wide (3.5 in), all text 7 pt:
+                                 (a) measured mean speedup over the default per table,
+                                 one dot per layout; (b) where IB's best fails on IPoIB
   data/p5_paper_numbers.txt      derived numbers (sweep), each with how it was computed
   data/p7_paper_numbers.txt      derived numbers (measured validation)
 
@@ -39,7 +41,7 @@ DATA, FIGS = ROOT / "data", ROOT / "paper" / "figs"
 # per-cell markers, so the panel stays readable in print.
 C_EDGES = [1.10, 2.0]
 C_COLORS = [A.SAME_FILL, A.SEQ[1], A.SEQ[3], A.SEQ[6]]
-C_LABELS = ["same best", "< 1.1×", "1.1–2×", "> 2× (max 825×)"]
+C_LABELS = ["same best", "< 1.1×", "1.1–2×", "> 2×"]   # max 825×: in the caption
 FS = 7          # every text element of Fig. 2, in pt at final size (figure = text width)
 LEG = dict(frameon=False, loc="upper center", handlelength=1.6, columnspacing=0.9,
            handletextpad=0.4, labelspacing=0.2, borderaxespad=0.0)
@@ -50,28 +52,74 @@ def compact_size_axis(ax):
     ax.set_xlabel("Message size (bytes)", labelpad=1)
 
 
-def panel_measured(ax, val):
-    """(a) Measured: Open MPI with each rules table vs its default, IB Alltoall, 4 x 8.
-    4 x 16 was not measured (job 35619 never got four clean nodes)."""
-    d = val[(val.transport == "ib") & (val.collective == "alltoall") & (val.nodes == 4)
-            & (val.ppn == 8)].sort_values("msg_bytes")
-    x = d.msg_bytes
-    ax.axhline(1.0, color=A.INK2, lw=0.8)
-    ax.plot(x, d.m_node / d.m_default, color=A.SLOTS[0], marker="o", markersize=2.8, lw=1.0,
-            markeredgewidth=0, label="RF node split")
-    ax.plot(x, d.m_oof / d.m_default, color=A.SLOTS[1], marker="s", markersize=2.8, lw=1.0,
-            markeredgewidth=0, label="RF held out")
-    ax.plot(x, d.m_exh / d.m_default, color=A.INK, marker="^", markersize=2.8, lw=0.9,
-            markeredgewidth=0, label="Exhaustive")
-    compact_size_axis(ax)
-    ax.set_yscale("log")
-    ax.yaxis.set_major_locator(FixedLocator([0.85, 1.0, 1.2, 1.5]))
-    ax.yaxis.set_minor_locator(NullLocator())
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: "%g" % v))
-    ax.set_ylim(0.8, 1.8)
-    ax.set_ylabel("Time / default", labelpad=1)
-    ax.set_title("(a) Measured: IB Alltoall, 4×8", loc="left")
-    ax.legend(ncol=2, **LEG)
+# Fig. 2a: measured mean speedup over the default, one bar per table, one dot per layout.
+BAR_GROUPS = [("ib", "allgather", "IB\nAllgather"), ("ib", "alltoall", "IB\nAlltoall"),
+              ("ipoib", "allgather", "IPoIB\nAllgather"), ("ipoib", "alltoall", "IPoIB\nAlltoall")]
+BAR_SERIES = [("oof", "RF held out", A.SLOTS[0], "white"),
+              ("exh", "Exhaustive", A.SAME_INK, A.INK)]
+LOSE = "#d1352b"     # dot fill for a layout where the table is slower than the default
+BAR_W, BAR_YLIM = 0.38, (-7.0, 62.0)
+
+
+def measured_speedups(val):
+    """Per (transport, collective, table): mean speedup over the default in % (mean over
+    configs of t(default)/t(table) - 1, as in data/p6_validation_report.txt section 1)
+    and the per-layout means (section 2). Measured layouts: IB 1-2 nodes x PPN 2-16 and
+    4 x 2-8, IPoIB 2 x 2-16 and 4 x 2-8 (4 x 16 was not measured)."""
+    out = {}
+    for tr, co, _ in BAR_GROUPS:
+        g = val[(val.transport == tr) & (val.collective == co)]
+        for tb, *_ in BAR_SERIES:
+            s = 100 * (g.m_default / g["m_" + tb] - 1)
+            out[tr, co, tb] = (s.mean(), s.groupby([g.nodes, g.ppn]).mean())
+    return out
+
+
+def panel_bars(ax, val, fig):
+    """(a) Measured mean speedup of Open MPI with each rules table over its default."""
+    spd = measured_speedups(val)
+    ax.set_xlim(-0.55, len(BAR_GROUPS) - 0.45)
+    ax.set_ylim(*BAR_YLIM)
+    ax.axhline(0, color=A.INK2, lw=0.6, zorder=1)
+    ax.yaxis.set_major_locator(FixedLocator([0, 20, 40, 60]))
+    ax.grid(True, axis="y", color=A.GRID, linewidth=0.5)
+    ax.set_axisbelow(True)
+    # data units per point, for placing the rotated value labels clear of the dots
+    renderer = fig.canvas.get_renderer()
+    u_pt = (BAR_YLIM[1] - BAR_YLIM[0]) / (ax.get_position().height * fig.get_figheight() * 72)
+    pad = 1.5 * u_pt
+    for gi, (tr, co, _) in enumerate(BAR_GROUPS):
+        for si, (tb, lab, col, incol) in enumerate(BAR_SERIES):
+            m, lay = spd[tr, co, tb]
+            x = gi + (si - 0.5) * BAR_W * 1.06
+            ax.bar(x, m, width=BAR_W, color=col, zorder=2)
+            off = np.linspace(-0.27, 0.27, len(lay)) * BAR_W
+            y = lay.to_numpy()
+            win = y >= 0
+            ax.scatter(x + off[win], y[win], s=5, facecolor="white", edgecolor=A.INK,
+                       linewidth=0.5, zorder=3)
+            ax.scatter(x + off[~win], y[~win], s=5, facecolor=LOSE, edgecolor=A.INK,
+                       linewidth=0.5, zorder=3)
+            txt = "%.1f" % m
+            probe = ax.text(0, 0, txt, fontsize=FS, rotation=90)
+            L = probe.get_window_extent(renderer).height * 72 / fig.dpi * u_pt
+            probe.remove()
+            if y.min() > L + 2 * pad and m > L + 2 * pad:      # fits inside, below every dot
+                ax.text(x, pad, txt, rotation=90, ha="center", va="bottom", fontsize=FS,
+                        color=incol, zorder=4)
+            else:                                              # above the bar and its dots
+                ax.text(x, max(m, y.max()) + pad, txt, rotation=90, ha="center",
+                        va="bottom", fontsize=FS, color=A.INK, zorder=4)
+    ax.set_xticks(range(len(BAR_GROUPS)))
+    ax.set_xticklabels([g[2] for g in BAR_GROUPS], linespacing=1.0)
+    ax.tick_params(axis="x", length=0, pad=2)
+    ax.set_ylabel("Measured speedup\nover default (%)", labelpad=1, linespacing=1.0)
+    ax.set_title("(a) Tuned Open MPI, measured", loc="left")
+    handles = [Patch(facecolor=c, edgecolor="none", label=l) for _, l, c, _ in BAR_SERIES]
+    handles += [Line2D([], [], ls="none", marker="o", markersize=2.6, markerfacecolor=f,
+                       markeredgecolor=A.INK, markeredgewidth=0.5, label=l)
+                for f, l in (("white", "per layout"), (LOSE, "layout slower"))]
+    ax.legend(handles=handles, ncol=2, **{**LEG, "handlelength": 1.0, "handleheight": 0.9})
 
 
 def panel_c(ax, pairs):
@@ -120,7 +168,8 @@ def panel_c(ax, pairs):
 
 
 def fig2(val, pairs, path):
-    """One column wide: (a) measured validation, (b) where IB's best fails on IPoIB.
+    """One column wide: (a) measured mean speedup of the RF held-out and exhaustive tables
+    over the default, (b) where IB's best fails on IPoIB.
     The learning curve (old panel d) is cut for space; analyze.py --part-b still writes it
     to paper/figs/fig2d.pdf, and the paper quotes its key numbers in the text."""
     A.setup_mpl()
@@ -128,10 +177,10 @@ def fig2(val, pairs, path):
                          "xtick.labelsize": FS, "ytick.labelsize": FS, "legend.fontsize": FS})
     h = 1.56
     fig = plt.figure(figsize=(3.5, h))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.04], left=0.125, right=0.955,
-                          top=0.90, bottom=0.40, wspace=0.30)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1], left=0.15, right=0.955,
+                          top=0.90, bottom=0.40, wspace=0.22)
     axes = [fig.add_subplot(gs[0, i]) for i in range(2)]
-    panel_measured(axes[0], val)
+    panel_bars(axes[0], val, fig)
     panel_c(axes[1], pairs)
     # Both legends start at the same height, 0.31 in below the axes (tick labels and
     # x label sit in between), centred under their panel.
@@ -225,6 +274,12 @@ def validation_numbers(val):
             "%.2fx, t(c)/t(default) %.2fx; Phase 3 sweep (other hosts) t(a)/t(default) %.2fx"
             % (n, p, b, r.oof, r.exh, r.m_oof / r.m_default, r.m_exh / r.m_default,
                r.tpred_oof / r.t_default))
+    say("")
+    say("== Fig. 2a data: measured mean speedup over the default, %, and per-layout means ==")
+    for (tr, co, tb), (m, lay) in measured_speedups(val).items():
+        slow = ", ".join("%dn x %d %+.2f" % (n, p, v) for (n, p), v in lay.items() if v < 0)
+        say("  %-5s %-9s %s  mean %+6.2f  layouts %2d  min %+6.2f  max %+6.2f  slower: %s"
+            % (tr, co, tb, m, len(lay), lay.min(), lay.max(), slow or "none"))
     say("")
     say("== 1-node IB configs: how often the table runs the default's own algorithm ==")
     for co in A.COLLS:

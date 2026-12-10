@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 13:30 (final-day task C **done**: paper updated with the measured validation, 2 pages, `check_numbers.py` RESULT OK. Task A done before it: 504/504 launches OK, 4×16 not measured. Next: read the PDF, slides.)_
+_Last updated: 2026-12-10 14:10 (Fig. 2a revised: measured mean-speedup bar chart with per-layout dots; paper still 2 pages, `check_numbers.py` RESULT OK. Task C and task A done. Next: read the PDF, slides.)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -469,6 +469,13 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - compute05 has hyperthreading on, so the two node pairs are **not** identical in every PML-MPI feature (the thread count differs). The paper says "same CPU model, HCA, link and `ib0` settings", and the Testbed lists compute05's hyperthreading.
 - `data/p7_paper_numbers.txt` (new, from `analysis/paper_assets.py`) has the measured gap to exhaustive (1.23/0.48% IB, 1.60/11.17% IPoIB; 6.45% without the 4×8 256 KiB miss), the two losses, and the 1-node same-algorithm counts. `data/p5_paper_numbers.txt` is unchanged.
 - No bibtex: the four references are an inline `thebibliography`.
+- **Revision (14:10): Fig. 2a is now a bar chart.** It shows the measured mean speedup over Open MPI's default for the RF held-out and exhaustive tables, in four groups, with values printed on the bars.
+  - One dot per layout; red if slower than the default (RF 7 of 36, exhaustive 4 of 36, at most 3.4%). The y-axis is "Measured speedup over default (%)". All text is 7 pt.
+  - It replaces the per-size line plot of IB Alltoall at 4×8. The caption and the text changed with it:
+    - the node-split sentence now reads "at 4×8 it still loses 26–68% at five sizes", without the figure reference;
+    - Q1 now counts every losing layout (red dots), not only the 1-node ones. IPoIB Allgather at 2×2 and 2×8 and IB Alltoall at 1×2 also lose, by at most 3.4%, which the text had not mentioned.
+  - To stay at 2 pages, wording was trimmed in the Limitation-of-the-state-of-the-art, Testbed, Q1 and Q2 paragraphs and the Table I footnote. No number or claim was removed; "(TCP stalls at 4×16)" left the footnote and stays in Q2.
+  - The figure data is in `data/p7_paper_numbers.txt` ("Fig. 2a data"). NUMBERS.tsv has 71 rows; check RESULT OK. Both pages rendered at 150 dpi: no overflow, no overlaps, no overfull boxes.
 
 ## Next (Phase 6: review, Phase 7: slides)
 0. ~~Task A step 6~~ **Done (12:30).** ~~Put the measured validation into the paper~~ **Done in task C (13:30).**

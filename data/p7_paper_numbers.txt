@@ -13,6 +13,16 @@ Input: data/p6_validation_configs.csv (jobs 35597 + 35613; layouts IB 1n/2n x PP
   4n x 8, 262144 B: RF (a) picks linear, exhaustive (c) pairwise; measured t(a)/t(default) 7.63x, t(c)/t(default) 0.95x; Phase 3 sweep (other hosts) t(a)/t(default) 8.58x
   2n x 16, 65536 B: RF (a) picks linear, exhaustive (c) linear_sync; measured t(a)/t(default) 8.43x, t(c)/t(default) 7.73x; Phase 3 sweep (other hosts) t(a)/t(default) 0.75x
 
+== Fig. 2a data: measured mean speedup over the default, %, and per-layout means ==
+  ib    allgather oof  mean  +1.04  layouts 11  min  -3.35  max  +6.83  slower: 1n x 2 -3.35, 1n x 4 -2.12, 1n x 8 -0.16, 1n x 16 -0.63
+  ib    allgather exh  mean  +2.08  layouts 11  min  -2.89  max  +9.61  slower: 1n x 2 -2.89, 1n x 4 -1.06
+  ib    alltoall  oof  mean +13.28  layouts 11  min  -2.53  max +37.01  slower: 1n x 2 -2.53
+  ib    alltoall  exh  mean +13.67  layouts 11  min  -1.73  max +38.05  slower: 1n x 2 -1.73
+  ipoib allgather oof  mean  +1.96  layouts  7  min  -1.99  max  +5.51  slower: 2n x 2 -0.64, 2n x 8 -1.99
+  ipoib allgather exh  mean  +3.41  layouts  7  min  -3.01  max  +7.96  slower: 2n x 4 -3.01
+  ipoib alltoall  oof  mean +40.58  layouts  7  min +31.41  max +51.19  slower: none
+  ipoib alltoall  exh  mean +45.41  layouts  7  min +38.19  max +56.52  slower: none
+
 == 1-node IB configs: how often the table runs the default's own algorithm ==
   allgather oof: same algorithm as the default's fixed rule in 56 of 84
   allgather exh: same algorithm as the default's fixed rule in 58 of 84
