@@ -1,4 +1,5 @@
-% NHPC course project paper (Phase 5). Build and sources: see paper/README.md.
+% NHPC course project paper (Phase 5, revised on the final day with the measured
+% validation of task A). Build and sources: see paper/README.md.
 % Every number in this file is listed with its source in paper/NUMBERS.tsv;
 % run `py paper/check_numbers.py` to verify them against data/.
 \documentclass[conference]{IEEEtran}
@@ -24,23 +25,25 @@
 
 \title{Is Link Speed Enough? Reproducing and Testing PML-MPI's Collective Algorithm Selection}
 
-\author{\IEEEauthorblockN{Sai Sathvik K\thanks{Student author, 3rd-year CSE (BT2024209).}}
-\IEEEauthorblockA{International Institute of Information Technology Bangalore, India}}
+\author{\IEEEauthorblockN{Sai Sathvik K}
+\IEEEauthorblockA{3rd-year CSE (BT2024209), International Institute of Information Technology Bangalore, India}}
 
 \maketitle
 
 \begin{abstract}
-PML-MPI picks the fastest MPI Allgather and Alltoall algorithm with a classifier trained offline on many clusters, describing the network only by link speed and width. We rebuild its per-cluster pipeline on one 40\,Gb/s InfiniBand cluster with Open MPI 2.1.1: a random forest picks the fastest algorithm in 81.4\%/83.8\% (Allgather/Alltoall) of held-out cases, within 2.0\%/1.3\% of exhaustive tuning. Changing only the transport (verbs vs.\ TCP over IPoIB, same card) leaves every hardware feature identical, yet the fastest algorithm changes in 47.9\% of cases, and the IB-trained model loses 12.4\% on IPoIB Allgather, more than the library default (5.5\%).
+PML-MPI picks MPI Allgather and Alltoall algorithms with a classifier trained offline on many clusters. We rebuild its per-cluster pipeline on one 40\,Gb/s InfiniBand cluster with Open MPI 2.1.1: a random forest (RF) picks the fastest algorithm in 81.4\%/83.8\% (Allgather/Alltoall) of held-out cases. Measured on 1--4 nodes (up to 16 processes per node, 8 on 4 nodes), Open MPI with the RF's table beats its default by 1.0\%/13.3\% over InfiniBand verbs, within 1.2\%/0.5\% of the exhaustive table, and by 2.0\%/40.6\% over IPoIB; PML-MPI reports 6.3\%/2.5\% over MVAPICH2's default, within 6\% of exhaustive tuning. Changing only the transport (verbs vs.\ TCP over IPoIB, same card) leaves link speed, width and every other PML-MPI feature identical, yet the fastest algorithm changes in 47.9\% of cases, and the IB-trained RF loses 12.4\% on IPoIB Allgather, more than the default (5.5\%).
 \end{abstract}
 
 \section{Introduction}
-The fastest algorithm for an MPI collective depends on message size, process count and hardware~\cite{thakur}, and library heuristics often miss it; exhaustive benchmarking is costly per system, and ML tuners~\cite{acclaim} still need data from the target. PML-MPI~\cite{pmlmpi} trains once, offline, on 18 clusters with hardware features from standard Linux commands, and builds a new cluster's tuning table in under a second. On MVAPICH2 it reports 88.8\%/89.9\% accuracy (Allgather/Alltoall), a gap to exhaustive tuning within 6\%, and 6.3\%/2.5\% average speedup over the default on its MRI system.
+The fastest algorithm for an MPI collective depends on message size, process count and hardware~\cite{thakur}; exhaustive benchmarking is costly per system, and online ML tuners~\cite{acclaim} still need target data. PML-MPI~\cite{pmlmpi} trains once, offline, on 18 clusters with hardware features from standard Linux commands and builds a new cluster's table in under a second; on MVAPICH2 it reports 88.8\%/89.9\% accuracy (Allgather/Alltoall) and stays within 6\% of exhaustive tuning.
 
-\textbf{Limitation of the state of the art.} PML-MPI describes the network only by link speed and width, and in its data the network never changes alone (each cluster also differs in CPU, cache and size), so it cannot tell whether those features capture what matters. Its data, code and model are not public.
+\textbf{Limitation of the state of the art.} PML-MPI models the network only by link speed and width, and in its data the network never changes alone (CPU and size differ too), so whether these suffice is untested. Its data, code and model are unpublished.
 
-\textbf{Approach and questions.} We build on PML-MPI and \emph{reproduce} its per-cluster pipeline (exhaustive benchmarking, feature script, four-model comparison, accuracy splits), \emph{changing} the library to Open MPI 2.1.1 and the scale to one cluster of up to 4 nodes. \emph{New} is a controlled test of its network features: on the same nodes and card we change only the transport, InfiniBand verbs (IB) versus TCP over IPoIB, so every PML-MPI feature stays the same. We ask: (Q1)~how close is the reproduction to PML-MPI; (Q2)~is link speed enough: how often does the best algorithm change between transports, and what does a model trained on one cost on the other; (Q3)~is ML needed, or does one threshold suffice?
+\textbf{Questions.} (Q1)~How close is a reproduction, and how much faster is the tuned library? (Q2)~Is link speed enough: if only the transport changes, how often does the best algorithm change, and what does a model trained on the other lose? (Q3)~Is ML needed, or does one size threshold suffice?
 
-\textbf{Limitations.} Open MPI's \texttt{coll/tuned} algorithms overlap MVAPICH2's but are not identical. With one cluster the hardware features are constant, so our models learn from size, nodes and processes per node (PPN) only; Part~B measures the cost of a hidden network difference, not hardware features in general.
+\textbf{What we did.} We \emph{reproduce} PML-MPI's per-cluster pipeline (exhaustive sweep, feature script, four models, accuracy splits, baselines), \emph{change} the library (Open MPI 2.1.1) and scale (one cluster, at most 4 nodes), and \emph{add} a transport test, InfiniBand verbs (IB) vs.\ TCP over IPoIB on the same card, which keeps every PML-MPI feature equal, and a measured validation of Open MPI running the learned tables.
+
+\textbf{Limitations.} Open MPI's \texttt{coll/tuned} algorithms overlap MVAPICH2's but are not identical. With one cluster the hardware features are constant, so our models learn from size, nodes and processes per node (PPN) only, and the transport test probes one hidden network difference, not hardware features in general. Measured runs reach 4 nodes\,\x\,8 PPN.
 
 \section{Design}
 \begin{figure}[t]
@@ -58,17 +61,17 @@ The fastest algorithm for an MPI collective depends on message size, process cou
    \draw[->, ibc, line width=0.8pt] (ib\side) -- (hca\side.north -| ib\side);
    \draw[->, ipc, line width=0.8pt, dashed] (ip\side) -- (hca\side.north -| ip\side);
  }
- \node[box, fit=(ibL)(ipL)(hcaL), inner sep=2.5pt, label={[font=\scriptsize\bfseries, inner sep=1pt]above:node $i$: OMB ranks, feature script}] {};
- \node[box, fit=(ibR)(ipR)(hcaR), inner sep=2.5pt, label={[font=\scriptsize\bfseries, inner sep=1pt]above:node $j$: OMB ranks, feature script}] {};
+ \node[box, fit=(ibL)(ipL)(hcaL), inner sep=2.5pt, label={[font=\scriptsize\bfseries, inner sep=1pt]above:node $i$: OMB, feature script}] {};
+ \node[box, fit=(ibR)(ipR)(hcaR), inner sep=2.5pt, label={[font=\scriptsize\bfseries, inner sep=1pt]above:node $j$: OMB, feature script}] {};
  \draw[black!25, line width=5pt] (hcaL.east) -- (hcaR.west);
  \draw[ibc, line width=0.9pt] ($(hcaL.east)+(0,0.06)$) -- ($(hcaR.west)+(0,0.06)$);
  \draw[ipc, line width=0.9pt, dashed] ($(hcaL.east)+(0,-0.06)$) -- ($(hcaR.west)+(0,-0.06)$);
- \node[font=\scriptsize, text=ink2] at (4.30,0.43) {40\,Gb/s QDR link};
+ \node[font=\scriptsize, text=ink2] at (4.30,0.43) {4X QDR, 40\,Gb/s};
  \node[font=\scriptsize\itshape, align=center, text=ink2] at (4.30,1.02) {same 11 HW\\features};
  \node[box, minimum height=0.55cm, text width=1.6cm] (sw) at (0.85,-0.62) {\textbf{Sweep}\\842 launches};
- \node[box, minimum height=0.55cm, text width=1.85cm, right=0.42cm of sw] (ds) {\textbf{Dataset}\\label = fastest};
- \node[box, minimum height=0.55cm, text width=1.85cm, right=0.42cm of ds] (rf) {\textbf{RF} vs.\\GB/KNN/SVM};
- \node[box, minimum height=0.55cm, text width=1.95cm, right=0.42cm of rf] (tt) {\textbf{Tuning table}\\$\rightarrow$ algorithm};
+ \node[box, minimum height=0.55cm, text width=1.85cm, right=0.30cm of sw] (ds) {\textbf{Dataset}\\label = fastest};
+ \node[box, minimum height=0.55cm, text width=1.85cm, right=0.30cm of ds] (rf) {\textbf{RF} vs.\\GB/KNN/SVM};
+ \node[box, minimum height=0.55cm, text width=1.88cm, right=0.30cm of rf] (tt) {\textbf{Tuning table}\\$\rightarrow$ Open MPI rules};
  \draw[->, ink2] (0.85,-0.10) -- (sw.north);
  \draw[->, ink2] (sw) -- (ds);
  \draw[->, ink2] (ds) -- (rf);
@@ -78,72 +81,66 @@ The fastest algorithm for an MPI collective depends on message size, process cou
 \label{fig:pipeline}
 \end{figure}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figs/fig2.pdf}
-\caption{(a) Time of each algorithm and the default relative to the fastest, and (b) runtime relative to the default; IB, 4 nodes\,\x\,16 PPN. (c) Slowdown on IPoIB if IB's best algorithm is kept (dot: beyond noise). (d) Regret on IPoIB of an RF trained on a few IPoIB configurations (band: 25--75\% over seeds).}
+\includegraphics[width=\columnwidth]{figs/fig2.pdf}
+\caption{(a) Measured time with each table / default, IB Alltoall, 4 nodes\,\x\,8 PPN. (b) Sweep: IPoIB slowdown if IB's best is kept (rows: PPN 2--16).}
 \label{fig:results}
-\end{figure*}
+\end{figure}
 
-\textbf{(a) Exhaustive sweep} (Fig.~\ref{fig:pipeline}). OSU Micro-Benchmarks 7.5.3~\cite{omb} time Allgather and Alltoall with the default and with each valid \texttt{coll/tuned} algorithm forced (6 and 5), on 1, 2 and 4 nodes, PPN 2--16 and 21 sizes (1\,B--1\,MiB), in shuffled rounds of 3 repeats on IB and 5 on the noisier IPoIB. For each configuration (transport, collective, nodes, PPN, size) the \emph{oracle} is the forced algorithm with the lowest median time; the \emph{regret} of a choice is $t(\text{choice})/t(\text{oracle})-1$, and its mean is PML-MPI's gap to exhaustive tuning.
+\textbf{(a) Exhaustive sweep} (Fig.~\ref{fig:pipeline}). OSU Micro-Benchmarks 7.5.3~\cite{omb} time Allgather and Alltoall with the default and each valid \texttt{coll/tuned} algorithm forced (6 and 5) on 1, 2 and 4 nodes, PPN 2--16 and 21 sizes (1\,B--1\,MiB), in shuffled rounds of 3 repeats on IB (\texttt{openib} BTL, verbs) and 5 on the noisier IPoIB (\texttt{tcp} BTL on \texttt{ib0}; 1\,B latency 13.96 vs.\ 1.40\,\textmu s, 4\,MiB bandwidth 1185 vs.\ 3968\,MB/s). Per configuration the \emph{oracle} is the forced algorithm with the lowest median time; a choice's \emph{regret} is $t(\text{choice})/t(\text{oracle})-1$, and its mean is PML-MPI's gap to exhaustive tuning.
 
-\textbf{(b) Two transports, one card.} IB uses the \texttt{openib} BTL (verbs), IPoIB the \texttt{tcp} BTL on \texttt{ib0}. Node to node, 1\,B latency is 1.40 vs.\ 13.96\,\textmu s and 4\,MiB bandwidth 3968 vs.\ 1185\,MB/s.
+\textbf{(b) Hardware features.} A script reproduces PML-MPI's 11 features (\texttt{lscpu}, \texttt{/proc/meminfo}, \texttt{ibstat}, a STREAM-style triad); on all four sweep hosts they match across transports (memory bandwidth within 0.29\%; PCIe fields need root).
 
-\textbf{(c) Hardware features.} A script reproduces PML-MPI's 11 features (\texttt{lscpu}, \texttt{/proc/meminfo}, \texttt{ibstat}, \texttt{numactl}, a STREAM-style triad). On all four hosts the static features match across transports in all 40 host\,\x\,feature pairs (PCIe lanes and version need root) and memory bandwidth within 0.29\%: a PML-MPI model sees the same inputs for both.
+\textbf{(c) Models.} As in PML-MPI, RF, gradient boosting (GB), KNN and SVM are grid-searched with one-vs-rest AUC on log$_2$(size), nodes, PPN and process count, against the default, random choice, the best single algorithm and a size threshold.
 
-\textbf{(d) Models.} Like PML-MPI, random forest (RF), gradient boosting (GB), KNN and SVM are grid-searched with one-vs-rest AUC on log$_2$(size), nodes, PPN and process count. Baselines: default, random choice, single best algorithm, one size threshold. Splits: random 70/30 (10 seeds), node split, transport split.
+\textbf{(d) Measured validation.} Three tables, the RF's 10-fold held-out choices, the node-split RF (4 nodes) and the exhaustive best, become Open MPI dynamic-rules files, one per layout; Open MPI ignores a bad file silently, so timing confirmed that rules apply (0.98--1.05\x\ the forced algorithm's time). OMB times each table and the default in the same jobs.
 
 \begin{table}[t]
 \centering
-\caption{Accuracy and mean regret (10 seeds); PML-MPI in parentheses}
+\caption{Accuracy, regret and measured speedup (\%, Allgather/Alltoall)}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
 \toprule
- & \multicolumn{2}{c}{Allgather} & \multicolumn{2}{c}{Alltoall} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Selector & Acc.\,\% & Regret\,\% & Acc.\,\% & Regret\,\% \\
+Selector & Accuracy & Regret & Measured \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{IB, random 70/30 split (1--4 nodes, test sets)}} \\
-Library default & 73.2 & 3.8 & 34.5 & 13.2 \\
-One size threshold & 64.3 & 4.4 & 56.3 & 9.7 \\
-RF & 81.4 (88.8) & 2.0 & 83.8 (89.9) & 1.3 \\
+IB: library default & 73.2/34.5 & 3.8/13.2 & 0/0 \\
+IB: RF, held out & 81.4/83.8 & 2.0/1.3 & 1.0/13.3 \\
+IB: RF, node split$^a$ & 82.3/76.9 & 3.5/9.5 & $-$0.3/7.8 \\
+IB: exhaustive table & 100/100 & 0/0 & 2.1/13.7 \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{IB, node split: train on 1--2 nodes, test on 4}} \\
-Library default & 79.8 & 3.5 & 48.8 & 9.0 \\
-RF & 82.3 (79.8) & 3.5 & 76.9 (86.7) & 9.5 \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Transport split: tested on IPoIB (2--4 nodes)}} \\
-Library default & 78.4 & 5.5 & 41.6 & 1118$^*$ \\
-One size threshold & 78.4 & 4.2 & 49.0 & 30.4 \\
-RF trained on IPoIB & 90.0 & 1.0 & 81.8 & 6.1 \\
-RF trained on IB & 69.2 & 12.4 & 35.1 & 1700$^*$ \\
-RF, both + network features & 87.1 & 2.0 & 81.8 & 5.1 \\
+IPoIB: library default & 78.4/41.6 & 5.5/12.2\x$^b$ & 0/0 \\
+IPoIB: RF trained on IPoIB & 90.0/81.8 & 1.0/6.1 & 2.0/40.6 \\
+IPoIB: RF trained on IB & 69.2/35.1 & 12.4/18.0\x$^b$ & -- \\
+IPoIB: exhaustive table & 100/100 & 0/0 & 3.4/45.4 \\
 \bottomrule
 \end{tabular}\\[2pt]
-\parbox{\columnwidth}{\scriptsize $^*$Without the 4\,\x\,16 TCP stalls: 46.4 and 42.2.}
+\parbox{\columnwidth}{\scriptsize Accuracy, mean regret: sweep, random 70/30 splits (IPoIB: 2--4 nodes), 10 seeds. Measured: mean speedup over the default at IB 1--2 nodes\,\x\,PPN 2--16 and 4\,\x\,2--8, IPoIB 2\,\x\,2--16 and 4\,\x\,2--8. $^a$Train 1--2 nodes, test 4, where the default scores 79.8/48.8 and 3.5/9.0. $^b$Mean time over the fastest's (TCP stalls at 4\,\x\,16); regret without 4\,\x\,16: 46.4/42.2.}
 \end{table}
 
 \section{Evaluation}
-\textbf{Testbed.} Nodes: 2 Xeon E5-2630 v4 (20 cores), 125.6\,GiB, Connect-IB HCA; PBS, exclusive nodes, same hosts for both transports. All 842 launches succeeded (17,682 rows; 504 IB and 336 IPoIB configurations; 4.21\,h, 9.64 node-hours). \emph{Deviations:} 8 nodes were never free; 4-node runs include compute00 (hyperthreading on; ranks on physical cores); memory bandwidth varies 29\% between hosts (61,894--79,770\,MB/s); IPoIB Alltoall at 4\,\x\,16 used 10 timed iterations instead of 1000/100, as linear algorithms stalled at 211--535\,ms per call.
+\textbf{Testbed.} Nodes: 2 Xeon E5-2630 v4 (20 cores), 125.6\,GiB, Connect-IB HCA (\texttt{mlx5\_0}, 4X QDR), used exclusively; same hosts for both transports. All 842 sweep launches (4.21\,h, 9.64 node-hours) and 504 validation launches succeeded. \emph{Deviations:} 8 nodes were never free; compute00 (4-node sweep) and compute05 (2-node validation) have hyperthreading on; validation hosts differ from the sweep's (default time ratio 0.97--0.99); memory bandwidth varies 29\% between hosts; IPoIB Alltoall at 4\,\x\,16 used 10 iterations (linear algorithms stalled 211--535\,ms per call); 4\,\x\,16 was not validated (four clean nodes never became free).
 
-\textbf{Q1: Reproduction (Table~\ref{tab:main}, Fig.~\ref{fig:results}a,b).} The default never uses linear-sync, the fastest Alltoall in 112 of 252 configurations. The RF picks the oracle in 81.4/83.8\% of test configurations; GB, KNN and SVM reach 82.2/84.3, 76.6/78.9 and 77.6/82.4\% (PML-MPI: 80.5/78.4, 64.1/61.9, 67.3/60.4). The RF's gap to exhaustive tuning, 2.0/1.3\%, is within PML-MPI's 0.6--5.8\%; it is 1.9/12.2\% faster than the default, of at most 3.8/13.2\% possible, and 1.62\x/1.60\x\ faster than random. In the node split it matches PML-MPI on Allgather but not on Alltoall, where its 4-node regret, 9.5\%, is no better than the default's 9.0\% (Fig.~\ref{fig:results}b).
+\textbf{Q1: Reproduction and measured speedup (Table~\ref{tab:main}, Fig.~\ref{fig:results}a).} The RF picks the oracle in 81.4/83.8\% of test cases (GB 82.2/84.3\%, KNN/SVM lower, as in PML-MPI), within 2.0/1.3\% of exhaustive tuning (PML-MPI: 0.6--5.8\%) and 1.62\x/1.60\x\ faster than random. Its sweep gain over the default, 1.9/12.2\% of at most 3.8/13.2\%, is mostly Alltoall: Open MPI's fixed rule never uses linear-sync, the fastest Alltoall in 112 of 252 cases, but picks the fastest Allgather in 73.4\%. \emph{Measured}, the RF's table beats the default by 1.0/13.3\% over IB, within 1.2/0.5\% of the exhaustive table (PML-MPI: within 6\%), and by 2.0/40.6\% over IPoIB (up to 3.65\x\ where the default runs basic linear): above PML-MPI's Alltoall gain (2.5\%), below its Allgather gain (6.3\%). The tables lose in places: on IPoIB Alltoall at 2\,\x\,16 and 64\,KiB the RF and exhaustive tables are 8.4\x\ and 7.7\x\ slower than the default, a host effect (Q2); at 4\,\x\,8 and 256\,KiB the RF's misprediction (linear) is 7.6\x\ slower (sweep: 8.6\x). On one node, where most IB Allgather choices match the default, the rules lookup (median 0.02--0.03\,\textmu s, 3\% of a sub-2\,\textmu s call) and some misses make the RF table 0.2--3.4\% slower per layout.
 
-\textbf{Q2: Is link speed enough? (Fig.~\ref{fig:results}c,d).} In 47.9\% of 336 configuration pairs the fastest algorithm differs between IB and IPoIB (Allgather 31.5\%, Alltoall 64.3\%; 31.0\% beyond noise); keeping IB's choice slows IPoIB by over 10\% in 31.5\%. At 4\,\x\,16, consistent with TCP incast, IB's best Alltoall (linear-sync) is 227--825\x\ slower on IPoIB than the fastest (modified Bruck) at 128\,B--2\,KiB, and the default (basic linear there) 198--708\x\ slower at 256\,B--2\,KiB. An IB-trained RF, seeing identical inputs, acts like IB's exhaustive table (accuracy within 1 point): on IPoIB Allgather its regret, 12.4\%, exceeds the default's 5.5\% and the threshold rule's 4.2\%, against 1.0\% when trained on IPoIB; on Alltoall, 1700\% (42.2\% without 4\,\x\,16) against 6.1\%. Seventeen IPoIB configurations beat it on Allgather (11.3\% vs.\ 12.4\%), eight on Alltoall. An RF trained on both transports with measured latency and bandwidth as features is within about 1 point of the local models' regret; as these act as a transport flag, \emph{some} network feature beyond link speed is needed.
+In the node split the RF reaches 82.3/76.9\% (PML-MPI: 79.8/86.7\%); its 4-node Alltoall regret, 9.5\%, is no better than the default's 9.0\%, yet measured it is 7.8\% faster. Both hold: the sweep also predicts 7.85\% at 4 nodes\,\x\,PPN 2--8, and its losses sit mostly at 4\,\x\,16 (mean speedup $-$8.8\%), which we could not re-measure; at 4\,\x\,8 its misses cost 26--68\% (Fig.~\ref{fig:results}a). Scale features (log$_2$ process count, data volume) did not help: 4-node IB Alltoall regret fell only to 8.92\%, IPoIB got worse, IB random-split regret rose (Alltoall 1.28 to 2.96\%).
 
-\textbf{Q3: Is ML needed?} On IB 80.6/77.0\% of configurations are \emph{decidable} (repeats of the best and second-best do not overlap); IPoIB is noisier (oracle spread 5.7/4.3\% vs.\ 0.9/1.0\%; 3 repeats each) and only 67.9/57.1\% decidable. The RF errs where it barely matters: on undecidable IB cases its accuracy is 69.8/61.0\%, its regret only 1.3/1.0\%. For Allgather one size threshold is within 2.4 points of the RF on IB (4.4 vs.\ 2.0\%) and 3.2 on IPoIB (4.2 vs.\ 1.0\%): ML adds little. For Alltoall it is not (9.7 vs.\ 1.3\%; 30.4 vs.\ 6.1\%), nor is one fixed algorithm (12.3\%).
+\textbf{Q2: Is link speed enough? (Fig.~\ref{fig:results}b).} In 47.9\% of 336 configuration pairs the fastest algorithm differs between IB and IPoIB (Allgather 31.5\%, Alltoall 64.3\%); keeping IB's choice slows IPoIB by over 10\% in 31.5\%, and at 4\,\x\,16, consistent with TCP incast, by up to 825\x. An IB-trained RF sees identical inputs and acts like IB's exhaustive table (accuracy within 1 point): on IPoIB its Allgather regret, 12.4\%, exceeds the default's 5.5\% and a threshold rule's 4.2\%, and its Alltoall choices take 18.0\x\ the fastest time on average (regret 42.2\% without 4\,\x\,16). Seventeen IPoIB configurations suffice to beat it on Allgather, eight on Alltoall, and an RF trained on both transports with measured latency and bandwidth as features comes within about 1 point of the local models: \emph{some} network feature beyond link speed is needed. Even node pairs differ: at 2\,\x\,16 and 64\,KiB, forced linear and linear-sync were the fastest IPoIB Alltoall on compute01/02 in the sweep but 13.6\x\ and 6.9\x\ slower than the default on compute04/05 (same CPU model, HCA, link and \texttt{ib0} settings).
+
+\textbf{Q3: Is ML needed?} For Allgather one size threshold comes within 2.4 points of the RF's regret on IB (4.4 vs.\ 2.0\%) and 3.2 on IPoIB (4.2 vs.\ 1.0\%); for Alltoall neither it (9.7 vs.\ 1.3\%; 30.4 vs.\ 6.1\%) nor one fixed algorithm (12.3\%) comes close. The RF errs where it barely matters: on the IB configurations that are not \emph{decidable} (best and second-best repeats overlap; 80.6/77.0\% are) its regret is only 1.3/1.0\%.
 
 \section{Conclusion and Future Work}
-PML-MPI's recipe works on one cluster, though its Alltoall choices do not carry over to 4 nodes (Q1). Link speed and width are not enough: with identical features the fastest algorithm often changes between verbs and IPoIB, and IB's choice can be 825\x\ slower; a few IPoIB samples or network features repair this (Q2). ML pays off for Alltoall, barely for Allgather (Q3). Future work: (1)~latency and bandwidth as features across clusters; (2)~an 8-node node split; (3)~Allreduce and Bcast; (4)~MiniFE runs with the table as Open MPI dynamic rules; (5)~MVAPICH2, for PML-MPI's exact algorithms.
+PML-MPI's recipe works on one cluster: inside Open MPI (1--4 nodes, up to 4\,\x\,8) the RF's table beats the default by 13.3\% on IB Alltoall and 1.0\% on Allgather (exhaustive: 13.7/2.1\%; PML-MPI: 2.5/6.3\%), within 1.2\% of the exhaustive table, though not everywhere and not from 1--2 nodes to 4\,\x\,16 (Q1). Link speed and width are not enough: with identical features the fastest algorithm often changes between transports, even node pairs; a few IPoIB samples or network features repair this (Q2). ML pays off for Alltoall, barely for Allgather (Q3). Future work: (1)~latency and bandwidth features across clusters; (2)~8 nodes and 4\,\x\,16; (3)~Allreduce, Bcast; (4)~MiniFE with our rules; (5)~MVAPICH2.
 
 \section*{Acknowledgment}
-An AI assistant (Claude Code, Claude Opus 5.5) wrote the benchmark, job, analysis and plotting code, drafted this text, and ran the cluster jobs over ssh, at the author's request; all prompts are logged with the code. The author set the questions, design and run decisions and checked code, results and text. Every number comes from our runs.
+Claude Code (Opus 5.5) wrote the code and draft text and ran cluster jobs on request (prompts logged); the author chose questions, design and runs and checked all results.
 
 \begin{thebibliography}{4}
 \bibitem{pmlmpi} M.~Han \emph{et al.}, ``PML-MPI: A pre-trained ML framework for efficient collective algorithm selection in MPI,'' in \emph{Proc. IEEE IPDPSW}, 2024, pp. 761--770.
-\bibitem{acclaim} M.~Wilkins, Y.~Guo, R.~Thakur, P.~Dinda, and N.~Hardavellas, ``ACCLAiM: Advancing the practicality of MPI collective communication autotuning using machine learning,'' in \emph{Proc. IEEE CLUSTER}, 2022, pp. 161--171.
-\bibitem{thakur} R.~Thakur, R.~Rabenseifner, and W.~Gropp, ``Optimization of collective communication operations in MPICH,'' \emph{Int. J. High Perform. Comput. Appl.}, vol.~19, no.~1, pp. 49--66, 2005.
+\bibitem{acclaim} M.~Wilkins \emph{et al.}, ``ACCLAiM: Advancing the practicality of MPI collective communication autotuning using machine learning,'' in \emph{Proc. IEEE CLUSTER}, 2022, pp. 161--171.
+\bibitem{thakur} R.~Thakur \emph{et al.}, ``Optimization of collective communication operations in MPICH,'' \emph{Int. J. High Perform. Comput. Appl.}, vol.~19, no.~1, pp. 49--66, 2005.
 \bibitem{omb} OSU Micro-Benchmarks, \url{https://mvapich.cse.ohio-state.edu/benchmarks}.
 \end{thebibliography}
 

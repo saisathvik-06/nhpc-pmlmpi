@@ -1,46 +1,75 @@
-# paper/: the 2-page IEEE paper (Phase 5)
+# paper/: the 2-page IEEE paper (Phase 5, revised on the final day as task C)
 
 `main.tex` (IEEEtran, conference) → `main.pdf`, 2 pages including figures, table and references.
 
 ## Build
 
 ```
-py analysis/paper_assets.py      # Fig. 2 (paper/figs/fig2.pdf) + data/p5_paper_numbers.txt, a few seconds
+py analysis/paper_assets.py      # Fig. 2 (paper/figs/fig2.pdf) + data/p5_paper_numbers.txt + data/p7_paper_numbers.txt
 cd paper
-pdflatex main.tex                # run twice; references are inline, so no bibtex
+pdflatex main.tex                # run twice; references are inline (thebibliography), so no bibtex
 pdflatex main.tex
 py check_numbers.py              # every number in main.tex traced to data/ (must print RESULT: OK)
 ```
 
-Built with MiKTeX 25.12 (pdfTeX 4.23) on the laptop. Fig. 1 is TikZ inside `main.tex`.
+Built with MiKTeX 25.12 (pdfTeX 4.23) on the laptop. Fig. 1 is TikZ inside `main.tex`. Its natural width is 251.9 pt, under the 252 pt column, so `\resizebox` doesn't shrink it and its `\scriptsize` text prints at 7 pt. Fig. 2 is drawn 3.5 in wide (one column) with all text at 7 pt, so it isn't scaled either.
 
 ## Where the numbers come from
 
-- `NUMBERS.tsv`: one row per claim in the paper: the exact text in `main.tex`, the source file(s) and the exact line(s) it comes from, and a note on rounding or arithmetic. Sources are `data/p4a_report_ib.txt`, `data/p4b_report.txt`, `data/p4a_report_ipoib.txt`, `data/p2_report.txt`, `data/p3_check_all.txt`, `data/p5_paper_numbers.txt`, `CLUSTER_FACTS.md`, `STATUS.md`, and for PML-MPI's own numbers `CLAUDE.md` Section 5 (re-checked against the text of `refs/pml-mpi.pdf` in Phase 5).
-- `check_numbers.py` checks that every row's text is in `main.tex`, that every quoted source line exists, and that no number in the body (abstract to acknowledgment) lacks a row. Grid values, versions and labels (nodes 1/2/4/8, PPN, 21 sizes, repeats, Q1–Q3, list items) are listed in the script as non-data.
-- `data/p5_paper_numbers.txt` (written by `analysis/paper_assets.py`) holds the few derived numbers no earlier report printed: the IPoIB 4×16 Alltoall stall times (211–535 ms), the default-vs-fastest factor there (198–708×), IB's-best-vs-fastest factor (227–825×), and the sweep's wall time (4.21 h, 9.64 node-hours) from the ledgers.
+- `NUMBERS.tsv`: one row per claim in the paper: the exact text in `main.tex`, the source file(s) with the exact line(s) it comes from, and a note on rounding or arithmetic.
+  - Sweep sources: `data/p4a_report_ib.txt`, `data/p4b_report.txt`, `data/p3_check_all.txt`, `data/p5_paper_numbers.txt`.
+  - Measured validation (task A): `data/p6_validation_report.txt`, `data/p7_paper_numbers.txt`, `data/p6v_check_35613.txt`, `data/p6_proof_report.txt`.
+  - Diagnostics: `data/p6_diag3_report.txt` (the node-pair result) and `data/p6_node_features_report.txt` (scale features).
+  - Hardware: `CLUSTER_FACTS.md` and `STATUS.md`.
+  - PML-MPI's own numbers: `CLAUDE.md` Section 5, re-checked against the text of `refs/pml-mpi.pdf`.
+- `check_numbers.py` checks three things: every row's text is in `main.tex`, every quoted source line exists, and no number in the body (abstract to acknowledgment) lacks a row. Grid values, versions and labels (nodes 1/2/4/8, PPN, 21 sizes, repeats, Q1–Q3, list items, "Opus 5.5") are listed in the script as non-data.
+- `data/p7_paper_numbers.txt` (written by `analysis/paper_assets.py` from `data/p6_validation_configs.csv`) holds the measured numbers that no earlier report printed:
+  - the measured gap of the RF table to the exhaustive table (1.23/0.48% IB, 1.60/11.17% IPoIB);
+  - the two large IPoIB Alltoall losses, measured and as predicted by the sweep;
+  - how often 1-node tables run the default's own algorithm.
 
-## The "× slower" numbers, all IPoIB, Alltoall, 4 nodes × 16 PPN
+## The "× slower" numbers
 
-| In the paper | Compares | Sizes |
+Regrets above 100% are written as "N× the fastest time". For example, the IB-trained RF's 1700% Alltoall regret on IPoIB is written as 18.0×.
+
+| In the paper | Compares | Where |
 |---|---|---|
-| 227–825× | IB's best algorithm (linear-sync) vs the fastest on IPoIB (modified Bruck) | 128 B–2 KiB |
-| 198–708× | Open MPI's default (runs basic linear there) vs the fastest (modified Bruck) | 256 B–2 KiB |
-| 825× (conclusion) | the maximum of the first row | 128 B |
+| 825× | IB's best (linear-sync) vs the fastest IPoIB algorithm (modified Bruck) | sweep, IPoIB Alltoall 4×16, 128 B |
+| 12.2× / 18.0× | mean time over the fastest's, library default / IB-trained RF (regret 1118% / 1700%) | sweep, IPoIB Alltoall, all multi-node configs |
+| 8.4× / 7.7× | RF / exhaustive table vs default (both pick a linear algorithm) | measured, IPoIB Alltoall 2×16, 64 KiB, compute04+05 |
+| 7.6× (sweep 8.6×) | RF table (misprediction: linear) vs default | measured, IPoIB Alltoall 4×8, 256 KiB |
+| 13.6× / 6.9× | forced linear / linear-sync vs default on compute04+05; in the sweep on compute01+02 they were the two fastest | diag3 (job 35624), IPoIB Alltoall 2×16, 64 KiB |
+| 3.65× | largest measured gain of the RF table over the default | measured, IPoIB Alltoall 2×16, 256 B |
 
-## What was cut to fit 2 pages, and why
+## What was cut to fit 2 pages (task C), and why
 
-- **Transport table** (latency/bandwidth for IB, IPoIB, no flags, 8 sizes): reduced to one sentence in II(b) with 1 B latency and 4 MiB bandwidth, the two numbers that show the transports differ.
-- **Table I rows**: random choice and single best moved to the text (1.62×/1.60× over random; single best 12.3% on Alltoall); GB/KNN/SVM moved to one sentence in Q1 (our version of PML-MPI's Table II); oracle rows (always 100/0) dropped; node-split threshold and the IB exhaustive-table row dropped (the latter is "within 1 point" of the transferred RF, said in Q2); PML-MPI's gap-to-exhaustive in parentheses replaced by the 0.6–5.8% range in Q1. The full generated tables stay in `paper/tables/`.
-- **Figures**: one 4-panel Fig. 2 instead of four 2-panel figures. Kept: Allgather crossovers on IB (a), Alltoall selector comparison on IB (b), both at 4×16; where the best algorithm changes, both collectives (c); the Allgather learning curve (d). Dropped: the other collective of each old panel, the IPoIB versions of 2a/2b, the per-cell algorithm letters in 2c, the pooled-network curve and the Alltoall learning curve in 2d (log scale to 1700%; its key number, 8 configurations, is in the text).
-- **Text dropped entirely**: the reverse transport split (IPoIB → IB), RF feature importance, decidability by node count, per-size tables, the Open MPI 2.1.1 `openib` start-up bug workaround (documented in `cluster/README.md` and STATUS Phase 2), and PML-MPI's sample count.
-- **References**: Hunold et al. (CLUSTER 2020) and the Open MPI `coll/tuned` documentation entry were dropped with the sentences that cited them; the four kept are all from CLAUDE.md Section 9.
+- **Fig. 2**: the old 4-panel, two-column figure became a 2-panel, one-column figure.
+  - New (a): the *measured* IB Alltoall time of each table over the default's, at 4×8.
+  - Kept (b): where IB's best algorithm loses on IPoIB, simplified (no noise dots, row labels 2n/4n).
+  - Dropped: the old sweep panels (Allgather crossovers at 4×16 and sweep RF-vs-default at 4×16), now replaced by the measured panel; and the Allgather learning curve (old 2d). Its key numbers, 17 and 8 IPoIB configurations, are in Q2, and the panel is still produced by `analysis/analyze.py` as `paper/figs/fig2d.pdf`.
+- **Tables**: the separate Table I (sweep selectors) and Table II (transport split) were merged into one Table I with a "Measured" column.
+  - Dropped rows: one size threshold (its numbers are in Q3) and RF trained on both + network features ("within about 1 point" in Q2).
+  - The PML-MPI numbers moved into the text, in parentheses next to ours.
+  - GB is given in Q1. KNN/SVM are summarised as "lower, as in PML-MPI"; their numbers are in `data/p4a_report_ib.txt`.
+- **Text dropped**:
+  - the 227–825× and 198–708× ranges (only the 825× maximum is kept);
+  - the decidability detail (oracle spread, IPoIB 67.9/57.1%);
+  - random choice's factor as a table row (1.62×/1.60× is in Q1);
+  - the pooled RF's per-collective numbers.
+- **Kept on purpose**: the questions, the "What we did" sentence (reproduced / changed / added), the limitations paragraph, the deviations list and the AI-use acknowledgment.
 
-## Deviations stated in the paper
+## Deviations and losses stated in the paper
 
-Open MPI 2.1.1 instead of MVAPICH2 (Approach, Limitations); IB 3 repeats vs IPoIB 5 (II(a)); 8 nodes never free, so the node split tests on 4; compute00 has hyperthreading on (ranks on physical cores); memory bandwidth differs 29% between hosts; IPoIB Alltoall 4×16 used 10 timed iterations (Testbed).
+- **Library and repeats:** Open MPI 2.1.1 instead of MVAPICH2 (Intro, Limitations). IB 3 repeats vs IPoIB 5 (II(a)).
+- **Hosts:** 8 nodes were never free, so the node split tests on 4. compute00 (4-node sweep) and compute05 (2-node validation) have hyperthreading on. Validation hosts differ from the sweep's (default time ratio 0.97–0.99). Memory bandwidth differs 29% between hosts.
+- **Iterations:** IPoIB Alltoall at 4×16 used 10 timed iterations.
+- **4×16 not validated:** four clean nodes never became free (job 35619 cancelled).
+- **Where the tables lose to the default:**
+  - the two IPoIB Alltoall losses (8.4×/7.7× at 2×16, 64 KiB, a host effect; 7.6× at 4×8, 256 KiB, a misprediction);
+  - one node, where the rules lookup and a few misses make the RF's IB Allgather table 0.2–3.4% slower per layout.
+- **Node split:** no better than the default in sweep regret (that comes from 4×16), but 7.8% faster where measured (4×2–8, which the sweep predicted too).
 
-Not stated, for lack of space: the learning curve's 8- and 17-configuration points (Fig. 2d) use the RF's first grid point instead of a grid search (`data/p4b_report.txt`, B3).
+Not stated, for lack of space: the learning curve's 8- and 17-configuration points use the RF's first grid point instead of a grid search (`data/p4b_report.txt`, B3).
 
 ## Before submitting
 

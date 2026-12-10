@@ -29,7 +29,7 @@ MAP = ROOT / "paper" / "NUMBERS.tsv"
 
 # Strings removed before scanning for numbers: versions, names and labels, not results.
 NOT_DATA_STRINGS = [
-    "Open MPI 2.1.1", "OSU Micro-Benchmarks 7.5.3", "Claude Opus 5.5", "E5-2630 v4",
+    "Open MPI 2.1.1", "OSU Micro-Benchmarks 7.5.3", "Opus 5.5", "E5-2630 v4",
     "log$_2$", "70/30", "BT2024209", "3rd-year",
 ]
 # Small integers that are grid values, counts of things we chose, or labels:

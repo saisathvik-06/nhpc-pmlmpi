@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 12:35 (final-day task A **done**: V21 35597 + V4A 35613 = 504/504 launches OK; step 6 report final; 4×16 **not measured**: job 35619 never got its 4 clean nodes and was cancelled at 12:25 past the 11:30 cutoff; strays proven not ours, untouched. Next: paper.)_
+_Last updated: 2026-12-10 13:30 (final-day task C **done**: paper updated with the measured validation, 2 pages, `check_numbers.py` RESULT OK. Task A done before it: 504/504 launches OK, 4×16 not measured. Next: read the PDF, slides.)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -435,15 +435,43 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
       - IPoIB Alltoall 2n×16 at 64 KiB: (a) **8.4× slower** (+742.7%), (c) 7.7× (+673.4%). This is a host effect (diag3 above).
       - IPoIB Alltoall 4n×8 at 256 KiB: (a) 7.6× slower. Here the RF's out-of-fold choice (linear) was a misprediction that the Phase 3 sweep already showed to be 8.6× slower.
       - IB Allgather (a) +45.9% at 1n×4, 4 KiB. IB Alltoall (b) +68.4% at 4n×8, 64 KiB.
-  - **Measured vs predicted (from the Phase 3 sweep):** measured is at or slightly below predicted in every cell, e.g. IB Alltoall (a) 13.28 vs 13.76%, IPoIB Allgather (a) 1.96 vs 4.21%. Correlation of per-config log ratios is 0.72–0.99.
+  - **Measured vs predicted (from the Phase 3 sweep):** for tables (a) and (c), measured is at or below predicted in every cell, e.g. IB Alltoall (a) 13.28 vs 13.76%, IPoIB Allgather (a) 1.96 vs 4.21%. *Corrected 2026-12-10 (task C):* this does not hold for (b)/(b'). IPoIB Allgather (b) is 2.83 vs 1.95% predicted, (b') 1.15 vs 0.11%, and IB Alltoall (b') 8.03 vs 7.84%; IB Alltoall (b) matches exactly (7.85 vs 7.85%). Correlation of per-config log ratios is 0.72–0.99.
   - **IB Allgather gains are small.** At 1 node the tables are 0.2–3.4% *slower* than the default. Most of those configs run the same algorithm as the default, and section 4 of the report shows why: **the dynamic-rules path itself costs a median +0.02–0.03 µs per call** (table slower in 94–97% of same-algorithm configs under 2 µs, i.e. about 3% of a 0.6 µs intra-node call, and nothing measurable above 20 µs).
   - Default now vs Phase 3 (median ratio): IB 0.99/0.99, IPoIB 0.97/0.97. The 2-node runs on 04+05 are 3–8% faster than on 01+02, and the 4-node runs are within 2%.
   - **4×16 was not measured** (job 35619 never got four clean nodes and was cancelled at 12:25). The report header and the LaTeX note say so. Phase 3's IPoIB 4×16 Alltoall stall therefore has no measured validation.
   - In the LaTeX table, `%+.1f` gives (b) IB Alltoall +7.8 (report: +7.85) and (b) IPoIB Alltoall +41.4 (report: +41.45).
   - Cluster time for task A, final: about 1.65 h of the 3 h approved (V21 37 min, V4A 38 min, diag3 14 min, small jobs about 6 min; 35619 used none).
 
+### Final-day task C (2026-12-10): paper updated with the measured validation
+- **`paper/main.pdf`**: still exactly 2 pages (IEEEtran 10 pt, no text shrunk), no overfull boxes. Both pages rendered at 100–150 dpi and inspected: no overflow, no overlaps.
+  - Fig. 1 natural width is 251.9 pt, under the 252 pt column, so it isn't scaled and its text is 7 pt. Before this it was 271 pt and scaled to 93%, i.e. 6.5 pt.
+  - Fig. 2 is one column, 3.5 in wide, with all text at 7 pt.
+  - `py paper/check_numbers.py`: 71 rows, 281 numbers (122 distinct), **RESULT: OK**.
+- **What changed**:
+  - **Abstract, Q1 and conclusion** give the measured speedup of Open MPI with the RF table over its default: 1.0/13.3% IB, 2.0/40.6% IPoIB, within 1.2/0.5% of the exhaustive table (IB). They compare it with PML-MPI's 6.3/2.5% and its 6% bound.
+  - **Q1** also has the sweep's 12.2% (the default never uses linear-sync, the fastest Alltoall in 112 of 252 configs) and the losses with their causes:
+    - 8.4×/7.7× at IPoIB Alltoall 2×16, 64 KiB: a host effect;
+    - 7.6× at 4×8, 256 KiB: an RF misprediction, 8.6× in the sweep;
+    - 1 node: the rules lookup (0.02–0.03 µs, about 3% of a sub-2 µs call) plus a few misses make the IB Allgather table 0.2–3.4% slower per layout.
+  - **Layouts** are spelled out wherever measured numbers appear: IB 1–2 nodes × PPN 2–16 and 4 × 2–8; IPoIB 2 × 2–16 and 4 × 2–8. One line says 4×16 wasn't validated because four clean nodes never became free.
+  - **Node split reconciled:** the sweep regret (no better than the default) is dominated by 4×16, where the node-split RF's mean speedup is −8.8%. At 4 × PPN 2–8 the sweep predicts +7.85%, which is exactly what was measured. The scale-feature attempt is one sentence: 4-node IB Alltoall regret only fell to 8.92%, IPoIB got worse, and IB random-split regret rose from 1.28 to 2.96%.
+  - **Q2 node-pair finding** (diag3): at 2×16, 64 KiB, linear-sync and linear were the two fastest IPoIB Alltoall algorithms on compute01/02 in the sweep (7323/7375 µs vs the default's 9814), but 6.9×/13.6× slower than the default on compute04/05.
+  - **One Table I** (sweep accuracy, regret, measured speedup) replaces the two tables. Huge regrets are written as "× the fastest time": default 12.2×, IB-trained RF 18.0× (formerly 1118% / 1700%).
+  - **Fig. 2** now has 2 panels: (a) measured IB Alltoall at 4×8 for each table over the default; (b) the simplified sweep slowdown map. The old sweep panels and the learning curve were dropped; the learning curve is still in `paper/figs/fig2d.pdf`.
+  - **"What we did" sentence** at the end of the Introduction: what was reproduced, changed and added.
+  - **`paper/README.md`** has the full cut list, the "× slower" table and the deviations.
+- **Reviewer pass: mismatches found and fixed:**
+  - The node-pair sentence first said forced *linear* was the fastest at 2×16, 64 KiB in the sweep. The fastest was linear-sync (7323 µs), with linear 0.7% behind. Fixed to "linear and linear-sync".
+  - "Random-split regret rose" with scale features is true only on IB; on IPoIB it fell (Allgather 1.02 → 0.67%, Alltoall RF 6.10 → 4.69%). Now says "IB random-split regret rose".
+  - The 1-node slowdown was first attributed to the rules lookup alone. The exhaustive table is faster than the RF table at 1n × 8/16 (+1.37/+1.51 vs −0.16/−0.63%), so misses contribute too. Now says "the rules lookup … and some misses".
+  - The STATUS claim "measured ≤ predicted in every cell" is false for (b)/(b'). Corrected in the task A section above.
+  - Hardware: the paper already had Connect-IB `mlx5_0`, 4X QDR, 40 Gb/s and 125.6 GiB, matching `data/features.json` and `CLUSTER_FACTS.md`. CLAUDE.md's old ConnectX-3/FDR10 never appeared in the paper.
+  - compute05 has hyperthreading on, so the two node pairs are **not** identical in every PML-MPI feature (the thread count differs). The paper says "same CPU model, HCA, link and `ib0` settings", and the Testbed lists compute05's hyperthreading.
+- `data/p7_paper_numbers.txt` (new, from `analysis/paper_assets.py`) has the measured gap to exhaustive (1.23/0.48% IB, 1.60/11.17% IPoIB; 6.45% without the 4×8 256 KiB miss), the two losses, and the 1-node same-algorithm counts. `data/p5_paper_numbers.txt` is unchanged.
+- No bibtex: the four references are an inline `thebibliography`.
+
 ## Next (Phase 6: review, Phase 7: slides)
-0. ~~Task A step 6~~ **Done (12:30).** Put the measured validation into the paper: `paper/tables/table_p6_validation.tex`, `paper/figs/fig_p6_validation.pdf` (4×8), numbers from `data/p6_validation_report.txt`. State that 4×16 wasn't measured, and the IPoIB 2×16 host effect.
+0. ~~Task A step 6~~ **Done (12:30).** ~~Put the measured validation into the paper~~ **Done in task C (13:30).**
 1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
 2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.
 3. README for the repository and final tidy-up (Phase 7 / buffer day).

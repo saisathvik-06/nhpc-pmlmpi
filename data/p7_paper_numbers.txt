@@ -1,0 +1,20 @@
+Phase 7 derived numbers from the measured validation (analysis/paper_assets.py)
+Input: data/p6_validation_configs.csv (jobs 35597 + 35613; layouts IB 1n/2n x PPN 2-16 and 4n x PPN 2-8, IPoIB 2n x PPN 2-16 and 4n x PPN 2-8; 4n x 16 not measured)
+
+== Measured gap of the RF table (a) to the exhaustive table (c) ==
+   mean over configs of t(a)/t(c) - 1 (PML-MPI's 'slowdown vs exhaustive tuning')
+  ib    allgather n=231  mean +1.23%  median +0.00%  max 1.44x at 1n x 4, 4096 B
+  ib    alltoall  n=231  mean +0.48%  median +0.00%  max 1.45x at 4n x 8, 16384 B
+  ipoib allgather n=147  mean +1.60%  median +1.06%  max 1.23x at 2n x 2, 32768 B
+  ipoib alltoall  n=147  mean +11.17%  median +0.75%  max 7.99x at 4n x 8, 262144 B
+        without that one config: mean +6.45% (n=146)
+
+== The two large losses (IPoIB Alltoall) ==
+  4n x 8, 262144 B: RF (a) picks linear, exhaustive (c) pairwise; measured t(a)/t(default) 7.63x, t(c)/t(default) 0.95x; Phase 3 sweep (other hosts) t(a)/t(default) 8.58x
+  2n x 16, 65536 B: RF (a) picks linear, exhaustive (c) linear_sync; measured t(a)/t(default) 8.43x, t(c)/t(default) 7.73x; Phase 3 sweep (other hosts) t(a)/t(default) 0.75x
+
+== 1-node IB configs: how often the table runs the default's own algorithm ==
+  allgather oof: same algorithm as the default's fixed rule in 56 of 84
+  allgather exh: same algorithm as the default's fixed rule in 58 of 84
+  alltoall  oof: same algorithm as the default's fixed rule in 22 of 84
+  alltoall  exh: same algorithm as the default's fixed rule in 21 of 84

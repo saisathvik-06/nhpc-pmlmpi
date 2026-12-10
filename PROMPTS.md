@@ -154,3 +154,23 @@ Produced: job 35619 (4x16 with GATE_DEADLINE 11:30), STATUS decision-log entry a
 ## P17. 2026-12-10 12:24, status check and final step 6
 "Status check before I move to the paper. (1) Did 4x16 job 35619 ever run? If it's still queued, cancel it (we're past the cutoff) and record that 4x16 wasn't measured because 4 clean nodes never became free. If it ran, update the report, figure and table with it. (2) What was the latest p6_validate.py change and why? (3) Make sure data/p6_validation_report.txt, the figure and the table are final, update STATUS.md, commit and push. Then give me a 5-line summary."
 Produced: job 35619 cancelled (never started); `analysis/p6_validate.py` lists layouts with no validation data (`--why-missing`) and section 3 shows the figure layout; final `data/p6_validation_report.txt` and `paper/tables/table_p6_validation.tex` (numbers unchanged from v1, figure byte-identical); STATUS decision-log entries.
+
+
+## P18. 2026-12-10 12:52, final-day task C (paper update with the measured validation)
+
+> Final-day task C: update the 2-page paper in paper/. Read STATUS.md, data/p6_validation_report.txt, data/p4a_report_ib.txt and data/p4b_report.txt first. Deadline tonight 11 PM, so finish in one go.
+>
+> 1. Add the measured results from task A: measured speedup of the RF-tuned Open MPI over the default (and the exhaustive table as the upper bound), for both collectives and both transports. Make them prominent: the abstract, Q1 and the conclusion must state the measured speedups over Open MPI's default and how they compare with PML-MPI's 6.3%/2.5% speedup and its 6% gap to exhaustive tuning. Also mention the 12.2% Alltoall result from the sweep and why (the default never uses linear_sync). State plainly where we do not beat the default (the two large losses and the small 1-node rules-file overhead), with their causes.
+> 2. The measured validation covers layouts from 1x2 to 4x8 only; 4x16 was not measured because four clean nodes never became free. Say this in one line, and describe the layouts precisely wherever measured numbers appear.
+> 3. Node split: reconcile the results so the paper doesn't contradict itself. The Phase 4a regret analysis (which includes 4x16) said the node-split RF is no better than the default on 4-node Alltoall, while the measured node-split table gives +7.8% on IB Alltoall at 4 nodes with PPN 2-8. Explain the difference in one sentence. Also state in one sentence that we tried scale features (data volume) to fix the node split and they did not help (and hurt random-split regret).
+> 4. In Q2, briefly add the node-pair finding: the best IPoIB algorithm at 64 KiB differed between two node pairs with identical hardware features. It supports the "link speed is not enough" argument.
+> 5. Keep it to 2 pages. Make room by merging or dropping the least important panel (for example Fig. 2a), not by shrinking text below the IEEEtran size.
+> 6. Readability: all figure text must be readable when printed (at least about 7 pt at final size); simplify Fig. 2c if needed. Write huge regrets as "x times slower" (e.g. "18x") instead of "1700%", with the meaning clear.
+> 7. Check every hardware detail against data/features.json and CLUSTER_FACTS.md (HCA model mlx5_0 Connect-IB vs mlx4_0 ConnectX-3, link rate QDR vs FDR10, memory) and fix the text and Fig. 1 to match what the compute nodes actually report.
+> 8. Make "what we did" explicit, like the HiPC sample: one sentence near the end of the Introduction listing what was reproduced, what was changed, and what is new (the transport test, the measured tuned-library validation).
+> 9. Strict reviewer pass: check every number in the paper against data/ and list any mismatch you fixed. Check that every claim is backed by data and that limitations and deviations are stated.
+> 10. Compile with pdflatex/bibtex, confirm at most 2 pages, render both pages to images and inspect them for overflow, tiny text and overlaps; fix and recompile.
+>
+> Log this prompt, update STATUS.md, commit and push. Tell me the PDF path.
+
+Produced: revised `paper/main.tex` / `paper/main.pdf` (2 pages; measured speedups in the abstract, Q1 and conclusion; one merged Table I with a Measured column; 2-panel one-column Fig. 2 at 7 pt; Fig. 1 unscaled at 7 pt; node-split reconciliation, scale-feature sentence, node-pair finding, "what we did" sentence); `analysis/paper_assets.py` (new Fig. 2, `data/p7_paper_numbers.txt`); rebuilt `paper/NUMBERS.tsv` (71 rows, `check_numbers.py` RESULT OK); `paper/README.md` (cut list, "x slower" table, deviations); STATUS task C section with the mismatches fixed.
