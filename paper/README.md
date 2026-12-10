@@ -12,7 +12,7 @@ pdflatex main.tex
 py check_numbers.py              # every number in main.tex traced to data/ (must print RESULT: OK)
 ```
 
-Built with MiKTeX 25.12 (pdfTeX 4.23) on the laptop. Fig. 1 is TikZ inside `main.tex`. Its natural width is 251.9 pt, under the 252 pt column, so `\resizebox` doesn't shrink it and its `\scriptsize` text prints at 7 pt. Fig. 2 is drawn 3.5 in wide (one column) with all text at 7 pt, so it isn't scaled either.
+Built with MiKTeX 25.12 (pdfTeX 4.23) on the laptop. Fig. 1 is TikZ inside `main.tex`. Its natural width is 251.9 pt, under the 252 pt column, so `\resizebox` doesn't shrink it and its `\scriptsize` text prints at 7 pt. Fig. 2 is a `figure*` drawn exactly 516 pt (the text width) wide with all text at 7 pt, so it isn't scaled either (`fig2.png` is a 200 dpi preview).
 
 ## Where the numbers come from
 
@@ -44,6 +44,15 @@ Regrets above 100% are written as "N× the fastest time". For example, the IB-tr
 
 ## What was cut to fit 2 pages (task C), and why
 
+- **Fig. 2, final (fig4 revision, 2026-12-10 evening):** one full-width `figure*` at the top of page 2 with four panels in a row, shaped like the HiPC model paper's figure.
+  - (a) the measured speedup bars (same data, red per-layout dots kept);
+  - (b) IB Alltoall at 4×8 from the sweep (`data/p4a_configs_ib.csv`): each forced algorithm's time over the fastest per size, with the default dashed (named in the caption);
+  - (c) the IB-best-kept-on-IPoIB map; the collective is now the left tick label and 2n/4n is on the right, since the two rotated names no longer fit the shorter panel;
+  - (d) the IPoIB Allgather learning curve (`data/p4b_lc.csv`, RF trained on IPoIB, mean over 10 seeds with a quartile band) against the IB-trained RF and the default (`data/p4b_runs.csv`).
+  - The legends of (b) and (d) sit inside the axes; those of (a) and (c) are one row each below.
+  - Making room took about 15 column lines. Q1 and the node-split paragraph were merged, and four duplicate mentions were dropped: the conclusion's exhaustive 13.7/2.1% and PML-MPI 2.5/6.3%, Q1's "PML-MPI: within 6%", and the Limitations line "Measured runs reach 4×8" (the Testbed and conclusion still say it). Every other cut is wording only. Every number of the earlier text is still in the paper.
+  - NUMBERS.tsv: 19 rows got the new paper text, with unchanged sources. Table I now floats to page 1, under Fig. 1.
+  - The task C notes below describe the earlier 2-panel, one-column version.
 - **Fig. 2**: the old 4-panel, two-column figure became a 2-panel, one-column figure.
   - New (a), revised after task C: a bar chart of the *measured* mean speedup over Open MPI's default for the RF held-out table and the exhaustive table, in four groups (IB/IPoIB × Allgather/Alltoall).
     - The value is printed on each bar: rotated, above the bar and its dots; inside the bar for IPoIB Alltoall, where it fits below every dot.

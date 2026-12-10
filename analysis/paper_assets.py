@@ -113,13 +113,14 @@ def panel_bars(ax, val, fig):
     ax.set_xticks(range(len(BAR_GROUPS)))
     ax.set_xticklabels([g[2] for g in BAR_GROUPS], linespacing=1.0)
     ax.tick_params(axis="x", length=0, pad=2)
-    ax.set_ylabel("Measured speedup\nover default (%)", labelpad=1, linespacing=1.0)
+    ax.set_ylabel("Speedup over\ndefault (%)", labelpad=1, linespacing=1.0)
     ax.set_title("(a) Tuned Open MPI, measured", loc="left")
     handles = [Patch(facecolor=c, edgecolor="none", label=l) for _, l, c, _ in BAR_SERIES]
     handles += [Line2D([], [], ls="none", marker="o", markersize=2.6, markerfacecolor=f,
                        markeredgecolor=A.INK, markeredgewidth=0.5, label=l)
                 for f, l in (("white", "per layout"), (LOSE, "layout slower"))]
-    ax.legend(handles=handles, ncol=2, **{**LEG, "handlelength": 1.0, "handleheight": 0.9})
+    ax.legend(handles=handles, ncol=4, **{**LEG, "handlelength": 1.0, "handleheight": 0.9,
+                                          "loc": "upper left", "columnspacing": 0.8})
 
 
 def panel_c(ax, pairs):
@@ -141,11 +142,15 @@ def panel_c(ax, pairs):
                   norm=norm, edgecolors="white", linewidth=0.5)
     ax.set_xlim(0, len(sizes))
     ax.set_ylim(len(rows), 0)
-    # 16 rows are too dense to label one by one at this height: label each block of
-    # four rows (PPN 2, 4, 8, 16 from top to bottom) with its node count.
+    # 16 rows are too dense to label one by one at this height: the collective is the
+    # tick label on the left (horizontal; rotated, the two names would not fit in the
+    # height), and each block of four rows (PPN 2, 4, 8, 16 from top to bottom) gets its
+    # node count on the right.
     assert labels == ["%d×%d" % (n, p) for _ in A.COLLS for n in (2, 4) for p in (2, 4, 8, 16)]
-    ax.set_yticks([2, 6, 10, 14])
-    ax.set_yticklabels(["2n", "4n"] * 2)
+    ax.set_yticks([4, 12])
+    ax.set_yticklabels(["Allgather", "Alltoall"])
+    for y, lab in zip([2, 6, 10, 14], ["2n", "4n"] * 2):
+        ax.text(len(sizes) + 0.3, y, lab, va="center", ha="left", fontsize=FS, color=A.INK2)
     tick_idx = [0, 4, 8, 12, 16, 20]
     ax.set_xticks(np.array(tick_idx) + .5)
     ax.set_xticklabels([A.size_labels(sizes)[i] for i in tick_idx])
@@ -155,40 +160,106 @@ def panel_c(ax, pairs):
     for yb in (4, 12):
         ax.axhline(yb, color=A.INK2, lw=0.35)
     ax.axhline(8, color=A.INK, lw=0.8)
-    ax.text(len(sizes) + 0.3, 4, "Allgather", rotation=-90, va="center", ha="left",
-            fontsize=FS)
-    ax.text(len(sizes) + 0.3, 12, "Alltoall", rotation=-90, va="center", ha="left",
-            fontsize=FS)
     # rows within each block: PPN 2, 4, 8, 16 from top to bottom (said in the caption)
     ax.set_xlabel("Message size (bytes)", labelpad=1)
     ax.set_title("(b) IB's best kept on IPoIB", loc="left")
     handles = [Patch(facecolor=c, edgecolor="none", label=l)
                for c, l in zip(C_COLORS, C_LABELS)]
-    ax.legend(handles=handles, ncol=2, **{**LEG, "handlelength": 1.0, "handleheight": 0.9})
+    ax.legend(handles=handles, ncol=4, **{**LEG, "handlelength": 1.0, "handleheight": 0.9,
+                                          "columnspacing": 0.7})
 
 
-def fig2(val, pairs, path):
-    """One column wide: (a) measured mean speedup of the RF held-out and exhaustive tables
-    over the default, (b) where IB's best fails on IPoIB.
-    The learning curve (old panel d) is cut for space; analyze.py --part-b still writes it
-    to paper/figs/fig2d.pdf, and the paper quotes its key numbers in the text."""
+# Fig. 2b: IB Alltoall at 4 x 8 (the largest measured layout), time of each forced
+# algorithm and of the default over the fastest forced one, per message size (sweep).
+ALG_B = [("linear", "Linear"), ("modified_bruck", "Mod. Bruck"), ("pairwise", "Pairwise"),
+         ("linear_sync", "Linear sync")]
+
+
+def panel_algs(ax, cfg_ib, nodes=4, ppn=8):
+    """(b) Why the choice matters: sweep, IB Alltoall, nodes x ppn."""
+    d = cfg_ib[(cfg_ib.collective == "alltoall") & (cfg_ib.nodes == nodes)
+               & (cfg_ib.ppn == ppn)].sort_values("msg_bytes")
+    assert len(d) == 21
+    for k, (a, lab) in enumerate(ALG_B):
+        ax.plot(d.msg_bytes, d["t:" + a] / d.t_oracle, color=A.SLOTS[k], marker=A.MARKERS[k],
+                markersize=2.2, markeredgewidth=0, lw=0.9, label=lab)
+    ax.plot(d.msg_bytes, d.t_default / d.t_oracle, color=A.INK, ls="--", lw=0.9,
+            label="_default")   # named in the caption ("dashed: default")
+    A.size_axis(ax)
+    ax.set_xlabel("Message size (bytes)", labelpad=1)
+    ax.set_yscale("log")
+    ax.set_ylim(0.9, 14)
+    ax.yaxis.set_major_locator(FixedLocator([1, 2, 3]))
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: "%g" % v))
+    ax.set_ylabel("Time / fastest", labelpad=1)
+    ax.set_title("(b) IB Alltoall, 4×8, sweep", loc="left")
+    # inside, in the empty band above the curves (all below 3.8)
+    ax.legend(ncol=2, **{**LEG, "handlelength": 1.1, "columnspacing": 0.5,
+                         "loc": "upper left", "bbox_to_anchor": (-0.02, 1.02)})
+
+
+def panel_lc(ax, lc, S_b, coll="allgather"):
+    """(d) Learning curve on IPoIB (sweep, 2-4 nodes): RF trained on n IPoIB configs vs
+    the IB-trained RF (no IPoIB samples) and the default. Mean over the 10 seeds."""
+    g = lc[(lc.collective == coll) & (lc.selector == "RF local")]
+    h = g.groupby("n_target").regret_mean
+    n = h.mean().index.to_numpy()
+    ax.fill_between(n, h.quantile(.25).to_numpy(), h.quantile(.75).to_numpy(),
+                    color=A.SLOTS[0], alpha=.15, lw=0)
+    ax.plot(n, h.mean().to_numpy(), color=A.SLOTS[0], marker="o", markersize=2.6,
+            markeredgewidth=0, lw=1.1, label="IPoIB-trained RF")
+    sp = "ib->ipoib"
+    ax.axhline(S_b[(sp, coll, "RF transfer")]["regret_mean"], color=A.SLOTS[1], ls="--",
+               lw=1.1, label="IB-trained RF")
+    ax.axhline(S_b[(sp, coll, "Default")]["regret_mean"], color=A.INK, ls=":", lw=1.1,
+               label="Default")
+    ax.set_xscale("log")
+    ax.xaxis.set_major_locator(FixedLocator(n))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: "%d" % round(v)))
+    ax.set_ylim(0, 31)
+    ax.yaxis.set_major_locator(FixedLocator([0, 10, 20, 30]))
+    ax.grid(True, which="major", color=A.GRID, linewidth=0.5)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("IPoIB training configurations", labelpad=1)
+    ax.set_ylabel("Mean regret (%)", labelpad=1)
+    ax.set_title("(d) IPoIB Allgather, sweep", loc="left")
+    ax.legend(ncol=1, **{**LEG, "handlelength": 1.8, "loc": "upper right",
+                         "bbox_to_anchor": (1.0, 1.0)})
+
+
+def fig2(val, pairs, cfg_ib, lc, S_b, path):
+    """Full text width (516 pt = 7.14 in, figure* in the paper), four panels in a row, all text
+    7 pt: (a) measured mean speedup of the RF held-out and exhaustive tables over the
+    default; (b) IB Alltoall at 4 x 8, each algorithm over the fastest per size;
+    (c) where IB's best fails on IPoIB; (d) the IPoIB Allgather learning curve."""
     A.setup_mpl()
     plt.rcParams.update({"axes.titlesize": FS, "font.size": FS, "axes.labelsize": FS,
                          "xtick.labelsize": FS, "ytick.labelsize": FS, "legend.fontsize": FS})
-    h = 1.56
-    fig = plt.figure(figsize=(3.5, h))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1], left=0.15, right=0.955,
-                          top=0.90, bottom=0.40, wspace=0.22)
-    axes = [fig.add_subplot(gs[0, i]) for i in range(2)]
+    w, h = 516 / 72.27, 1.25        # exactly \textwidth (516 pt), so LaTeX does not scale it
+    fig = plt.figure(figsize=(w, h))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1.42, 1, 0.92, 1], left=0.052, right=0.995,
+                          top=1 - 0.145 / h, bottom=0.465 / h, wspace=0.38)
+    axes = [fig.add_subplot(gs[0, i]) for i in range(4)]
     panel_bars(axes[0], val, fig)
-    panel_c(axes[1], pairs)
-    # Both legends start at the same height, 0.31 in below the axes (tick labels and
-    # x label sit in between), centred under their panel.
-    for ax in axes:
-        pos = ax.get_position()
-        ax.get_legend().set_bbox_to_anchor((pos.x0 + pos.width / 2, pos.y0 - 0.31 / h),
-                                           transform=fig.transFigure)
+    axes[0].set_title("(a) Tuned Open MPI, measured", loc="left")
+    panel_algs(axes[1], cfg_ib)
+    panel_c(axes[2], pairs)
+    axes[2].set_title("(c) IB's best kept on IPoIB, sweep", loc="left")
+    panel_lc(axes[3], lc, S_b)
+    # Legends of (b) and (d) sit inside their axes, in empty space. Those of (a) and (c)
+    # are one row each, 0.31 in below the axes (under the tick and x labels): (a)'s starts
+    # at its axes' left edge and runs on under (b), which has no legend below; (c)'s is
+    # centred under (c).
+    pos = axes[0].get_position()
+    axes[0].get_legend().set_bbox_to_anchor((pos.x0 - 0.01, pos.y0 - 0.31 / h),
+                                            transform=fig.transFigure)
+    pos = axes[2].get_position()
+    axes[2].get_legend().set_bbox_to_anchor((pos.x0 + pos.width / 2, pos.y0 - 0.31 / h),
+                                            transform=fig.transFigure)
     A.save_fig(fig, path)
+    fig.savefig(str(path).replace(".pdf", ".png"), dpi=200)
     plt.close(fig)
 
 
@@ -297,8 +368,10 @@ def main():
     cfg_ipoib = pd.read_csv(DATA / "p4a_configs_ipoib.csv")
     pairs = pd.read_csv(DATA / "p4b_pairs.csv")
     val = pd.read_csv(DATA / "p6_validation_configs.csv")
+    lc = pd.read_csv(DATA / "p4b_lc.csv")
+    S_b = A.summarize(pd.read_csv(DATA / "p4b_runs.csv"))
     assert (pred_ib[A.KEY].to_numpy() == cfg_ib[A.KEY].to_numpy()).all()
-    fig2(val, pairs, FIGS / "fig2.pdf")
+    fig2(val, pairs, cfg_ib, lc, S_b, FIGS / "fig2.pdf")
     txt = derived_numbers(cfg_ipoib, pairs)
     (DATA / "p5_paper_numbers.txt").write_text(txt, encoding="utf-8")
     txt7 = validation_numbers(val)

@@ -181,3 +181,18 @@ Produced: revised `paper/main.tex` / `paper/main.pdf` (2 pages; measured speedup
 > One revision to the paper: replace Fig. 2(a) with a bar chart of the measured mean speedup over the Open MPI default, for the RF held-out table and the exhaustive table, in four groups (IB Allgather, IB Alltoall, IPoIB Allgather, IPoIB Alltoall). Print the value on each bar, and show the per-layout spread with small dots or whiskers so the losing layouts remain visible. Y-axis: "Measured speedup over default (%)". Keep all figure text at 7 pt or larger and the paper at 2 pages. Update the Fig. 2 caption and every text reference to Fig. 2a; reword sentences that relied on the old panel (e.g. "at 4x8 its misses cost 26-68% (Fig. 2a)") so they still make sense. Rerun the number check, compile, render both pages and inspect them, then commit and push.
 
 Produced: `analysis/paper_assets.py` (`panel_bars`, `measured_speedups`, the "Fig. 2a data" section in `data/p7_paper_numbers.txt`, panel widths 1.45:1, panel (b) legend "> 2×"); new `paper/figs/fig2.pdf`; `paper/main.tex` (new caption, node-split sentence without the figure reference, Q1 counts the losing layouts, trims to stay at 2 pages); `paper/NUMBERS.tsv` (71 rows, RESULT OK); `paper/README.md`; STATUS task C revision note.
+
+## P20. 2026-12-10 18:13, full-width four-panel Fig. 2 (branch fig4)
+
+> Optional paper revision, with a hard limit of 45 minutes. First copy paper/main.pdf to paper/main_safe.pdf and create a git branch "fig4" for this work; do not touch video/ or demo/ (another session is working there).
+>
+> Goal: make the paper look closer to refs/hipc-model-paper.pdf, which has a full-width four-panel figure on page 2. Replace the current Fig. 2 with ONE full-width figure (figure*) at the top of page 2, with four colourful panels in a row, all text at 7 pt or larger:
+> (a) measured speedup bars over the Open MPI default (current Fig. 2a, keep the red per-layout dots);
+> (b) IB Alltoall at 4x8: each forced algorithm's time relative to the fastest vs message size, plus the default (shows why algorithm choice matters);
+> (c) the IB-best-kept-on-IPoIB heatmap (current Fig. 2b);
+> (d) the learning curve: regret on IPoIB vs number of IPoIB training configurations, RF trained on IPoIB vs RF trained on IB vs default.
+> Use only existing data. Update captions and every text reference. The paper must stay at exactly 2 pages with no overfull boxes and no text below the IEEEtran size; trim wording if needed but keep every key number and every stated loss.
+>
+> If after 45 minutes it does not fit cleanly, stop, switch back to main, and tell me it didn't fit; the current paper stays final. If it fits: rerun the number check, render both pages and inspect them, merge into main, commit and push, and tell me.
+
+Produced: `analysis/paper_assets.py` (`fig2` now a 516 pt `figure*` with `panel_algs` and `panel_lc`, plus a PNG preview); new `paper/figs/fig2.pdf`/`fig2.png`; `paper/main.tex` (figure*, new caption, Fig. 2b/2c/2d references, wording trims, Q1 and node split merged); `paper/NUMBERS.tsv` (19 paper_text rows updated, RESULT OK); `paper/README.md`; STATUS revision note.

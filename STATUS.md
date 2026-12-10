@@ -476,6 +476,12 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
     - Q1 now counts every losing layout (red dots), not only the 1-node ones. IPoIB Allgather at 2×2 and 2×8 and IB Alltoall at 1×2 also lose, by at most 3.4%, which the text had not mentioned.
   - To stay at 2 pages, wording was trimmed in the Limitation-of-the-state-of-the-art, Testbed, Q1 and Q2 paragraphs and the Table I footnote. No number or claim was removed; "(TCP stalls at 4×16)" left the footnote and stays in Q2.
   - The figure data is in `data/p7_paper_numbers.txt` ("Fig. 2a data"). NUMBERS.tsv has 71 rows; check RESULT OK. Both pages rendered at 150 dpi: no overflow, no overlaps, no overfull boxes.
+- **Revision (18:35, branch `fig4`, merged): Fig. 2 is one full-width four-panel `figure*` at the top of page 2.**
+  - Panels: (a) the measured speedup bars; (b) IB Alltoall 4×8, each algorithm over the fastest per size, default dashed (sweep); (c) the IB-best-on-IPoIB map; (d) the IPoIB Allgather learning curve vs the IB-trained RF and the default.
+  - Only existing data (`p6_validation_configs.csv`, `p4a_configs_ib.csv`, `p4b_pairs.csv`, `p4b_lc.csv`, `p4b_runs.csv`).
+  - Every figure text is 7 pt (checked on all 49 text objects), and the figure is exactly 516 pt wide, so it is not scaled.
+  - Still 2 pages, no overfull boxes; the one underfull line is the old one. Every earlier number is still in the paper; only duplicates were dropped (see `paper/README.md`). NUMBERS.tsv: 71 rows, RESULT OK.
+  - `paper/main_safe.pdf` (local, not committed) is the 2-panel version from before this revision.
 
 ## Next (Phase 6: review, Phase 7: slides)
 0. ~~Task A step 6~~ **Done (12:30).** ~~Put the measured validation into the paper~~ **Done in task C (13:30).**
