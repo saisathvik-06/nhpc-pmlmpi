@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 14:10 (Fig. 2a revised: measured mean-speedup bar chart with per-layout dots; paper still 2 pages, `check_numbers.py` RESULT OK. Task C and task A done. Next: read the PDF, slides.)_
+_Last updated: 2026-12-10 19:20 (task D done: video guide, slides, background notes, Q&A, live demo tested (13 s). Paper unchanged. Next: rehearse and record the video, upload, submit.)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -483,11 +483,26 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - Still 2 pages, no overfull boxes; the one underfull line is the old one. Every earlier number is still in the paper; only duplicates were dropped (see `paper/README.md`). NUMBERS.tsv: 71 rows, RESULT OK.
   - `paper/main_safe.pdf` (local, not committed) is the 2-panel version from before this revision.
 
-## Next (Phase 6: review, Phase 7: slides)
-0. ~~Task A step 6~~ **Done (12:30).** ~~Put the measured validation into the paper~~ **Done in task C (13:30).**
-1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
-2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.
-3. README for the repository and final tidy-up (Phase 7 / buffer day).
+### Final-day task D (2026-12-10): video materials and live demo
+- **Live demo** `demo/run_demo.ps1` (VS Code PowerShell terminal). Over `ssh nhpc` it picks two free nodes among compute04/05/06 and submits a 2-node, 2-minute, `place=excl` job (`cluster/demo/demo.pbs.in`, via `cluster/demo/demo_remote.sh`). The job runs `clean_gate`, then IB Alltoall on 2 nodes x 8 PPN, 1 B to 8 KiB, default vs `cluster/rules/oof/ib_n2_p8.rules` (the validation file), 3 repeats each, interleaved (`cluster/plans/demo_ib_n2_p8.txt`). The laptop copies the log to `demo/out/` and prints the table (`demo/demo_table.py`, which reuses `parse_omb.blocks` and `make_rules.read_rules/lookup`).
+  - Why this configuration: in validation (job 35597) every repeat of the table beat every repeat of the default at 1 B to 256 B and 4 to 8 KiB (1.14x to 1.63x); 512 B to 2 KiB is within 1% (same or equivalent algorithm). At 16 KiB the table loses (0.85x); the printout says so. The Phase 3 sweep on compute01+02 predicted the same speedups, so the win does not depend on the host pair.
+  - **Tests (cluster time about 1 min in all):**
+    - Job 35999 (compute05+06): 13 s end to end; 1.32x to 1.62x at 1 to 128 B, within 0.03x of validation at every size.
+    - Job 36000 (compute02+03): the clean check found `pmi_proxy`=6 on each (busy_procs 6 and 16), so the job ran no benchmark. The other user's strays are still there at 18:53 master time. After this, compute01/02/03 were dropped from the demo's automatic choice. compute05+06 were busy at that moment only because of our own job 35999's exit lag (about 3 min).
+    - Job 36001 (compute05+06), final script: 13 s; 1.30x to 1.61x at 1 to 128 B.
+  - The fallback `demo/show_saved.py` prints the same table from `data/p6v_ib.csv` (job 35597) in about 1 s. It was tested, and so were the "node busy" path (`-Hosts compute04,compute05` while compute04 was taken) and the "not clean" path (job 36000). If PBS keeps the job queued for more than 20 s, the script cancels its own job.
+  - Windows PowerShell 5.1 strips embedded double quotes from native arguments, which broke an inline `ssh` command during testing. Hence the plain-word subcommands of `demo_remote.sh`. The execution policy is RemoteSigned (CurrentUser), so the local script runs as is.
+- **`video/RECORDING_GUIDE.md`**: "Before you hit record" checklist, 16 timed steps (TIME / DO / SAY / NOTE), fallbacks, "After recording", and a source for every spoken number. SAY text is 626 words, about 4:28 at 140 words a minute, ending at about 4:48 with window switches. The code-tour line numbers were checked against the current files: `bench_lib.sh` 206–213, 232–233, 353–358; `parse_omb.py` 96–117; `analyze.py` 140–157, 248–261; `make_rules.py` 90–100; `ib_n2_p8.rules` 14–23.
+- **`video/slides.tex` → `video/slides.pdf`**: 5 beamer slides (16:9, 11 pt): title; problem, PML-MPI and the gap; key results (+13.3%, +40.6%, 0.5%, 47.9%) with `paper/figs/fig2.pdf`; challenges and solutions; conclusion and future work. No overfull boxes; all 5 pages were rendered and inspected.
+- **`video/background_notes.md`** (plain-words explanations of every concept, incl. why linear sync can beat modified Bruck, hedged: Open MPI's `coll_base_alltoall.c` shows basic linear and linear sync use the same staggered order, but basic linear creates and frees persistent requests on every call; not profiled) and **`video/qa_cheatsheet.md`** (10 hard questions plus spares).
+- `paper/` untouched.
+
+## Next
+0. ~~Task A step 6~~ **Done (12:30).** ~~Put the measured validation into the paper~~ **Done in task C (13:30).** ~~Video materials~~ **Done in task D (19:20).**
+1. Rehearse with `video/RECORDING_GUIDE.md` and a timer, test the demo once at least 10 minutes before recording, then record (at most 5:00), upload to Google Drive with "Anyone with the link" sharing, and test the link in an incognito window.
+2. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
+3. Class talk (explained for a 10th-standard audience): `video/slides.pdf` is a starting point; the old two-collective figures in `paper/figs/` have more detail for backup slides.
+4. README for the repository and final tidy-up.
 
 ## Decisions taken
 - 2026-11-27: Library = **Open MPI 2.1.1** as planned. 4.0.0rc5 isn't installed on the compute nodes, so there's no real alternative.

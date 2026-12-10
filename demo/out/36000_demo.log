@@ -1,0 +1,31 @@
+### JOB job=36000 name=demo start=2026-12-10T18:53:03 hosts=compute03+compute02
+### HW cpu=Intel(R)_Xeon(R)_CPU_E5-2630_v4_@_2.20GHz hca_rate=40_Gb/sec_(4X_QDR)
+### OMB coll_args=-f -m 1:8192 pt2pt_args=-m 1:4194304 timeout=30 initfix=1 max_attempts=5
+### HOSTDIAG_BEGIN ts=2026-12-10T18:53:03 hosts=2
+### HOSTDIAG host=compute03 load average: 6.00, 6.01, 6.38
+### HOSTDIAG host=compute03 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute03 ps: student3     159322 99.0  10  8-05:29:16 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159410 99.0   4  8-05:27:16 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159242 98.9  12  8-05:30:46 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159278 98.8  11  8-05:30:16 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159366 98.8   9  8-05:28:16 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     159454 98.8   0  8-05:26:16 pmi_proxy
+### HOSTDIAG host=compute03 ps: student3     161651  8.0   3       00:01 mpirun
+### HOSTDIAG host=compute03 ps: root           1438  0.1  13 125-01:52:25 puppet
+### HOSTDIAG host=compute02 load average: 16.00, 16.00, 16.19
+### HOSTDIAG host=compute02 ps: USER            PID %CPU PSR     ELAPSED COMMAND
+### HOSTDIAG host=compute02 ps: student3      75967 98.6  14  8-05:26:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75791 98.5  12  8-05:30:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75879 98.5   5  8-05:28:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75755 98.4  13  8-05:30:48 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75923 98.4   0  8-05:27:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3      75835 98.3   2  8-05:29:18 pmi_proxy
+### HOSTDIAG host=compute02 ps: student3     104673 91.1  18    06:13:21 benchmark
+### HOSTDIAG host=compute02 ps: student3     104656 91.0  17    06:13:21 benchmark
+### HOSTDIAG_END rc=0
+### GATE_BEGIN ts=2026-12-10T18:53:04 hosts=2 deadline=none now_epoch=1796908984
+### GATE host=compute03 pmi_proxy=6 busy_procs=6 loadavg=6.00 6.01 6.38 7/328 161690
+### GATE host=compute02 pmi_proxy=6 busy_procs=16 loadavg=16.00 16.00 16.19 17/389 161050
+### GATE_RESULT ok=0 rc=0
+### DEMO_SKIPPED hosts not clean, no benchmark run
+### JOB_END end=2026-12-10T18:53:04

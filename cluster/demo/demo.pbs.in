@@ -1,0 +1,22 @@
+#!/bin/sh
+#PBS -l select=1:ncpus=20:mpiprocs=8:host=@HOSTA@+1:ncpus=20:mpiprocs=8:host=@HOSTB@
+#PBS -l place=excl
+#PBS -l walltime=00:02:00
+# Live demo for the video (final-day task D), written by cluster/demo/demo_remote.sh.
+# IB Alltoall, 2 nodes x 8 PPN, 1 B..8 KiB: Open MPI's default vs our rules
+# file (table (a), RF out-of-fold: cluster/rules/oof/ib_n2_p8.rules, the same
+# file the validation job 35597 used). 3 repeats each, interleaved
+# (cluster/plans/demo_ib_n2_p8.txt). Benchmarks run only if both hosts pass
+# the read-only clean check (no stray pmi_proxy, no long-running busy process).
+JOBNAME=demo
+. /home/student4/BT2024209/pmlmpi/cluster/bench_lib.sh
+OMB_COLL_ARGS="-f -m 1:8192"
+LAUNCH_TIMEOUT=30
+job_begin
+clean_gate
+if [ "$GATE_OK" = 1 ]; then
+    run_plan demo $B/cluster/plans/demo_ib_n2_p8.txt
+else
+    echo "### DEMO_SKIPPED hosts not clean, no benchmark run" >> "$LOG"
+fi
+job_end

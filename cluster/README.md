@@ -108,3 +108,15 @@ SKIP, never a silent default. The CSV gets `algorithm_id=<table>` and
   the job's hosts at the start, and SIGCONT at the end, on EXIT, and on
   TERM/INT. Each pid is logged (`### STRAY ...`). Use it only with explicit
   approval; it touches processes we don't own.
+
+## Final-day task D: live demo for the video
+
+`demo/run_demo.ps1` on the laptop drives `demo/demo_remote.sh` on the master
+over `ssh nhpc` (subcommands `nodes`, `submit HOSTA HOSTB`, `status JOBNUM`,
+`cancel JOBNUM`; plain words only, because Windows PowerShell 5.1 drops
+embedded double quotes). `submit` fills `demo/demo.pbs.in` into
+`jobs/demo.pbs` and runs `qsub`. The job runs `clean_gate` and, only if both
+hosts are clean, `run_plan demo plans/demo_ib_n2_p8.txt` with
+`OMB_COLL_ARGS="-f -m 1:8192"`: IB Alltoall, 2 nodes x 8 PPN, default vs
+rules table `oof`, 3 repeats each, interleaved. The log is
+`results/<jobnum>_demo.log`. See `demo/README.md`.

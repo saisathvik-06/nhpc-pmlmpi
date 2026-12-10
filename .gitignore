@@ -25,3 +25,12 @@ paper/*.out
 paper/*.bbl
 paper/*.blg
 paper/*.synctex.gz
+
+# Beamer build files for the video slides (video/slides.pdf itself is committed)
+video/*.aux
+video/*.log
+video/*.nav
+video/*.out
+video/*.snm
+video/*.toc
+video/*.synctex.gz

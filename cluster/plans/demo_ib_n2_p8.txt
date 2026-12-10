@@ -1,0 +1,11 @@
+# Live demo for the video (final-day task D): IB Alltoall, 2 nodes x 8 PPN.
+# alg 0 = Open MPI's default; alg oof = rules file cluster/rules/oof/ib_n2_p8.rules.
+# 3 repeats each, interleaved so a slow moment hits both variants.
+# Sizes come from OMB_COLL_ARGS in the job (-m 1:8192).
+# transport bench alg nodes ppn repeat
+ib alltoall 0   2 8 1
+ib alltoall oof 2 8 1
+ib alltoall oof 2 8 2
+ib alltoall 0   2 8 2
+ib alltoall 0   2 8 3
+ib alltoall oof 2 8 3
