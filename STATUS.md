@@ -495,11 +495,12 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
 - **`video/RECORDING_GUIDE.md`**: "Before you hit record" checklist, 16 timed steps (TIME / DO / SAY / NOTE), fallbacks, "After recording", and a source for every spoken number. SAY text is 626 words, about 4:28 at 140 words a minute, ending at about 4:48 with window switches. The code-tour line numbers were checked against the current files: `bench_lib.sh` 206–213, 232–233, 353–358; `parse_omb.py` 96–117; `analyze.py` 140–157, 248–261; `make_rules.py` 90–100; `ib_n2_p8.rules` 14–23.
 - **`video/slides.tex` → `video/slides.pdf`**: 5 beamer slides (16:9, 11 pt): title; problem, PML-MPI and the gap; key results (+13.3%, +40.6%, 0.5%, 47.9%) with `paper/figs/fig2.pdf`; challenges and solutions; conclusion and future work. No overfull boxes; all 5 pages were rendered and inspected.
 - **`video/background_notes.md`** (plain-words explanations of every concept, incl. why linear sync can beat modified Bruck, hedged: Open MPI's `coll_base_alltoall.c` shows basic linear and linear sync use the same staggered order, but basic linear creates and frees persistent requests on every call; not profiled) and **`video/qa_cheatsheet.md`** (10 hard questions plus spares).
+- **`video/SIMPLE_SCRIPT.md`** (19:35, user request): the short version to present from. No slides; each part is SHOW (paper page and heading, figure panel, or file and lines) then SAY; 590 spoken words. The long guide stays as reference.
 - `paper/` untouched.
 
 ## Next
 0. ~~Task A step 6~~ **Done (12:30).** ~~Put the measured validation into the paper~~ **Done in task C (13:30).** ~~Video materials~~ **Done in task D (19:20).**
-1. Rehearse with `video/RECORDING_GUIDE.md` and a timer, test the demo once at least 10 minutes before recording, then record (at most 5:00), upload to Google Drive with "Anyone with the link" sharing, and test the link in an incognito window.
+1. Rehearse with `video/SIMPLE_SCRIPT.md` (no slides; the long guide is reference) and a timer, test the demo once at least 10 minutes before recording, then record (at most 5:00), upload to Google Drive with "Anyone with the link" sharing, and test the link in an incognito window.
 2. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
 3. Class talk (explained for a 10th-standard audience): `video/slides.pdf` is a starting point; the old two-collective figures in `paper/figs/` have more detail for backup slides.
 4. README for the repository and final tidy-up.

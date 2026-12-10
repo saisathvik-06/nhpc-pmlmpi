@@ -215,3 +215,13 @@ Produced:
 - **Demo:** `demo/run_demo.ps1` (live, about 13 s end to end), `demo/show_saved.py` (fallback), `demo/demo_table.py` (shared table), `demo/README.md`, test logs `demo/out/35999_demo.log`, `36000_demo.log`, `36001_demo.log`; cluster side `cluster/demo/demo_remote.sh`, `cluster/demo/demo.pbs.in`, `cluster/plans/demo_ib_n2_p8.txt`; demo section in `cluster/README.md`.
 - **Video:** `video/RECORDING_GUIDE.md` (16 steps, 626 words of SAY text), `video/background_notes.md`, `video/qa_cheatsheet.md`, `video/slides.tex` → `video/slides.pdf` (5 slides, reuses `paper/figs/fig2.pdf`).
 - `.gitignore` entries for the beamer build files; STATUS task D section.
+
+## P22. 2026-12-10 19:35, short show/say script for the video
+
+> so small change - i wont be using slides while showing the 5mins demo.
+>
+> also this is soo big huge and too in detail anyways dont modify now ill keep it for reference.
+> just create one more simple script which tells me what to show sir while speaking about that part as i am going to see this directly and present as that is allowed and right below that tell me what to speak while i show him that part , simple. u dont have to tell like press page down - justsay go to this so and so page number or stay on this topic heading name etc.
+
+Produced:
+- `video/SIMPLE_SCRIPT.md`: 7 parts, each a SHOW line (paper page and heading, figure panel, or file and line numbers) followed by the SAY text; no slides (the intro, challenges and conclusion use the paper's Abstract, "Testbed" paragraph and Conclusion instead); 590 spoken words, about 4:15 plus switching. `video/RECORDING_GUIDE.md` left unchanged for reference.
