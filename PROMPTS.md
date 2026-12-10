@@ -150,3 +150,7 @@ Produced: STATUS task A findings snapshot, overnight rules and decision log; own
 ## P16. 2026-12-10 02:40, 4x16 cutoff and report timing
 "Change the 4x16 job's cutoff from 09:00 to 11:30 (keep the clean-node check). At 09:00, run step 6 on everything that has finished so far and write the report, so I can start the paper. If the 4x16 job finishes later, rerun step 6 including it and update the report, figure and table. Record this in STATUS.md."
 Produced: job 35619 (4x16 with GATE_DEADLINE 11:30), STATUS decision-log entry and reporting plan.
+
+## P17. 2026-12-10 12:24, status check and final step 6
+"Status check before I move to the paper. (1) Did 4x16 job 35619 ever run? If it's still queued, cancel it (we're past the cutoff) and record that 4x16 wasn't measured because 4 clean nodes never became free. If it ran, update the report, figure and table with it. (2) What was the latest p6_validate.py change and why? (3) Make sure data/p6_validation_report.txt, the figure and the table are final, update STATUS.md, commit and push. Then give me a 5-line summary."
+Produced: job 35619 cancelled (never started); `analysis/p6_validate.py` lists layouts with no validation data (`--why-missing`) and section 3 shows the figure layout; final `data/p6_validation_report.txt` and `paper/tables/table_p6_validation.tex` (numbers unchanged from v1, figure byte-identical); STATUS decision-log entries.

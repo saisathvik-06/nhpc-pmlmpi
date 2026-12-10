@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated: 2026-12-10 04:15 (final-day task A: steps 1-4 done; V21 35597 + V4A 35613 done (504/504 OK), step 6 report v1 written; 4x16 = job 35619 on compute00/04/05/06 with a clean-host gate, cutoff 11:30; step 6 report by 09:00, rerun if 4x16 finishes; strays proven not ours, untouched; step 6 analysis pending)_
+_Last updated: 2026-12-10 12:35 (final-day task A **done**: V21 35597 + V4A 35613 = 504/504 launches OK; step 6 report final; 4×16 **not measured**: job 35619 never got its 4 clean nodes and was cancelled at 12:25 past the 11:30 cutoff; strays proven not ours, untouched. Next: paper.)_
 
 **Backup:** private GitHub repo `saisathvik-06/nhpc-pmlmpi` (remote `origin`, branch `main`), created 2026-11-28. Paper PDFs in `refs/` stay git-ignored. Push after each commit; from 2026-11-28 every phase ends with commit + push (CLAUDE.md rule 9).
 
@@ -313,7 +313,7 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
 
 **Overnight rules from Sai (prompt P15, 02:30):**
 - 1- and 2-node runs go on compute04+05. 4-node runs at PPN 2/4/8 may use the current hosts (01/02/03 + 04). 4×16 runs only on 4 clean nodes.
-- Check every ~30 min for 4 clean nodes (load ~0, no strays). ~~If none by about 09:00, skip 4×16~~ **Changed by P16 (02:40): cutoff 11:30, step 6 report by 09:00 on finished data, rerun if 4×16 finishes later.**
+- Check every ~30 min for 4 clean nodes (load ~0, no strays). ~~If none by about 09:00, skip 4×16~~ **Changed by P16 (02:40): cutoff 11:30, step 6 report by 09:00 on finished data, rerun if 4×16 finishes later.** Outcome: 4 clean nodes never came free, and 4×16 was skipped (35619 cancelled at 12:25).
 - The stray processes may be paused or killed **only if proven ours**: their cmdline or cwd points to `~/BT2024209`, or they come from one of our finished job ids, and no live PBS job is on the node. Otherwise don't touch them and avoid those nodes.
 - Budget: 3 h of cluster time on at most 4 nodes. Record every decision in STATUS.md (decision log below), and commit and push after each step. Do step 6 when everything is finished.
 
@@ -350,6 +350,13 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - ib0 is identical on 04 and 05 (connected mode, MTU 65520, same kernel and TCP buffers). compute05 has HT on.
   - **Conclusion: a host effect, not a rules-file effect.** The best IPoIB algorithm at ≥ 64 KiB changes between two node pairs whose extracted hardware features are identical. That is the same "hidden network behaviour" point as Part B, now seen between node pairs on one transport.
   - The job took 14 min, not the ~3 I estimated, because linear stalls at 64–128 KiB. Cluster time for task A so far is about 1.0 h.
+- 04:10: step 6 report v1 on V21 + V4A (block below).
+- 09:00: **no rerun needed.** No job had finished since v1 (35619 had not started), so v1 is exactly the "step 6 on everything finished by 09:00" report.
+  - The node watcher stopped with exit code 4 after its 06:08 check (cause not recorded), so `data/p6_node_checks.txt` has no lines between 06:08 and 12:25. 35619 was still queued at 12:25, so PBS never found its four hosts free in that gap either.
+- 12:25: **4×16 not measured. Job 35619 cancelled** (`qdel`, 12:25:57 master; it had been queued since 02:40 with "Insufficient amount of resource: host"). It needed exclusive use of compute00/04/05/06, the only four clean nodes (01/02/03 have the strays, compute07 runs no jobs).
+  - compute04 and compute05 were idle, but compute00 and compute06 ran other users' jobs at every logged check (02:32–06:08 and 12:25).
+  - It never started, so it used no cluster time and made no launches: no log, no `p6v_*` rows, no wrapper output.
+- 12:30: **step 6 final** (block below). `p6_validate.py` now lists layouts with no validation data (`--why-missing` gives the reason), and section 3 shows the 4×8 figure layout instead of an empty 4×16 heading. Numbers are unchanged from v1, `data/p6_validation_configs.csv` is unchanged, and the figure is byte-identical.
 
 - **Step 1: dynamic rules format verified from the source** (`data/ompi_dynamic_rules.txt`, quoted lines with paths and line numbers).
   - Switches: `--mca coll_tuned_use_dynamic_rules 1 --mca coll_tuned_dynamic_rules_filename <file>`.
@@ -404,14 +411,14 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
     | 4 | 35606 | catch-up of V21, afterany 35605 | compute04+05 |
 
     V4A was first submitted on 01/02/03/06 (35598, with catch-ups 35599/35600). Those were cancelled at 02:17, before they started, because compute06 had picked up three 2 h jobs from another user and more kept arriving. PPN ≤ 8 on 01/02/03 is unaffected by the orphans (diag: PPN 8 ratio 0.97–1.00), and compute04 is clean.
-  - **V4B = 4 nodes × PPN 16** (IB, IPoIB Allgather, IPoIB Alltoall `-i 10`; plans `cluster/plans/p6_v4b_*.txt`, 80 launches, est. 0.68 h): job 35611, see the decision log above.
+  - **V4B = 4 nodes × PPN 16** (IB, IPoIB Allgather, IPoIB Alltoall `-i 10`; plans `cluster/plans/p6_v4b_*.txt`, 80 launches, est. 0.68 h): job 35611, then 35614, then 35619, which **never ran** and was cancelled at 12:25 (see the decision log above).
   - **Host deviations from Phase 3:** 2 nodes on compute04+05 (Phase 3: 01+02); 1 node on compute04 (Phase 3: 06); 4 nodes on 01/02/03/04 (Phase 3: 00/01/02/06). All are the same CPU with HT off. Tuned vs default is unaffected, because every variant runs in the same job on the same hosts. The measured-vs-predicted comparison does include the host change, and the report shows the default now vs in Phase 3. The first V21 rows (2 nodes, IB) are 2–7% faster than Phase 3 for every variant (medians 0.93–0.98).
   - **Expected finish (master clock):** V21 ends about 02:40. V4A then runs about 02:40 → 03:20, and the catch-ups add a few minutes, so the chain should be done by **about 03:30**. One risk: queued job 35540 (another student4 user, compute04+06, 30 min) may be given compute04 first, but it also needs compute06, which is busy.
   - Note: the `### JOB start=` stamps in the logs come from the compute-node clocks, which are about 13.5 min behind the master (35597: master stime 02:11:52, log start 01:58:19).
   - Cluster time used by task A so far: proof 35580 (1 min), 35586 (about 3.3 min logged before the qdel), diags 35591/35594 (under 1 min each). With V21 + V4A (≈ 1.05 h) the total stays well under the 3 h approval; V4B would add about 0.7 h.
   - Submissions are logged in `data/p6_submissions.csv`.
 
-- **Step 6, report v1 (04:10, everything except 4×16).** Jobs 35597 + 35613: 504/504 launches OK (`check_sweep.py` RESULT OK, 10584 rows; `data/p6v_check_35613.txt`). V4A started 03:24 master and ran 38 min; its in-job catch-up pass found nothing to redo. Report `data/p6_validation_report.txt`, per config `data/p6_validation_configs.csv`, figure `paper/figs/fig_p6_validation.pdf/.png` (4 nodes × **8** PPN, since 4×16 isn't measured yet; the titles say so), table `paper/tables/table_p6_validation.tex`.
+- **Step 6, final report (v1 written 04:10; finalised 12:30 with the 4×16 note; numbers unchanged).** 4×16 was **not measured** (job 35619 cancelled, see the decision log), so these numbers cover 1×2 … 4×8. Jobs 35597 + 35613: 504/504 launches OK (`check_sweep.py` RESULT OK, 10584 rows; `data/p6v_check_35613.txt`). V4A started 03:24 master and ran 38 min; its in-job catch-up pass found nothing to redo. Report `data/p6_validation_report.txt`, per config `data/p6_validation_configs.csv`, figure `paper/figs/fig_p6_validation.pdf/.png` (4 nodes × **8** PPN, since 4×16 wasn't measured; the titles say so), table `paper/tables/table_p6_validation.tex`.
   - **Measured mean / geometric-mean speedup over the Open MPI default** (all layouts 1×2 … 4×8; (b) and (b') are 4-node only):
 
     | | (a) RF oof | (b) node, F0 | (b') node, new feat. | (c) exhaustive |
@@ -431,11 +438,12 @@ Goal: measure with fresh runs how much faster Allgather/Alltoall are when Open M
   - **Measured vs predicted (from the Phase 3 sweep):** measured is at or slightly below predicted in every cell, e.g. IB Alltoall (a) 13.28 vs 13.76%, IPoIB Allgather (a) 1.96 vs 4.21%. Correlation of per-config log ratios is 0.72–0.99.
   - **IB Allgather gains are small.** At 1 node the tables are 0.2–3.4% *slower* than the default. Most of those configs run the same algorithm as the default, and section 4 of the report shows why: **the dynamic-rules path itself costs a median +0.02–0.03 µs per call** (table slower in 94–97% of same-algorithm configs under 2 µs, i.e. about 3% of a 0.6 µs intra-node call, and nothing measurable above 20 µs).
   - Default now vs Phase 3 (median ratio): IB 0.99/0.99, IPoIB 0.97/0.97. The 2-node runs on 04+05 are 3–8% faster than on 01+02, and the 4-node runs are within 2%.
-  - **4×16 (job 35619) is still queued.** If it runs before 11:30, step 6 is rerun and the report, figure (switching to 4×16) and table are updated.
-  - Cluster time for task A so far: about 1.65 h (V21 37 min, V4A 38 min, diag3 14 min, small jobs about 6 min). 4×16 would add about 0.7 h, for about 2.35 h in total.
+  - **4×16 was not measured** (job 35619 never got four clean nodes and was cancelled at 12:25). The report header and the LaTeX note say so. Phase 3's IPoIB 4×16 Alltoall stall therefore has no measured validation.
+  - In the LaTeX table, `%+.1f` gives (b) IB Alltoall +7.8 (report: +7.85) and (b) IPoIB Alltoall +41.4 (report: +41.45).
+  - Cluster time for task A, final: about 1.65 h of the 3 h approved (V21 37 min, V4A 38 min, diag3 14 min, small jobs about 6 min; 35619 used none).
 
 ## Next (Phase 6: review, Phase 7: slides)
-0. **Task A step 6** when chain 35597 → 35603 → 35605 → 35606 (and V4B, if run) has finished: copy `results/p6v_*` and the logs and .out/.err files to `data/` and `data/raw/`, run `analysis/check_sweep.py` per plan, then `py analysis/p6_validate.py` (→ `data/p6_validation_report.txt`, `paper/figs/fig_p6_validation.pdf`, `paper/tables/table_p6_validation.tex`). Check that `data/p6_node_choices_fullrun.csv` equals `data/p6_node_choices.csv`.
+0. ~~Task A step 6~~ **Done (12:30).** Put the measured validation into the paper: `paper/tables/table_p6_validation.tex`, `paper/figs/fig_p6_validation.pdf` (4×8), numbers from `data/p6_validation_report.txt`. State that 4×16 wasn't measured, and the IPoIB 2×16 host effect.
 1. Read the PDF end to end yourself and mark anything unclear or wrong; re-run `py paper/check_numbers.py` after any edit, and recompile to confirm it's still 2 pages.
 2. Slides for the class talk (explained for a 10th-standard audience): reuse Fig. 1 and Fig. 2 panels; the old two-collective figures in `paper/figs/` have more detail for backup slides.
 3. README for the repository and final tidy-up (Phase 7 / buffer day).

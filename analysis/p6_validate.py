@@ -12,7 +12,7 @@ Reported per collective and transport, for each table
   (a) oof, (b) node, (b') nodefx [4-node layouts only], (c) exh:
   * mean speedup over the default = mean over configs of t(default)/t(table) - 1
     (each layout's 21 sizes weigh equally, i.e. averaged per message size as
-    PML-MPI did, then over layouts), plus the same at 4 nodes x 16 PPN;
+    PML-MPI did, then over layouts), and per layout;
   * geometric mean of t(default)/t(table), minus 1;
   * the maximum speedup;
   * configs where the table was SLOWER than the default: how many, by how
@@ -27,10 +27,13 @@ Outputs: data/p6_validation_report.txt, data/p6_validation_configs.csv,
 paper/figs/fig_p6_validation.pdf (+ .png), paper/tables/table_p6_validation.tex.
 
 Run: py analysis/p6_validate.py [--src DIR] [--out DIR] [--fig-layout 4x16] [--exclude-jobs ID ...]
+                                [--why-missing TEXT]
   --src: where p6v_{ib,ipoib}.csv are (default data/); --out: write all outputs
   into DIR instead of data/, paper/figs/, paper/tables/ (for checks on partial
   data). The figure uses --fig-layout if it was measured for all four panels,
   otherwise the 4-node layout with the most PPN that was, and says so.
+  Layouts present in data/p6_tables.csv but absent from the validation data are
+  listed as not measured (report header and LaTeX note); --why-missing adds the reason.
 """
 import argparse
 import sys
@@ -54,6 +57,7 @@ SHORT = {"oof": "(a)", "node": "(b)", "nodefx": "(b')", "exh": "(c)"}
 SRC = ROOT / "data"
 OUT = None  # None = the normal output locations
 EXCLUDE_JOBS = []  # job ids whose rows are ignored (--exclude-jobs)
+WHY_MISSING = ""   # reason for layouts with no validation data (--why-missing)
 
 
 def out_path(kind, name):
@@ -106,6 +110,10 @@ def main(fig_layout=(4, 16)):
            ", ".join(str(j) for j in sorted(raw.job_id.unique()))))
     if EXCLUDE_JOBS:
         say("Left out (job not finished at report time): jobs " + ", ".join(EXCLUDE_JOBS))
+    missing = unmeasured_layouts(C, T)
+    if missing:
+        say("Not measured (in the tables, no validation data): " + "; ".join(
+            "%s %dn x %d" % m for m in missing) + (" -- " + WHY_MISSING if WHY_MISSING else ""))
     say("Hosts: " + "; ".join("%s %d node(s): %s" % (tr, n, ", ".join(sorted(g.hosts.unique())))
                               for (tr, n), g in raw.groupby(["transport", "nodes"])))
     say("Repeats per (config, variant): min %d, max %d; iters values %s"
@@ -225,12 +233,20 @@ def main(fig_layout=(4, 16)):
                 say("  %dn x %2d: %s" % (n, p, "  ".join(parts)))
     say()
 
-    # ---- the 4x16 per-size view (figure data) ---------------------------------------
-    say("== 3. 4 nodes x 16 PPN, per size: t(table)/t(default) measured ==")
+    # ---- the per-size view of the figure layout (figure data) ------------------------
+    lay = pick_layout(C, tables, fig_layout)
+    if lay is None:
+        say("== 3. Per-size view: no 4-node layout measured for all four panels ==")
+    else:
+        say("== 3. %d nodes x %d PPN, per size: t(table)/t(default) measured (figure data%s) =="
+            % (lay[0], lay[1], "" if lay == tuple(fig_layout) else
+               "; the requested %dx%d was not measured" % tuple(fig_layout)))
     for tr in ["ib", "ipoib"]:
         for coll in A.COLLS:
-            g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == 4) &
-                  (C.ppn == 16)].sort_values("msg_bytes")
+            if lay is None:
+                break
+            g = C[(C.transport == tr) & (C.collective == coll) & (C.nodes == lay[0]) &
+                  (C.ppn == lay[1])].sort_values("msg_bytes")
             if g.empty:
                 continue
             say("[%s %s]  %8s %10s  %s" % (A.TR_LABEL[tr], coll, "bytes", "default us",
@@ -272,7 +288,6 @@ def main(fig_layout=(4, 16)):
                         % (tr, coll, SHORT[tb], s["n"], s["spd"], s["geo"], s["maxf"],
                            s["slow_noise_diff"], s["worst"], s["pred"]))
     say()
-    lay = pick_layout(C, tables, fig_layout)
     if lay is None:
         say("Figure: no 4-node layout measured for all four panels; no figure written.")
     else:
@@ -282,10 +297,17 @@ def main(fig_layout=(4, 16)):
     out_path("data", "p6_validation_report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
     if lay is not None:
         figure(C, tables, lay)
-    latex(summ, tables)
+    latex(summ, tables, missing)
 
 
-PANELS = [("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
+def unmeasured_layouts(C, T):
+    """(transport, nodes, ppn) layouts that the tables cover but the validation data lacks."""
+    have = set(zip(C.transport, C.nodes, C.ppn))
+    want = sorted(set(zip(T.transport, T.nodes, T.ppn)))
+    return [(tr, int(n), int(p)) for tr, n, p in want if (tr, n, p) not in have]
+
+
+PANELS =[("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
 
 
 def pick_layout(C, tables, want):
@@ -348,7 +370,7 @@ def figure(C, tables, lay):
     plt.close(fig)
 
 
-def latex(summ, tables):
+def latex(summ, tables, missing=()):
     cols = [("ib", "allgather"), ("ib", "alltoall"), ("ipoib", "allgather"), ("ipoib", "alltoall")]
     L = [r"\begin{tabular}{l" + "r" * 4 + "}", r"\hline",
          r"Table & IB AG & IB A2A & IPoIB AG & IPoIB A2A \\", r"\hline"]
@@ -363,7 +385,9 @@ def latex(summ, tables):
     note = ("% Measured speedup over the Open MPI 2.1.1 default, %: mean / geometric mean over all "
             "measured configs [configs where the table's algorithm differs from the default's and was "
             "slower in every repeat]. (a) and (c) cover every measured layout, (b) and (b') the 4-node layouts "
-            "only. Source: data/p6_validation_report.txt")
+            "only." + ("" if not missing else " Not measured: " + ", ".join(
+                "%s %dn x %d" % m for m in missing) + ".") +
+            " Source: data/p6_validation_report.txt")
     out_path("tables", "table_p6_validation.tex").write_text(
         note + "\n" + "\n".join(L) + "\n", encoding="utf-8")
 
@@ -375,8 +399,11 @@ if __name__ == "__main__":
     ap.add_argument("--fig-layout", default="4x16")
     ap.add_argument("--exclude-jobs", nargs="*", default=[],
                     help="ignore rows from these job ids (e.g. a job not finished yet)")
+    ap.add_argument("--why-missing", default="",
+                    help="reason printed after the list of layouts with no validation data")
     a = ap.parse_args()
     EXCLUDE_JOBS = [str(j) for j in a.exclude_jobs]
+    WHY_MISSING = a.why_missing
     if a.src:
         SRC = Path(a.src)
     if a.out:

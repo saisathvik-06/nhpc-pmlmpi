@@ -1,5 +1,6 @@
 Task A step 6: measured validation of the tuned rules tables (analysis/p6_validate.py)
 Source: data/p6v_{ib,ipoib}.csv, 10584 rows, 504 launches; jobs 35597, 35613
+Not measured (in the tables, no validation data): ib 4n x 16; ipoib 4n x 16 -- job 35619 (compute00/04/05/06, exclusive) queued 02:40-12:25 and was cancelled past the 11:30 cutoff: those were the only 4 clean nodes and compute00 and compute06 were never free of other users' jobs
 Hosts: ib 1 node(s): compute04; ib 2 node(s): compute04+compute05; ib 4 node(s): compute01+compute02+compute03+compute04; ipoib 2 node(s): compute04+compute05; ipoib 4 node(s): compute01+compute02+compute03+compute04
 Repeats per (config, variant): min 3, max 5; iters values [100, 1000]
 Tables: oof (a) RF out-of-fold; node (b) RF node split, F0; nodefx (b') RF node split, new features; exh (c) exhaustive best
@@ -152,7 +153,95 @@ Tables: oof (a) RF out-of-fold; node (b) RF node split, F0; nodefx (b') RF node 
   4n x  4: (a)  +39.24 ( +38.68)  (b)  +36.10 ( +38.16)  (b')  +39.31 ( +38.16)  (c)  +38.19 ( +38.85)
   4n x  8: (a)  +31.41 ( +34.14)  (b)  +36.46 ( +38.42)  (b')  +34.80 ( +38.42)  (c)  +40.33 ( +43.12)
 
-== 3. 4 nodes x 16 PPN, per size: t(table)/t(default) measured ==
+== 3. 4 nodes x 8 PPN, per size: t(table)/t(default) measured (figure data; the requested 4x16 was not measured) ==
+[IB allgather]     bytes default us  (a)                     (b)                     (b')                    (c)                   
+         1       5.86  recursive_doub   1.010  recursive_doub   1.010  recursive_doub   1.005  recursive_doub   1.000
+         2       5.87  recursive_doub   0.997  recursive_doub   0.998  recursive_doub   1.007  recursive_doub   1.002
+         4       5.92  recursive_doub   1.002  recursive_doub   1.014  recursive_doub   1.010  recursive_doub   1.007
+         8       6.38  recursive_doub   1.009  recursive_doub   1.024  recursive_doub   1.008  recursive_doub   1.024
+        16       7.10  recursive_doub   1.006  recursive_doub   1.004  recursive_doub   1.007  recursive_doub   1.007
+        32       7.71  recursive_doub   1.008  recursive_doub   1.008  recursive_doub   1.010  recursive_doub   1.009
+        64       8.99  recursive_doub   1.009  recursive_doub   1.006  recursive_doub   1.006  recursive_doub   1.004
+       128      11.45  recursive_doub   1.007  recursive_doub   1.007  recursive_doub   1.012  recursive_doub   1.003
+       256      16.83  recursive_doub   1.005  recursive_doub   1.004  recursive_doub   1.002  recursive_doub   1.005
+       512      28.66  neighbor         1.059  recursive_doub   1.002  recursive_doub   1.003  recursive_doub   1.002
+      1024      62.77  neighbor         0.619  neighbor         0.615  neighbor         0.618  neighbor         0.618
+      2048      80.19  ring             0.834  neighbor         0.989  ring             0.832  ring             0.841
+      4096     118.83  ring             1.196  neighbor         0.987  neighbor         0.989  neighbor         0.988
+      8192     189.97  neighbor         0.997  neighbor         0.997  neighbor         1.000  ring             1.018
+     16384     300.65  neighbor         0.997  neighbor         1.003  neighbor         0.998  neighbor         1.002
+     32768     553.65  neighbor         0.996  neighbor         1.005  neighbor         1.001  neighbor         1.000
+     65536    1019.90  neighbor         1.050  neighbor         1.045  neighbor         1.047  neighbor         1.047
+    131072    2789.13  neighbor         1.005  neighbor         1.006  neighbor         1.001  neighbor         1.006
+    262144    5742.01  neighbor         1.008  ring             1.018  ring             1.014  neighbor         1.002
+    524288   11619.95  ring             0.992  ring             0.989  ring             0.987  ring             0.985
+   1048576   24218.69  ring             0.951  ring             0.951  ring             0.954  ring             0.949
+[IB alltoall]     bytes default us  (a)                     (b)                     (b')                    (c)                   
+         1      14.52  modified_bruck   1.003  modified_bruck   0.999  modified_bruck   1.007  modified_bruck   1.006
+         2      14.38  modified_bruck   1.012  modified_bruck   1.004  modified_bruck   1.006  modified_bruck   1.011
+         4      14.61  modified_bruck   1.012  modified_bruck   1.005  modified_bruck   1.005  modified_bruck   1.007
+         8      16.21  modified_bruck   1.002  modified_bruck   1.002  modified_bruck   1.004  modified_bruck   1.003
+        16      16.82  modified_bruck   1.011  modified_bruck   1.004  modified_bruck   1.005  modified_bruck   1.007
+        32      17.96  modified_bruck   1.007  linear_sync      1.429  linear_sync      1.416  modified_bruck   1.010
+        64      20.35  linear_sync      1.310  linear_sync      1.263  linear_sync      1.250  modified_bruck   1.009
+       128      24.40  linear_sync      0.873  linear_sync      0.875  linear_sync      0.876  linear_sync      0.892
+       256      28.03  linear_sync      0.869  linear_sync      0.880  linear_sync      0.870  linear_sync      0.874
+       512      37.57  linear_sync      0.977  linear_sync      0.978  linear_sync      0.976  linear_sync      0.973
+      1024      61.78  linear_sync      0.970  linear_sync      0.973  linear_sync      0.972  linear_sync      0.972
+      2048     110.26  linear_sync      0.986  linear_sync      0.981  linear_sync      0.981  linear_sync      0.982
+      4096     248.36  linear_sync      0.854  linear_sync      0.853  linear_sync      0.846  linear_sync      0.849
+      8192     431.94  linear_sync      0.914  linear_sync      0.914  linear_sync      0.914  linear_sync      0.915
+     16384    1088.64  linear_sync      1.448  linear_sync      1.450  linear_sync      1.439  pairwise         1.000
+     32768    1963.92  pairwise         1.000  linear           1.570  linear           1.559  pairwise         1.001
+     65536    3656.13  pairwise         1.000  linear_sync      1.684  linear_sync      1.679  pairwise         0.999
+    131072    6915.05  pairwise         1.000  pairwise         0.999  pairwise         0.995  pairwise         1.001
+    262144   13857.70  pairwise         1.000  pairwise         1.000  pairwise         1.002  pairwise         1.001
+    524288   27427.22  pairwise         0.999  pairwise         0.997  pairwise         0.998  pairwise         0.998
+   1048576   54183.46  pairwise         1.001  pairwise         0.999  pairwise         0.998  pairwise         1.000
+[IPoIB allgather]     bytes default us  (a)                     (b)                     (b')                    (c)                   
+         1      72.74  recursive_doub   1.026  recursive_doub   1.015  recursive_doub   1.051  recursive_doub   1.007
+         2      74.15  recursive_doub   1.000  recursive_doub   0.994  recursive_doub   1.016  recursive_doub   0.961
+         4      75.90  recursive_doub   0.980  recursive_doub   0.971  recursive_doub   0.990  recursive_doub   0.977
+         8      73.90  recursive_doub   1.004  recursive_doub   0.994  recursive_doub   1.003  recursive_doub   1.027
+        16      71.07  recursive_doub   1.038  recursive_doub   0.991  recursive_doub   1.057  recursive_doub   0.987
+        32      76.86  recursive_doub   1.032  recursive_doub   0.964  recursive_doub   1.038  recursive_doub   0.999
+        64      75.09  recursive_doub   1.039  recursive_doub   1.010  recursive_doub   1.027  recursive_doub   0.998
+       128      74.06  recursive_doub   1.065  recursive_doub   0.991  recursive_doub   1.048  recursive_doub   1.015
+       256      79.01  recursive_doub   1.011  recursive_doub   0.982  recursive_doub   1.006  recursive_doub   0.984
+       512      90.09  recursive_doub   0.998  recursive_doub   0.999  recursive_doub   1.001  recursive_doub   0.981
+      1024     115.67  recursive_doub   0.989  recursive_doub   0.983  recursive_doub   0.971  recursive_doub   0.977
+      2048     227.42  recursive_doub   0.701  recursive_doub   0.697  recursive_doub   0.701  recursive_doub   0.698
+      4096     288.00  neighbor         0.988  neighbor         0.987  neighbor         0.995  neighbor         0.977
+      8192     388.81  neighbor         0.994  neighbor         0.985  neighbor         0.993  neighbor         0.983
+     16384     592.47  neighbor         1.002  neighbor         0.990  neighbor         0.997  neighbor         0.996
+     32768    1619.55  ring             0.616  ring             0.626  neighbor         0.978  ring             0.616
+     65536    2451.48  neighbor         1.012  neighbor         0.994  neighbor         1.007  neighbor         1.000
+    131072    5866.91  neighbor         0.998  neighbor         0.998  neighbor         0.992  neighbor         0.991
+    262144   11028.73  neighbor         1.001  neighbor         0.993  neighbor         0.996  neighbor         0.988
+    524288   21280.52  neighbor         0.997  neighbor         0.997  neighbor         0.999  neighbor         0.994
+   1048576   41370.75  neighbor         1.006  neighbor         1.010  neighbor         1.003  ring             0.960
+[IPoIB alltoall]     bytes default us  (a)                     (b)                     (b')                    (c)                   
+         1     113.58  modified_bruck   1.002  modified_bruck   0.996  modified_bruck   1.000  modified_bruck   1.003
+         2     114.72  modified_bruck   0.999  modified_bruck   0.996  modified_bruck   1.000  modified_bruck   1.004
+         4     115.06  modified_bruck   1.001  modified_bruck   0.995  modified_bruck   0.999  modified_bruck   1.006
+         8     116.09  modified_bruck   0.991  modified_bruck   0.990  modified_bruck   0.996  modified_bruck   1.003
+        16     124.27  modified_bruck   0.999  modified_bruck   0.995  modified_bruck   1.010  modified_bruck   1.012
+        32     125.17  modified_bruck   0.997  modified_bruck   0.991  modified_bruck   1.001  modified_bruck   1.008
+        64     127.41  modified_bruck   0.996  modified_bruck   0.992  modified_bruck   1.005  modified_bruck   1.011
+       128     131.48  modified_bruck   1.005  modified_bruck   0.995  modified_bruck   1.004  modified_bruck   1.011
+       256     500.06  modified_bruck   0.333  modified_bruck   0.327  modified_bruck   0.337  modified_bruck   0.332
+       512     501.75  modified_bruck   0.381  modified_bruck   0.380  modified_bruck   0.389  modified_bruck   0.385
+      1024     507.28  modified_bruck   0.484  modified_bruck   0.484  modified_bruck   0.490  modified_bruck   0.488
+      2048     517.03  modified_bruck   0.699  modified_bruck   0.709  modified_bruck   0.723  modified_bruck   0.712
+      4096    1195.29  modified_bruck   0.791  modified_bruck   0.785  modified_bruck   0.797  linear           0.542
+      8192    1397.40  linear_sync      0.570  linear_sync      0.563  linear_sync      0.572  linear_sync      0.564
+     16384    1879.15  linear_sync      0.672  linear_sync      0.658  linear_sync      0.665  linear_sync      0.661
+     32768    3166.59  linear           0.717  linear_sync      0.701  linear_sync      0.706  linear_sync      0.700
+     65536    8145.06  linear_sync      0.695  linear_sync      0.688  linear_sync      0.700  linear           0.690
+    131072   16609.11  pairwise         1.026  pairwise         1.048  pairwise         1.035  linear           0.713
+    262144   23363.59  linear           7.626  pairwise         0.974  pairwise         0.958  pairwise         0.954
+    524288   38556.98  pairwise         0.987  pairwise         0.992  pairwise         0.996  pairwise         0.997
+   1048576   70684.50  pairwise         1.004  pairwise         0.997  pairwise         1.004  pairwise         0.999
 
 == 4. Cost of the dynamic-rules path: configs where the table picks the SAME algorithm ==
    as the default's fixed rule, so only the decision path differs (t = t(table) - t(default),

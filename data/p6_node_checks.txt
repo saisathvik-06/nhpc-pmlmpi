@@ -3,3 +3,9 @@ master_time	node states (00,04,05,06)	our jobs
 2026-12-10 02:49:40	compute00:free[35618+35595+35620] compute04:free[] compute05:free[] compute06:free[35601+35602+35592+35622] 	35613.master:Q 35619.master:Q 
 2026-12-10 03:19:55	compute00:free[35618+35595+35632] compute04:free[] compute05:free[] compute06:job-busy[35629+35630+35631+35626+35633] 	35613.master:Q 35619.master:Q 
 2026-12-10 03:50:09	compute00:free[35618+35634] compute04:job-exclusive[35613] compute05:free[] compute06:free[35637] 	35613.master:R 35619.master:Q 
+2026-12-10 04:07:42	compute00:free[35643+35634+35642] compute04:free[] compute05:free[] compute06:free[35639+35640+35637+35641] 	35619.master:Q 
+2026-12-10 04:37:56	compute00:free[35643+35634+35650] compute04:free[] compute05:free[] compute06:free[35647+35648+35645+35649] 	35619.master:Q 
+2026-12-10 05:08:10	compute00:free[35643+35652+35658] compute04:free[] compute05:free[] compute06:free[35655+35656+35659+35657] 	35619.master:Q 
+2026-12-10 05:38:25	compute00:free[35670+35652+35671] compute04:free[] compute05:free[] compute06:free[35672+35669] 	35619.master:Q 
+2026-12-10 06:08:38	compute00:free[35670+35681+35679] compute04:free[] compute05:free[] compute06:free[35677+35678+35680+35682] 	35619.master:Q 
+2026-12-10 12:25:57	compute00:free[35849+35816+35831] compute04:free[] compute05:free[] compute06:free[35848+35847] 	35619 deleted by qdel at 12:25:57 (still Q: Insufficient amount of resource: host)
