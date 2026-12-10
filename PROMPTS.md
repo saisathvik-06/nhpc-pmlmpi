@@ -232,3 +232,9 @@ Produced:
 > in the introduction just add a a small part of the intro about what exactly the pml - mpi paper is about n stuff as starting few seconds ill just show him that n explain wat the actual problem paper has solcved and how i imporved it . just change the introduction part
 
 Produced: `video/SIMPLE_SCRIPT.md` part 1 now opens on the PML-MPI paper (problem, what it solved, within 6% of exhaustive), then our paper (the gap and our test); later parts' timestamps shifted by 10 s; 640 spoken words.
+
+## P24. 2026-12-10, author block in the paper
+
+> in  my 2 page report can u just remove the 3rd year BT2024209 PART and in another line just mention my email id - Saisathvik.Kadimisetty@iiitb.ac.in
+
+Produced: `paper/main.tex` author block now reads "International Institute of Information Technology Bangalore, India" and, on its own line, the email; a 4 mm negative space under it keeps Table I on page 1 and the paper at 2 pages (the extra line had pushed it to 3). `check_numbers.py`: OK.
