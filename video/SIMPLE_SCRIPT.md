@@ -1,25 +1,33 @@
-# Simple script: what to show, what to say (about 4:45, no slides)
+# Simple script: what to show, what to say (about 4:55, no slides)
 
 Keep open before you start: `paper/main.pdf`, VS Code with the code files, and
 the VS Code terminal. Run the demo once at least 4 minutes before recording.
 
 ---
 
-## 1. Introduction (0:00 – 0:35)
+## 1. Introduction (0:00 – 0:45)
 
-**SHOW:** Paper, page 1: the title and the Abstract.
+**SHOW:** The PML-MPI paper (`pml-mpi.pdf`), page 1: the title and the Abstract.
 
 **SAY:**
-Hi, I'm Sai Sathvik. My NHPC project asks one question: is link speed enough?
-In Allgather and Alltoall, every process sends data to every other process.
-Open MPI has several algorithms for each, and the fastest depends on message
-size, nodes and hardware. PML-MPI trains a random forest on eighteen clusters to
-pick it, but describes the network only by link speed and width. So I kept the
-same card and changed only the transport.
+Hi, I'm Sai Sathvik. My project is based on this paper, PML-MPI. In Allgather
+and Alltoall, every process sends data to every other process, and MPI has
+several algorithms for each. The fastest one depends on message size, nodes and
+hardware, and the default often picks wrong. Benchmarking everything on every
+new cluster costs a lot of machine time. PML-MPI trains a random forest once, on
+eighteen clusters, with hardware features, so a new cluster gets its tuning table
+in under a second, within 6 percent of exhaustive tuning.
+
+**SHOW:** My paper (`main.pdf`), page 1: the title and the Abstract.
+
+**SAY:**
+But it describes the network only by link speed and width. So my question is:
+is link speed enough? I rebuilt its pipeline on our cluster, then kept the same
+card and changed only the transport.
 
 ---
 
-## 2. What I built (0:35 – 1:15)
+## 2. What I built (0:45 – 1:25)
 
 **SHOW:** Paper, page 1, Fig. 1 (top of the right column).
 
@@ -34,7 +42,7 @@ the label for the random forest, and its choices become an Open MPI rules file.
 
 ---
 
-## 3. Code (1:15 – 2:15)
+## 3. Code (1:25 – 2:25)
 
 **SHOW:** VS Code, `cluster/bench_lib.sh`, lines 206–213, then lines 232–233.
 
@@ -70,7 +78,7 @@ uses.
 
 ---
 
-## 4. Live demo (2:15 – 2:55)
+## 4. Live demo (2:25 – 3:05)
 
 **SHOW:** VS Code terminal. Run `.\demo\run_demo.ps1`.
 
@@ -93,7 +101,7 @@ the paper reports the means.
 
 ---
 
-## 5. Results (2:55 – 4:00)
+## 5. Results (3:05 – 4:10)
 
 **SHOW:** Paper, page 1, Table I, column "Measured": rows "IB: RF, held out"
 (1.0/13.3) and "IPoIB: RF trained on IPoIB" (2.0/40.6).
@@ -128,7 +136,7 @@ effect.
 
 ---
 
-## 6. Challenges (4:00 – 4:30)
+## 6. Challenges (4:10 – 4:40)
 
 **SHOW:** Page 2, "III. Evaluation", the first paragraph "Testbed" (left column).
 
@@ -142,7 +150,7 @@ source.
 
 ---
 
-## 7. Conclusion (4:30 – 4:45)
+## 7. Conclusion (4:40 – 4:55)
 
 **SHOW:** Page 2, "IV. Conclusion and Future Work" (right column).
 

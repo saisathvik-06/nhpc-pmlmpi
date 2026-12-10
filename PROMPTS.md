@@ -225,3 +225,10 @@ Produced:
 
 Produced:
 - `video/SIMPLE_SCRIPT.md`: 7 parts, each a SHOW line (paper page and heading, figure panel, or file and line numbers) followed by the SAY text; no slides (the intro, challenges and conclusion use the paper's Abstract, "Testbed" paragraph and Conclusion instead); 590 spoken words, about 4:15 plus switching. `video/RECORDING_GUIDE.md` left unchanged for reference.
+
+## P23. 2026-12-10, PML-MPI intro in the simple script
+
+> everything is gud
+> in the introduction just add a a small part of the intro about what exactly the pml - mpi paper is about n stuff as starting few seconds ill just show him that n explain wat the actual problem paper has solcved and how i imporved it . just change the introduction part
+
+Produced: `video/SIMPLE_SCRIPT.md` part 1 now opens on the PML-MPI paper (problem, what it solved, within 6% of exhaustive), then our paper (the gap and our test); later parts' timestamps shifted by 10 s; 640 spoken words.
